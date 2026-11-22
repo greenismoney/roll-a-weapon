@@ -884,7 +884,8 @@
       x: 480, y: 391, name: "", speed: 220, health: 100, maxHealth: 100,
       facingX: 1, facingY: 0, attackCooldown: 0, attackAnimation: 0,
       hitCooldown: 0, ultimateCharge: 0, ultimateAnimation: 0,
-      ultimateName: "", ultimateColor: "#bd71e8", moving: false, animationTime: 0
+      ultimateName: "", ultimateColor: "#bd71e8", moving: false, animationTime: 0,
+      combatMoveAnimation: 0
     };
     const ultimateCinematicDuration = 2.4;
     const saveKey = "roll-a-weapon-story-save";
@@ -1115,6 +1116,7 @@
     let ambientBoltX = 600;
     let rainOffset = 0;
     let lightningStrikes = [];
+    let punchBarrageEffects = [];
     let impactEffects = [];
     let combatParticles = [];
     let motionTrails = [];
@@ -1983,10 +1985,12 @@
       const hasCombatAbility = weapon.type === "combat" || weapon.type === "stormPole";
       combatAbilityChip.style.opacity = hasCombatAbility ? "1" : "0.45";
       combatAbilityChip.innerHTML = hasCombatAbility
-        ? weapon.type === "stormPole" ? "Q<br><strong>LIGHTNING RAIN</strong>" : "Q<br><strong>CELESTIAL</strong>"
+        ? weapon.type === "stormPole" ? "Q<br><strong>LIGHTNING RAIN</strong>" : "Q<br><strong>PUNCH BARRAGE</strong>"
         : "Q<br><strong>LOCKED</strong>";
-      combatAbilityButton.textContent = weapon.type === "stormPole" ? "RAIN" : "ABILITY";
-      combatAbilityButton.setAttribute("aria-label", weapon.type === "stormPole" ? "Use Lightning Rain" : "Use ability");
+      combatAbilityButton.textContent = weapon.type === "stormPole" ? "RAIN" :
+        weapon.type === "combat" ? "PUNCHES" : "LOCKED";
+      combatAbilityButton.setAttribute("aria-label", weapon.type === "stormPole" ? "Use Lightning Rain" :
+        weapon.type === "combat" ? "Use Punch Barrage" : "Ability unavailable");
       ultimateText.textContent = weapon.rarity === "Common"
         ? "Ultimate: unavailable for Common weapons"
         : `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 damage (R)`;
@@ -2391,7 +2395,8 @@
     function useCombatMove() {
       if (!isPlaying || !["combat", "stormPole"].includes(weapon.type) || player.attackCooldown > 0) return;
       player.attackCooldown = 0.8;
-      player.attackAnimation = 0.24;
+      player.attackAnimation = 0;
+      player.combatMoveAnimation = weapon.type === "combat" ? 0.72 : 0;
       if (weapon.type === "stormPole") {
         player.ultimateName = "LIGHTNING RAIN";
         player.ultimateColor = "#76edff";
@@ -2400,16 +2405,19 @@
           weapon.abilityDamage,
           (enemy) => {
             applyLightningEffects(enemy, 2);
-            lightningStrikes.push({ x: enemy.x, y: enemy.y, life: 0.42 });
+            lightningStrikes.push({ x: enemy.x, y: enemy.y, life: 0.55, beam: true });
           }
         );
         updateHud();
         return;
       }
-      player.ultimateName = "CELESTIAL STRIKE";
+      player.ultimateName = "PUNCH BARRAGE";
       player.ultimateColor = "#ffe58b";
       applyDamage((enemy) => getEnemyHit(enemy, weapon.range * 1.5, weapon.firstMoveDamage, 0.1),
-        weapon.firstMoveDamage);
+        weapon.firstMoveDamage, (enemy) => {
+          punchBarrageEffects.push({ x: enemy.x, y: enemy.y - 12, life: 0.72, maxLife: 0.72,
+            direction: enemy.x < player.x ? 1 : -1 });
+        });
       updateHud();
     }
 
@@ -3508,6 +3516,68 @@
       }
     }
 
+    function drawPunchBarrageEffects() {
+      for (const effect of punchBarrageEffects) {
+        const progress = 1 - effect.life / effect.maxLife;
+        const punch = Math.min(3, Math.floor(progress * 4));
+        const punchProgress = progress * 4 - punch;
+        if (punchProgress > 0.82) continue;
+        const reach = 58 - punchProgress * 38;
+        const startX = effect.x - effect.direction * reach;
+        const startY = effect.y - 20 + Math.sin(punchProgress * Math.PI) * 7;
+        const alpha = Math.sin(punchProgress / 0.82 * Math.PI) * (1 - progress * 0.25);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "#ffd34f";
+        ctx.lineWidth = 12;
+        ctx.lineCap = "round";
+        ctx.shadowColor = "#ffdc70";
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(effect.x - effect.direction * 9, effect.y - 16);
+        ctx.stroke();
+        ctx.fillStyle = "#fff5b4";
+        ctx.beginPath();
+        ctx.arc(effect.x, effect.y - 16, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fff3bc";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(effect.x, effect.y - 16, 17 + punchProgress * 9, -0.75, 0.75);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawCombatMoveAnimation() {
+      if (player.combatMoveAnimation <= 0 || weapon.type !== "combat") return;
+      const progress = 1 - player.combatMoveAnimation / 0.72;
+      const punch = Math.min(3, Math.floor(progress * 4));
+      const punchProgress = progress * 4 - punch;
+      if (punchProgress > 0.82) return;
+      const facing = player.facingX >= 0 ? 1 : -1;
+      const reach = 28 + punchProgress * 30;
+      const fistX = player.x + facing * reach;
+      const fistY = player.y - 24 - punchProgress * 7;
+      ctx.save();
+      ctx.globalAlpha = Math.sin(punchProgress / 0.82 * Math.PI);
+      ctx.strokeStyle = "#ffd34f";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.shadowColor = "#ffdc70";
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(player.x + facing * 10, player.y - 25);
+      ctx.lineTo(fistX - facing * 7, fistY);
+      ctx.stroke();
+      ctx.fillStyle = "#fff5b4";
+      ctx.beginPath();
+      ctx.arc(fistX, fistY, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     function updateHealthDrop(delta) {
       healthDropTimer -= delta;
       if (healthDropTimer <= 0) {
@@ -3568,6 +3638,7 @@
       const actionProgress = Math.max(0, Math.min(1, 1 - actionRemaining / actionDuration));
       const lunge = actionRemaining > 0 ? Math.sin(actionProgress * Math.PI) : 0;
       ctx.save();
+      drawCombatMoveAnimation();
       if (player.attackAnimation > 0 || player.ultimateAnimation > 0) {
         const isUltimate = player.ultimateAnimation > 0;
         const duration = isUltimate ? ultimateCinematicDuration : 0.24;
@@ -4967,12 +5038,19 @@
           ctx.shadowColor = "#62dfff";
           ctx.shadowBlur = 28;
           ctx.fillRect(strike.x - 24, 0, 48, strike.y + 12);
+          ctx.strokeStyle = "#efffff";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(strike.x, 0);
+          ctx.lineTo(strike.x, strike.y + 8);
+          ctx.stroke();
           ctx.restore();
         }
         drawLightningStrike(strike.x, strike.y, Math.min(1, strike.life * 5));
       }
       drawHealthDrop();
       drawImpactEffects();
+      drawPunchBarrageEffects();
       drawCombatParticles();
       drawAtmosphere(stormy);
       ctx.restore();
@@ -5198,6 +5276,11 @@
       player.attackCooldown = Math.max(0, player.attackCooldown - delta);
       player.attackAnimation = Math.max(0, player.attackAnimation - delta);
       player.ultimateAnimation = Math.max(0, player.ultimateAnimation - delta);
+      player.combatMoveAnimation = Math.max(0, player.combatMoveAnimation - delta);
+      punchBarrageEffects = punchBarrageEffects.filter((effect) => {
+        effect.life -= delta;
+        return effect.life > 0;
+      });
       player.hitCooldown = Math.max(0, player.hitCooldown - delta);
       cinematicFreeze = Math.max(0, cinematicFreeze - delta);
       updateCutscenes(delta);
@@ -5277,6 +5360,8 @@
       alliedMonkeys = [];
       projectiles = [];
       lightningStrikes = [];
+      punchBarrageEffects = [];
+      player.combatMoveAnimation = 0;
       ultimateStormTime = 0;
       player.x = 480;
       player.y = 391;
@@ -5349,7 +5434,8 @@
         "Hero's Sword": "A sword slash hits close enemies and launches a flying blue air slash through enemies.",
         "Lightning Queen's Spear": "A spear hit deals 20 damage plus a 20-damage lightning bolt. Its ultimate rains 5-damage lightning bolts.",
         "Monkey Horn": "Blow the horn to call monkey allies. Its ultimate summons three monkeys to fight beside you.",
-        "Lightning Pole": "M1 fires a 40-damage lightning bolt with 10 poison damage. Q calls lightning rain for 70 damage, stun, and poison. R fires a 90-damage sky beam with 5 seconds of stun and poison."
+        "Lightning Pole": "M1 fires a 40-damage lightning bolt with 10 poison damage. Q calls lightning beams from the sky for 70 damage, stun, and poison. R fires a 90-damage sky beam with 5 seconds of stun and poison.",
+        "Godlike Combat": "M1 strikes nearby enemies. Q unleashes a barrage of golden punches for 75 damage. R delivers the Godlike Finisher for 85 damage."
       };
       return descriptions[item.name];
     }
