@@ -527,6 +527,7 @@
         <span id="bunnyCount">Enemies: 3</span><br>
         <span id="coinsText">Coins: 0</span><br>
         <span id="shardsText">Heavenly Shards: 0</span><br>
+        <span id="iceShardsText">Ice Shards: 0</span><br>
         <span id="weaponText">Weapon: Whip (Common)</span><br>
         <span id="ultimateText">Ultimate: 0 / 100 damage (R)</span><br>
         <span id="healthDropText">Health drop: 10s</span>
@@ -580,6 +581,11 @@
                     <stop offset=".45" stop-color="#aebfbd"/>
                     <stop offset="1" stop-color="#647a83"/>
                   </linearGradient>
+                  <linearGradient id="iceLand" x1="0" y1="0" x2=".8" y2="1">
+                    <stop offset="0" stop-color="#f5ffff"/>
+                    <stop offset=".48" stop-color="#acd9e4"/>
+                    <stop offset="1" stop-color="#6f9eae"/>
+                  </linearGradient>
                   <pattern id="topoContours" width="86" height="62" patternUnits="userSpaceOnUse">
                     <path d="M-12 20 C8 2 28 3 43 17 S74 34 98 12 M-18 43 C4 25 25 27 42 40 S72 56 99 35"
                       fill="none" stroke="#f8f6df" stroke-opacity=".27" stroke-width="1.2"/>
@@ -610,6 +616,14 @@
                   fill="#f7f5e8" stroke="#a9bac0" stroke-width="1.5"/>
                 <path d="M360 0 L380 0 391 20 379 17 371 7 364 22Z M397 62 L410 42 424 67 415 62 410 53 404 69Z"
                   fill="#fff" opacity=".85"/>
+                <path d="M476 -8 Q519 3 545 -4 L960 0 L960 178 Q911 159 864 179 T758 175 Q706 153 655 174 T552 164 Q510 148 474 163 L466 79Z"
+                  fill="url(#iceLand)" stroke="#effcff" stroke-width="4"/>
+                <path d="M476 -8 Q519 3 545 -4 L960 0 L960 178 Q911 159 864 179 T758 175 Q706 153 655 174 T552 164 Q510 148 474 163 L466 79Z"
+                  fill="url(#topoContours)" opacity=".55"/>
+                <path d="M490 93 L521 39 548 89 536 83 522 62 509 96Z M530 112 L565 26 600 109 584 101 565 67 549 113Z M579 105 L608 47 638 111 625 102 608 78 593 111Z M650 155 L701 61 750 154 729 143 701 105 676 158Z M757 158 L822 23 884 162 859 148 822 90 790 162Z M864 158 L910 64 954 166 937 155 910 113 887 163Z"
+                  fill="#f8ffff" stroke="#90b9c9" stroke-width="2"/>
+                <path d="M695 106 Q724 96 744 111 Q765 93 786 108 L795 145 Q770 157 747 145 Q722 158 688 141Z"
+                  fill="#90c4d2" opacity=".55"/>
                 <path d="M435 111 C475 91 521 96 556 116 S620 128 651 158 L651 250 Q606 266 565 249 L514 261 463 237 424 190Z"
                   fill="url(#stormLand)" stroke="#d7e2d6" stroke-width="3"/>
                 <path d="M435 111 C475 91 521 96 556 116 S620 128 651 158 L651 250 Q606 266 565 249 L514 261 463 237 424 190Z"
@@ -628,6 +642,10 @@
                 <path d="M282 144 C263 194 228 239 174 278 S252 309 301 300 S365 284 405 274" class="map-route-center"/>
                 <path d="M384 65 C428 83 447 136 482 186 S554 255 588 295" fill="none" stroke="#fff4cc" stroke-width="8" stroke-linecap="round" opacity=".84"/>
                 <path d="M384 65 C428 83 447 136 482 186 S554 255 588 295" fill="none" stroke="#966b3c" stroke-width="2.5" stroke-dasharray="5 8" stroke-linecap="round"/>
+                <path d="M588 295 C635 254 676 219 710 191 S735 169 749 154" fill="none" stroke="#f7ffff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+                <path d="M588 295 C635 254 676 219 710 191 S735 169 749 154" fill="none" stroke="#77b8cb" stroke-width="2.5" stroke-dasharray="4 8" stroke-linecap="round"/>
+                <path d="M749 154 C780 122 803 83 845 55 L902 132" fill="none" stroke="#f7ffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+                <path d="M749 154 C780 122 803 83 845 55 L902 132" fill="none" stroke="#77b8cb" stroke-width="2.5" stroke-dasharray="4 8" stroke-linecap="round"/>
                 <g fill="#316c4b" stroke="#b4d38b" stroke-width="1.5">
                   <path d="M45 171l12-24 12 24h-8l8 13H45l8-13z M82 183l10-20 10 20h-7l7 11H82l7-11z M127 174l12-25 12 25h-8l8 14h-24l8-14z"/>
                   <path d="M181 287l11-22 11 22h-7l7 12h-22l7-12z M233 256l10-20 10 20h-7l7 11h-20l7-11z M319 288l12-24 12 24h-8l8 13h-24l8-13z M358 278l10-20 10 20h-7l7 11h-20l7-11z"/>
@@ -644,6 +662,11 @@
                   <path d="M5 18l7-8 7 8M25 18l5-8 6 8" fill="#647985"/>
                   <path d="M20 24l-4 6h5l-2 7 8-10h-5l3-3z" fill="#ffdb68" stroke="none"/>
                 </g>
+                <g transform="translate(870 77)" fill="#426478" stroke="#f6ffff" stroke-width="2" stroke-linejoin="round">
+                  <path d="M0 39V19h8V8h9v11h10V2h9v17h9v20z"/>
+                  <path d="M5 19l7-9 7 9M24 19l8-12 9 12" fill="#b9e8f0"/>
+                  <path d="M21 25l-5 7h6l-2 8 10-12h-6l3-3z" fill="#78eaff" stroke="none"/>
+                </g>
                 <g fill="#ffe89a" opacity=".9">
                   <circle cx="518" cy="155" r="3"/><circle cx="545" cy="183" r="3"/>
                   <circle cx="573" cy="153" r="3"/><circle cx="588" cy="192" r="3"/>
@@ -656,6 +679,8 @@
                 <text x="487" y="247" fill="#31485a" font-size="12" font-weight="800" letter-spacing="2">STORM CITY</text>
                 <text x="175" y="349" fill="#fff" font-size="12" font-weight="800" letter-spacing="2">GORILLA JUNGLE</text>
                 <text x="437" y="349" fill="#f6f0dc" font-size="11" font-weight="800" letter-spacing="1.5">STORM KINGDOM</text>
+                <text x="674" y="18" fill="#31556a" font-size="12" font-weight="900" letter-spacing="2">ICE REGION</text>
+                <text x="818" y="175" fill="#31556a" font-size="9" font-weight="800" letter-spacing="1">ICE KING'S KEEP</text>
               </svg>
               <button type="button" class="map-node" data-map-stage="1" style="--map-x:12%;--map-y:70%" aria-label="Bunny Meadow, Wave 1">
                 <span class="map-node-number">01</span><span class="map-node-mark"></span>
@@ -689,6 +714,15 @@
               </button>
               <button type="button" class="map-node" data-map-stage="11" style="--map-x:92%;--map-y:82%" aria-label="Storm Kingdom, Storm King">
                 <span class="map-node-number">11</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="12" style="--map-x:78%;--map-y:28%" aria-label="Ice Region, Wave 1">
+                <span class="map-node-number">12</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="13" style="--map-x:88%;--map-y:10%" aria-label="Ice Region, Wave 2">
+                <span class="map-node-number">13</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="14" style="--map-x:94%;--map-y:24%" aria-label="Ice King's Keep">
+                <span class="map-node-number">14</span><span class="map-node-mark"></span>
               </button>
             </div>
             <aside class="map-destination" aria-live="polite">
@@ -741,10 +775,14 @@
       </div>
       <div class="game-popup" id="inventoryPopup" role="dialog" aria-modal="true" aria-labelledby="inventoryTitle" hidden>
         <div class="popup-card inventory-card">
-          <h2 id="inventoryTitle">Weapon Inventory</h2>
+          <h2 id="inventoryTitle">Inventory</h2>
           <p id="inventorySummary"></p>
           <p>Press L to return to the menu.</p>
+          <h3>Weapons</h3>
           <div class="inventory-grid" id="inventoryItems"></div>
+          <h3>Objects &amp; Relics</h3>
+          <p id="objectInventorySummary"></p>
+          <div class="inventory-grid" id="objectInventoryItems"></div>
           <button type="button" class="secondary-button" id="closeInventoryButton">Back to menu</button>
         </div>
       </div>
@@ -871,7 +909,9 @@
     const keepPlayingButton = document.querySelector("#keepPlayingButton");
     const inventoryPopup = document.querySelector("#inventoryPopup");
     const inventoryItems = document.querySelector("#inventoryItems");
+    const objectInventoryItems = document.querySelector("#objectInventoryItems");
     const inventorySummary = document.querySelector("#inventorySummary");
+    const objectInventorySummary = document.querySelector("#objectInventorySummary");
     const openInventoryButton = document.querySelector("#openInventoryButton");
     const closeInventoryButton = document.querySelector("#closeInventoryButton");
     const musicButton = document.querySelector("#musicButton");
@@ -923,6 +963,7 @@
     const waveText = document.querySelector("#waveText");
     const coinsText = document.querySelector("#coinsText");
     const shardsText = document.querySelector("#shardsText");
+    const iceShardsText = document.querySelector("#iceShardsText");
     const weaponText = document.querySelector("#weaponText");
     const ultimateText = document.querySelector("#ultimateText");
     const mobileUltimateButton = document.querySelector("[data-ultimate]");
@@ -944,6 +985,7 @@
     const accountsKey = "roll-a-weapon-accounts";
     const weapons = [
       { name: "Whip", rarity: "Common", damage: 10, range: 150, type: "whip" },
+      { name: "Frosted Whip", rarity: "Epic", damage: 35, range: 175, type: "whip", bossDrop: "Polar Bear Trainer", ice: true },
       { name: "Sword", rarity: "Common", damage: 15, range: 65, type: "sword" },
       { name: "Bow and Arrow", rarity: "Common", damage: 5, range: 320, type: "bow" },
       { name: "Kunai", rarity: "Common", damage: 8, range: 220, type: "kunai" },
@@ -952,12 +994,14 @@
       { name: "Hero's Sword", rarity: "Epic", damage: 10, range: 65, type: "heroSword", airDamage: 30 },
       { name: "Lightning Queen's Spear", rarity: "Epic", damage: 20, lightningDamage: 20, range: 160, type: "lightningSpear" },
       { name: "Monkey Horn", rarity: "Epic", damage: 20, range: 90, type: "monkeyHorn" },
+      { name: "Icy Horn", rarity: "Epic", damage: 30, range: 105, firstMoveDamage: 35, ultimateDamage: 55, type: "icyHorn", ice: true, iceUpgradeSource: "Monkey Horn" },
       { name: "Fistes", rarity: "Legendary", damage: 40, range: 95, type: "fistes" },
       {
         name: "Lightning Pole", rarity: "Mythic", damage: 40, range: 440,
         poisonDamage: 10, abilityDamage: 70, ultimateDamage: 90, type: "stormPole"
       },
-      { name: "Godlike Combat", rarity: "Mythic", damage: 60, range: 95, firstMoveDamage: 75, ultimateDamage: 85, type: "combat" }
+      { name: "Godlike Combat", rarity: "Mythic", damage: 60, range: 95, firstMoveDamage: 75, ultimateDamage: 85, type: "combat" },
+      { name: "Frozen Combat", rarity: "Mythic", damage: 75, range: 105, firstMoveDamage: 100, ultimateDamage: 120, type: "iceCombat", ice: true, iceUpgradeSource: "Godlike Combat" }
     ];
     const heavenlyWeaponRecipes = [
       { source: "Whip", name: "Cloud Whipper" },
@@ -1009,6 +1053,9 @@
         if (Number.isFinite(item[stat])) item[stat] *= multiplier;
       }
     }
+    const gameObjects = [
+      { name: "Frozen Trident", category: "Relic", dropSource: "Ice King", dropChance: 0.1, description: "A relic from the Ice King's frozen arsenal." }
+    ];
     const mapDestinations = [
       {
         stage: 1, chapter: 1, wave: 1, name: "Bunny Meadow",
@@ -1075,8 +1122,27 @@
         description: "Return from the Heavenly Dojo to the eastern Storm Kingdom, where the Storm King's coastal citadel is guarded by four elite fighters.",
         reward: "KING'S REWARD · MYTHIC LIGHTNING POLE (10% CHANCE)",
         requirement: "Complete the Heavenly Dojo."
+      },
+      {
+        stage: 12, chapter: 7, wave: 1, name: "Ice Region · Snowfields",
+        description: "Drop through the rising storm clouds into the frozen north, where evil snowmen guard the first pass.",
+        reward: "CLEAR REWARD · 5 COINS + WEAPON ROLL",
+        requirement: "Defeat the Storm King and free Storm Kingdom."
+      },
+      {
+        stage: 13, chapter: 7, wave: 2, name: "Ice Region · Polar Bear Ridge",
+        description: "Fight armored elite polar bears and their Frosted Whip trainer on the icy ridge.",
+        reward: "TRAINER REWARD · FROSTED WHIP (10% CHANCE)",
+        requirement: "Clear Ice Region — Wave 1."
+      },
+      {
+        stage: 14, chapter: 7, wave: 3, name: "Ice King's Keep",
+        description: "Face the crowned Ice King in his frozen stronghold.",
+        reward: "BOSS RELICS · ICE SHARDS (10%) + FROZEN TRIDENT (10%)",
+        requirement: "Clear Ice Region — Wave 2."
       }
     ];
+    const maxMapStage = mapDestinations.length;
     function readSavedGame() {
       try {
         const saved = localStorage.getItem(saveKey);
@@ -1148,7 +1214,9 @@
     let heavenlyDojoUnlocked = false;
     let godlikeCombatUnlocked = false;
     let heavenlyShards = 0;
+    let iceShards = 0;
     let unlockedWeaponNames = new Set(["Whip"]);
+    let unlockedObjectNames = new Set();
     let weapon = weapons[0];
     let wave = 1;
     let highestUnlockedMapStage = 1;
@@ -1159,6 +1227,11 @@
     let healthUpgradeCount = 0;
     let monkeyHornUnlocked = false;
     let enemies = [];
+    let iceRewardNotice = "";
+    let iceZones = [];
+    let iceWhiteout = 0;
+    let iceFistEffects = [];
+    let snowOffset = 0;
     let alliedMonkeys = [];
     let projectiles = [];
     let clouds = [
@@ -1213,9 +1286,11 @@
       const baseBetterChance = 30 + Number(spearUnlocked) * 10 + Number(monkeyHornUnlocked) * 10;
       const betterChance = Math.min(80, baseBetterChance + weaponLuckUpgrades * 10);
       const commonWeapons = weapons.filter((item) =>
-        !item.heavenly && item.rarity === "Common" && item.type !== "combat");
+        !item.heavenly && (!item.bossDrop || isWeaponUnlocked(item)) && !item.iceUpgradeSource &&
+        item.rarity === "Common" && item.type !== "combat");
       const betterWeapons = weapons.filter((item) =>
-        !item.heavenly && item.rarity !== "Common" && item.type !== "combat" &&
+        !item.heavenly && (!item.bossDrop || isWeaponUnlocked(item)) && !item.iceUpgradeSource &&
+        item.rarity !== "Common" && item.type !== "combat" &&
         (item.type !== "lightningSpear" || spearUnlocked) &&
         (item.type !== "monkeyHorn" || monkeyHornUnlocked) &&
         (item.type !== "stormPole" || isWeaponUnlocked(item)));
@@ -1272,6 +1347,26 @@
           type: "dojoMaster", attackTimer: 2.2, ultimateTimer: 7, attackDamage: 60
         }];
       }
+      if (chapter === 7) {
+        if (number === 1) {
+          return [
+            { x: 130, y: 435, health: 35, maxHealth: 35, type: "evilSnowman", attackTimer: 1.4, attackDamage: 20 },
+            { x: 480, y: 500, health: 35, maxHealth: 35, type: "evilSnowman", attackTimer: 1.8, attackDamage: 20 },
+            { x: 830, y: 435, health: 35, maxHealth: 35, type: "evilSnowman", attackTimer: 1.2, attackDamage: 20 }
+          ];
+        }
+        if (number === 2) {
+          return [
+            { x: 170, y: 435, health: 85, maxHealth: 85, type: "polarBear", attackTimer: 1.5, attackDamage: 35, armored: true },
+            { x: 790, y: 435, health: 85, maxHealth: 85, type: "polarBear", attackTimer: 1.8, attackDamage: 35, armored: true },
+            { x: 500, y: 430, health: 100, maxHealth: 100, type: "polarBearTrainer", attackTimer: 1.5, attackDamage: 40 }
+          ];
+        }
+        return [{
+          x: 500, y: 430, health: 280, maxHealth: 280, type: "iceKing",
+          attackTimer: 1.5, ultimateTimer: 7, attackDamage: 45
+        }];
+      }
       if (chapter === 6) {
         return [
           { x: 135, y: 435, health: 200, maxHealth: 200, type: "stormElite", attackTimer: 1.5, attackDamage: 50 },
@@ -1312,7 +1407,8 @@
         gorillaEmperor: 2,
         heavenlyHero: 3,
         dojoMaster: 4,
-        stormKing: 5
+        stormKing: 5,
+        iceKing: 6
       };
       const regularWaveMultiplier = 3 ** (number - 1);
       return spawnedEnemies.map((enemy) => {
@@ -1345,6 +1441,10 @@
           scaledEnemy.ultimateWeapon = "stormPole";
           scaledEnemy.ultimateTimer = 5;
           scaledEnemy.ultimateDamage = 90 * multiplier;
+        } else if (enemy.type === "iceKing") {
+          scaledEnemy.ultimateWeapon = "snowFist";
+          scaledEnemy.ultimateTimer = 7;
+          scaledEnemy.ultimateDamage = 125 * multiplier;
         }
         if (enemy.type === "dojoMaster") {
           scaledEnemy.ultimateDamage = 85 * multiplier;
@@ -1374,6 +1474,8 @@
         heavenlyDojoUnlocked,
         godlikeCombatUnlocked,
         heavenlyShards,
+        iceShards,
+        unlockedObjectNames: [...unlockedObjectNames],
         weaponLuckUpgrades,
         healthUpgradeCount,
         highestMapStage: highestUnlockedMapStage,
@@ -1382,6 +1484,29 @@
       if (!activeUsername || !accounts[activeUsername]) {
         saveWarning = "Sign in to save your progress.";
         console.error("Could not save game progress because no account is signed in.");
+        return;
+      }
+      if (weapon.type === "iceCombat") {
+        iceWhiteout = 2.4;
+        iceFistEffects.push({ x: player.x, y: player.y - 20, life: 1.1, maxLife: 1.1, damage: weapon.ultimateDamage });
+        cameraShake = Math.max(cameraShake, 0.6);
+        applyDamage((enemy) => Math.hypot(enemy.x - player.x, enemy.y - player.y) <= 440
+          ? weapon.ultimateDamage : 0, weapon.ultimateDamage,
+        (enemy) => { enemy.stunTimer = Math.max(enemy.stunTimer || 0, 2.4); });
+        updateHud();
+        return;
+      }
+      if (weapon.type === "icyHorn") {
+        iceWhiteout = 1.8;
+        for (const enemy of enemies) {
+          if (Math.hypot(enemy.x - player.x, enemy.y - player.y) <= 470) {
+            enemy.stunTimer = Math.max(enemy.stunTimer || 0, 1.4);
+            iceFistEffects.push({ x: enemy.x, y: enemy.y - 12, life: 0.7, maxLife: 0.7, damage: 0 });
+          }
+        }
+        applyDamage((enemy) => Math.hypot(enemy.x - player.x, enemy.y - player.y) <= 470
+          ? weapon.ultimateDamage : 0, weapon.ultimateDamage);
+        updateHud();
         return;
       }
       accounts[activeUsername].save = progress;
@@ -1402,7 +1527,7 @@
     }
 
     function getWeaponEffectColor() {
-      return weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
+      return weapon.ice ? "#aef5ff" : weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
         weapon.type === "fistes" ? "#f4fcff" :
         ["lightningSpear", "stormPole"].includes(weapon.type) ? "#75eaff" :
           weapon.type === "heroSword" ? "#a4e8ff" :
@@ -1577,6 +1702,34 @@
         icon.lineTo(18, -13);
         icon.closePath();
         icon.fill();
+      } else if (item.type === "icyHorn") {
+        icon.strokeStyle = unlocked ? "#5f7c8a" : dark;
+        icon.lineWidth = 8;
+        icon.beginPath();
+        icon.moveTo(-30, 30); icon.lineTo(18, -20);
+        icon.stroke();
+        icon.fillStyle = unlocked ? "#bdf7ff" : dark;
+        icon.strokeStyle = unlocked ? "#eaffff" : dark;
+        icon.lineWidth = 2;
+        icon.beginPath();
+        icon.moveTo(10, -16); icon.lineTo(17, -43); icon.lineTo(28, -25);
+        icon.lineTo(42, -44); icon.lineTo(36, -13); icon.closePath();
+        icon.fill();
+        icon.stroke();
+      } else if (item.type === "iceCombat") {
+        icon.fillStyle = unlocked ? "#e8fbff" : dark;
+        icon.strokeStyle = unlocked ? "#6ac9dd" : dark;
+        icon.lineWidth = 3;
+        icon.beginPath();
+        icon.roundRect(-34, -15, 65, 36, 12);
+        icon.fill();
+        icon.stroke();
+        for (let finger = 0; finger < 4; finger++) {
+          icon.beginPath();
+          icon.roundRect(-28 + finger * 15, -29, 13, 22, 6);
+          icon.fill();
+          icon.stroke();
+        }
       } else if (item.type === "combat") {
         icon.fillStyle = metal;
         icon.beginPath();
@@ -1601,7 +1754,7 @@
 
     function updateInventory() {
       const unlockedCount = weapons.filter(isWeaponUnlocked).length;
-      inventorySummary.textContent = `${unlockedCount} of ${weapons.length} weapons unlocked · Heavenly Shards: ${heavenlyShards}`;
+      inventorySummary.textContent = `${unlockedCount} of ${weapons.length} weapons unlocked · Heavenly Shards: ${heavenlyShards} · Ice Shards: ${iceShards}`;
       inventoryItems.replaceChildren();
       for (const item of weapons) {
         const unlocked = isWeaponUnlocked(item);
@@ -1622,6 +1775,9 @@
         const cost = item.heavenly && source ? shardCostForRarity(source.rarity) : 0;
         status.textContent = unlocked ? "Unlocked" : item.heavenly
           ? `Locked — ${source && isWeaponUnlocked(source) ? `${cost} shard${cost === 1 ? "" : "s"} required` : "unlock its base weapon first"}`
+          : item.iceUpgradeSource
+            ? `Locked — upgrade from ${item.iceUpgradeSource} with ${shardCostForRarity(item.rarity)} Ice Shards`
+            : item.bossDrop ? `Locked — 10% drop from ${item.bossDrop}`
           : item.type === "combat" ? "Locked — Heavenly Dojo reward"
             : ["lightningSpear", "monkeyHorn", "stormPole"].includes(item.type) ? "Locked — boss drop" : "Locked — roll to unlock";
         card.append(art, name, rarity, status);
@@ -1640,7 +1796,44 @@
           });
           card.append(unlockButton);
         }
+        if (item.iceUpgradeSource && !unlocked) {
+          const sourceWeapon = weapons.find((entry) => entry.name === item.iceUpgradeSource);
+          const iceCost = shardCostForRarity(item.rarity);
+          const unlockButton = document.createElement("button");
+          unlockButton.type = "button";
+          unlockButton.textContent = `Upgrade — ${iceCost} Ice Shards`;
+          unlockButton.disabled = !sourceWeapon || !isWeaponUnlocked(sourceWeapon) || iceShards < iceCost;
+          unlockButton.addEventListener("click", () => {
+            if (!sourceWeapon || !isWeaponUnlocked(sourceWeapon) || iceShards < iceCost) return;
+            iceShards -= iceCost;
+            unlockedWeaponNames.add(item.name);
+            if (hasSavedGame) saveProgress(savedGame.checkpoint, savedGame.wave);
+            updateHud();
+            updateInventory();
+          });
+          card.append(unlockButton);
+        }
         inventoryItems.append(card);
+      }
+      const unlockedObjects = gameObjects.filter((item) => unlockedObjectNames.has(item.name)).length;
+      objectInventorySummary.textContent = `${unlockedObjects} of ${gameObjects.length} relics and objects collected · Ice Shards: ${iceShards}`;
+      objectInventoryItems.replaceChildren();
+      for (const item of gameObjects) {
+        const unlocked = unlockedObjectNames.has(item.name);
+        const card = document.createElement("article");
+        card.className = "inventory-item";
+        const name = document.createElement("h3");
+        name.textContent = item.name;
+        const category = document.createElement("p");
+        category.className = "rarity-mythic";
+        category.textContent = item.category;
+        const description = document.createElement("p");
+        description.textContent = item.description;
+        const source = document.createElement("p");
+        source.className = unlocked ? "inventory-unlocked" : "inventory-locked";
+        source.textContent = unlocked ? "Collected" : `Locked — ${Math.round(item.dropChance * 100)}% drop from ${item.dropSource}`;
+        card.append(name, category, description, source);
+        objectInventoryItems.append(card);
       }
     }
 
@@ -1749,7 +1942,7 @@
     }
 
     function getCurrentMapStage() {
-      return chapter === 6 ? 11 : chapter >= 4 ? 10 : Math.max(1, Math.min(9, (chapter - 1) * 3 + wave));
+      return chapter === 7 ? 11 + wave : chapter === 6 ? 11 : chapter >= 4 ? 10 : Math.max(1, Math.min(9, (chapter - 1) * 3 + wave));
     }
 
     function unlockMapStage(stage) {
@@ -1808,7 +2001,8 @@
       }
       chapter = destination.chapter;
       wave = destination.wave;
-      sceneTheme = chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" : "meadow";
+      if (chapter === 7) iceRewardNotice = "";
+      sceneTheme = chapter === 7 ? "ice" : chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" : "meadow";
       mainMenu.hidden = true;
       gameHud.hidden = false;
       playHelp.hidden = false;
@@ -1861,6 +2055,8 @@
       heavenlyDojoUnlocked = false;
       godlikeCombatUnlocked = false;
       heavenlyShards = 0;
+      iceShards = 0;
+      unlockedObjectNames = new Set();
       weaponLuckUpgrades = 0;
       healthUpgradeCount = 0;
       monkeyHornUnlocked = false;
@@ -1880,6 +2076,10 @@
       player.hitCooldown = 0;
       player.attackCooldown = 0;
       enemies = [];
+      iceRewardNotice = "";
+      iceZones = [];
+      iceWhiteout = 0;
+      iceFistEffects = [];
       alliedMonkeys = [];
       projectiles = [];
       bossDeathActive = false;
@@ -1917,7 +2117,7 @@
 
     function loadSavedGame() {
       if (!savedGame) return;
-      chapter = savedGame.chapter === 6 ? 6 : savedGame.chapter === 5 ? 5 : savedGame.chapter === 4 ? 4 :
+      chapter = savedGame.chapter === 7 ? 7 : savedGame.chapter === 6 ? 6 : savedGame.chapter === 5 ? 5 : savedGame.chapter === 4 ? 4 :
         savedGame.chapter === 3 ? 3 : savedGame.chapter === 2 ? 2 : 1;
       coins = Number.isFinite(savedGame.coins) ? savedGame.coins : coins;
       player.maxHealth = Number.isFinite(savedGame.maxHealth) ? savedGame.maxHealth : player.maxHealth;
@@ -1932,6 +2132,10 @@
       godlikeCombatUnlocked = savedGame.godlikeCombatUnlocked === true ||
         (Array.isArray(savedGame.unlockedWeaponNames) && savedGame.unlockedWeaponNames.includes("Godlike Combat"));
       heavenlyShards = Number.isInteger(savedGame.heavenlyShards) ? Math.max(0, savedGame.heavenlyShards) : 0;
+      iceShards = Number.isInteger(savedGame.iceShards) ? Math.max(0, savedGame.iceShards) : 0;
+      unlockedObjectNames = new Set(Array.isArray(savedGame.unlockedObjectNames)
+        ? savedGame.unlockedObjectNames.filter((name) => gameObjects.some((item) => item.name === name))
+        : []);
       weaponLuckUpgrades = Number.isInteger(savedGame.weaponLuckUpgrades)
         ? Math.max(0, Math.min(5, savedGame.weaponLuckUpgrades))
         : 0;
@@ -1953,17 +2157,22 @@
       if (monkeyHornUnlocked) unlockedWeaponNames.add("Monkey Horn");
       if (godlikeCombatUnlocked) unlockedWeaponNames.add("Godlike Combat");
       const savedWave = [1, 2, 3].includes(savedGame.wave) ? savedGame.wave : 1;
-      const legacyHighestMapStage = chapter === 6 ? 11 : heavenlyGateUnlocked ? 10 :
+      const legacyHighestMapStage = chapter === 7 ? 11 + savedWave : chapter === 6 ? 11 : heavenlyGateUnlocked ? 10 :
         Math.max(1, Math.min(9, (chapter - 1) * 3 + savedWave));
       highestUnlockedMapStage = Number.isInteger(savedGame.highestMapStage)
-        ? Math.max(legacyHighestMapStage, Math.max(1, Math.min(11, savedGame.highestMapStage)))
+        ? Math.max(legacyHighestMapStage, Math.max(1, Math.min(maxMapStage, savedGame.highestMapStage)))
         : legacyHighestMapStage;
       unlockedMapStages = Array.isArray(savedGame.unlockedMapStages)
-        ? new Set(savedGame.unlockedMapStages.filter((stage) => Number.isInteger(stage) && stage >= 1 && stage <= 11))
+        ? new Set(savedGame.unlockedMapStages.filter((stage) => Number.isInteger(stage) && stage >= 1 && stage <= maxMapStage))
         : new Set(Array.from({ length: highestUnlockedMapStage }, (_, index) => index + 1));
       unlockedMapStages.add(1);
       if (heavenlyGateUnlocked) unlockMapStage(10);
       if (chapter === 6) unlockMapStage(11);
+      if (chapter === 7) {
+        unlockMapStage(12);
+        if (savedWave >= 2) unlockMapStage(13);
+        if (savedWave >= 3) unlockMapStage(14);
+      }
       if (savedGame.checkpoint === "airship") unlockMapStage(4);
       healthUpgradeCount = Number.isInteger(savedGame.healthUpgradeCount)
         ? Math.max(0, Math.min(1000000, savedGame.healthUpgradeCount))
@@ -1988,7 +2197,7 @@
         startAirshipCutscene();
         return;
       }
-      sceneTheme = chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" :
+      sceneTheme = chapter === 7 ? "ice" : chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" :
         chapter >= 4 ? "heavenly" : "meadow";
       mainMenu.hidden = true;
       gameHud.hidden = false;
@@ -2061,7 +2270,7 @@
         monkeyHornUnlocked = savedGame?.monkeyHornUnlocked === true ||
           (Array.isArray(savedGame?.unlockedWeaponNames) && savedGame.unlockedWeaponNames.includes("Monkey Horn"));
         weapon = weapons.find((item) => item.name === savedGame?.weaponName) || weapons[0];
-        chapter = savedGame?.chapter === 6 ? 6 : savedGame?.chapter === 5 ? 5 : savedGame?.chapter === 4 ? 4 :
+        chapter = savedGame?.chapter === 7 ? 7 : savedGame?.chapter === 6 ? 6 : savedGame?.chapter === 5 ? 5 : savedGame?.chapter === 4 ? 4 :
           savedGame?.chapter === 3 ? 3 : savedGame?.chapter === 2 ? 2 : 1;
         wave = [1, 2, 3].includes(savedGame?.wave) ? savedGame.wave : 1;
         player.ultimateCharge = 0;
@@ -2095,6 +2304,18 @@
       setMusicScene("dialogue");
     }
 
+    function startIceArrival() {
+      chapter = 7;
+      wave = 1;
+      sceneTheme = "ice";
+      stormTravelTimer = 3.2;
+      stormPopupTitle.textContent = "The Ice Realm!";
+      stormPopupMessage.textContent = "The Storm King falls. Storm Kingdom is free—but the storm gives way beneath you, dropping you into the frozen north as snow closes over the old battlefield.";
+      stormPopup.hidden = false;
+      cutsceneTimer = 0;
+      setMusicScene("dialogue");
+    }
+
     function updateHud() {
       healthText.textContent = `Health: ${player.health} / ${player.maxHealth}`;
       healthFill.style.width = `${player.health / player.maxHealth * 100}%`;
@@ -2104,25 +2325,33 @@
       healthTrack.setAttribute("aria-valuenow", String(player.health));
       const chapterName = chapter === 2 ? "Storm City" : chapter === 3 ? "Gorilla Jungle" :
         chapter === 4 ? "Heavenly Arena" : chapter === 5 ? "Heavenly Dojo" :
-          chapter === 6 ? "Storm Kingdom" : "Story";
+          chapter === 6 ? "Storm Kingdom" : chapter === 7 ? "Ice Region" : "Story";
       waveText.textContent = chapter === 5 ? `${chapterName} — Dojo Master` :
-        chapter === 6 ? `${chapterName} — Storm King Battle` : `${chapterName} — Wave: ${wave} / 3`;
-      bunnyCount.textContent = `${chapter === 6 ? "Elite Guards and King" : chapter >= 4 ? "Heavenly fighters" :
+        chapter === 6 ? `${chapterName} — Storm King Battle` :
+          chapter === 7 && wave === 3 ? `${chapterName} — Ice King Battle` : `${chapterName} — Wave: ${wave} / 3`;
+      bunnyCount.textContent = `${chapter === 6 ? "Elite Guards and King" : chapter === 7 ? "Frozen enemies" : chapter >= 4 ? "Heavenly fighters" :
         chapter === 3 ? "Jungle enemies" : chapter === 2 ? "Enemies" : "Evil bunnies"}: ${enemies.length}`;
       coinsText.textContent = `Coins: ${coins}`;
       shardsText.textContent = `Heavenly Shards: ${heavenlyShards}`;
+      iceShardsText.textContent = `Ice Shards: ${iceShards}`;
       weaponText.textContent = `Weapon: ${weapon.name} (${weapon.rarity})`;
-      const hasCombatAbility = ["combat", "stormPole", "fistes"].includes(weapon.type);
+      const hasCombatAbility = ["combat", "stormPole", "fistes", "iceCombat", "icyHorn"].includes(weapon.type);
       combatAbilityChip.style.opacity = hasCombatAbility ? "1" : "0.45";
       combatAbilityChip.innerHTML = hasCombatAbility
         ? weapon.type === "stormPole" ? "Q<br><strong>LIGHTNING RAIN</strong>" :
-          weapon.type === "fistes" ? "T<br><strong>FIST BARRAGE</strong>" : "Q<br><strong>PUNCH BARRAGE</strong>"
+          weapon.type === "fistes" ? "T<br><strong>FIST BARRAGE</strong>" :
+            weapon.type === "iceCombat" ? "Q<br><strong>FROST NOVA</strong>" :
+              weapon.type === "icyHorn" ? "Q<br><strong>GLACIAL HORN</strong>" : "Q<br><strong>PUNCH BARRAGE</strong>"
         : "Q<br><strong>LOCKED</strong>";
       combatAbilityButton.textContent = weapon.type === "stormPole" ? "RAIN" :
-        weapon.type === "fistes" ? "BARRAGE" : weapon.type === "combat" ? "PUNCHES" : "LOCKED";
+        weapon.type === "fistes" ? "BARRAGE" :
+          weapon.type === "iceCombat" ? "FROST" :
+            weapon.type === "icyHorn" ? "HORN" : weapon.type === "combat" ? "PUNCHES" : "LOCKED";
       combatAbilityButton.setAttribute("aria-label", weapon.type === "stormPole" ? "Use Lightning Rain" :
         weapon.type === "fistes" ? "Use Fist Barrage" :
-          weapon.type === "combat" ? "Use Punch Barrage" : "Ability unavailable");
+          weapon.type === "iceCombat" ? "Use Frost Nova" :
+            weapon.type === "icyHorn" ? "Use Glacial Horn" :
+              weapon.type === "combat" ? "Use Punch Barrage" : "Ability unavailable");
       ultimateText.textContent = weapon.rarity === "Common"
         ? "Ultimate: unavailable for Common weapons"
         : weapon.type === "fistes"
@@ -2133,6 +2362,11 @@
         ultimateText.textContent = ultimateReady
           ? `Ultimate: Lightning Beam ready (${weapon.ultimateDamage} damage) (R)`
           : `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 charge (R)`;
+      }
+      if (weapon.type === "iceCombat") {
+        ultimateText.textContent = ultimateReady
+          ? `Ultimate: Snow Fist ready (${weapon.ultimateDamage} damage) (R)`
+          : `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 charge (R) · Snow Fist`;
       }
       mobileUltimateButton.classList.toggle("ready", ultimateReady);
       mobileUltimateButton.setAttribute("aria-label", ultimateReady
@@ -2179,6 +2413,16 @@
       enemy.hitFlash = 0.14;
       emitImpactParticles(enemy.x, enemy.y - 12, getWeaponEffectColor());
       if (weapon.rarity !== "Common") player.ultimateCharge = Math.min(100, player.ultimateCharge + damage);
+      if (enemy.health <= 0 && enemy.type === "polarBearTrainer" && !enemy.dropResolved) {
+        enemy.dropResolved = true;
+        if (Math.random() < 0.1) {
+          unlockedWeaponNames.add("Frosted Whip");
+          iceRewardNotice += " The Polar Bear Trainer dropped the Epic Frosted Whip!";
+          if (hasSavedGame) saveProgress("ice", 2);
+        } else {
+          iceRewardNotice += " The trainer had no Frosted Whip this time (10% drop chance).";
+        }
+      }
       if (enemy.health <= 0 && chapter === 1 && wave === 3 && enemy.type === "boss") {
         enemy.health = 0;
         enemy.dying = true;
@@ -2204,6 +2448,7 @@
           impactEffects.push({
             x: enemy.x, y: enemy.y - 12, life: 0.36, color:
               ["lightningSpear", "stormPole"].includes(weapon.type) ? "#75eaff" :
+                weapon.ice ? "#aef5ff" :
                 weapon.type === "heroSword" ? "#a4e8ff" :
                   weapon.type === "axe" ? "#ffe09a" :
                     weapon.type === "scythe" ? "#d9e1e8" : "#fff3c1"
@@ -2239,6 +2484,7 @@
       isPlaying = false;
       heldKeys.clear();
       if (wave < 3 && chapter <= 3) unlockMapStage((chapter - 1) * 3 + wave + 1);
+      if (chapter === 7 && wave < 3) unlockMapStage(12 + wave);
       coins += 5;
       if (chapter === 3 && wave === 3) {
         unlockMapStage(9);
@@ -2286,11 +2532,35 @@
         const foundPole = Math.random() < 0.1;
         if (foundPole) unlockedWeaponNames.add("Lightning Pole");
         else coins += 95;
-        saveProgress("storm-kingdom", 1);
+        unlockMapStage(12);
+        chapter = 7;
+        wave = 1;
+        saveProgress("ice", 1);
         updateHud();
-        finishGame(foundPole
-          ? "The Storm King fell! You found the Mythic Lightning Pole (10% drop chance)."
-          : "The Storm King fell! The Lightning Pole did not drop this time, but you earned 100 coins.");
+        if (foundPole) {
+          iceRewardNotice = "The Storm King dropped the Mythic Lightning Pole!";
+        } else {
+          iceRewardNotice = "The Storm King did not drop the Lightning Pole; you earned 100 coins instead.";
+        }
+        gameHud.hidden = true;
+        playHelp.hidden = true;
+        startIceArrival();
+        return;
+      }
+      if (chapter === 7 && wave === 3) {
+        const foundIceShard = Math.random() < 0.1;
+        const foundFrozenTrident = Math.random() < 0.1;
+        if (foundIceShard) iceShards += 1;
+        if (foundFrozenTrident) unlockedObjectNames.add("Frozen Trident");
+        const rewards = [
+          foundIceShard ? "1 Ice Shard" : "",
+          foundFrozenTrident ? "the Frozen Trident relic" : ""
+        ].filter(Boolean);
+        saveProgress("ice", 3);
+        updateHud();
+        finishGame(`The Ice King fell!${iceRewardNotice ? ` ${iceRewardNotice}` : ""}${rewards.length
+          ? ` You found ${rewards.join(" and ")}.`
+          : " No relics dropped this time (each has a 10% chance)."}`);
         return;
       }
       if (chapter === 2 && wave === 3) {
@@ -2310,12 +2580,13 @@
           : "The Lightning Queen fell! You found 50 coins, and the way to the Heavenly Realm is open.");
         return;
       }
-      const checkpoint = chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" :
+      const checkpoint = chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
         chapter >= 4 ? "heavenly" : "story";
       saveProgress(checkpoint, Math.min(3, wave + 1));
       waveMessage.textContent = `Wave ${wave} cleared!`;
       waveReward.textContent = `You earned 5 coins. ${chapter === 2 ? "Storm City wave cleared!" :
-        chapter === 3 ? "Gorilla Jungle wave cleared!" : chapter === 4 ? "Heavenly Arena wave cleared!" : ""}`;
+        chapter === 3 ? "Gorilla Jungle wave cleared!" : chapter === 4 ? "Heavenly Arena wave cleared!" :
+          chapter === 7 ? `Ice Region wave cleared.${iceRewardNotice}` : ""}`;
       rolledWeaponText.textContent = "";
       rolledWeaponText.className = "";
       wheelWrap.hidden = true;
@@ -2327,7 +2598,7 @@
       isRolling = false;
       rollResultReady = false;
       wavePopup.hidden = false;
-      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" :
+      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
         chapter >= 4 ? "heavenly" : "story", wave);
       updateHud();
     }
@@ -2364,7 +2635,7 @@
           gameHud.hidden = false;
           playHelp.hidden = false;
           startWave(1, true);
-          saveProgress(chapter === 6 ? "storm-kingdom" : "lightning", 1);
+          saveProgress(chapter === 7 ? "ice" : chapter === 6 ? "storm-kingdom" : "lightning", 1);
         }
       }
     }
@@ -2391,6 +2662,8 @@
             damage: weapon.damage, type: "arrow", life: 0.9, heavenly: weapon.heavenly
           });
         }
+      } else if (weapon.type === "icyHorn") {
+        applyDamage((enemy) => getEnemyHit(enemy, weapon.range, weapon.damage), weapon.damage);
       } else if (weapon.type === "kunai") {
         projectiles.push({
           x: player.x, y: player.y - 8, vx: player.facingX * 450, vy: player.facingY * 450,
@@ -2483,10 +2756,13 @@
         monkeyHorn: "MONKEY STAMPEDE",
         fistes: "FIST OF THE HEAVENS",
         combat: "GODLIKE FINISHER",
-        stormPole: "STORM KING'S JUDGMENT"
+        stormPole: "STORM KING'S JUDGMENT",
+        icyHorn: "GLACIER SHARD TEMPEST",
+        iceCombat: "FROZEN TITAN'S FIST"
       };
       player.ultimateName = ultimateNames[weapon.type] || "ULTIMATE STRIKE";
-      player.ultimateColor = weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
+      player.ultimateColor = weapon.ice ? "#b6f6ff" :
+        weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
         ["lightningSpear", "stormPole"].includes(weapon.type) ? "#76edff" :
         weapon.type === "scythe" ? "#d7e0e8" :
           weapon.type === "axe" ? "#ffd070" :
@@ -2497,6 +2773,29 @@
         player.ultimateSize = 1 + hold / 1.2 * 1.5;
         const damage = Math.round(weapon.damage * (4 + hold * 2));
         applyDamage((enemy) => getEnemyHit(enemy, 320 * player.ultimateSize, damage, -0.1), damage);
+        updateHud();
+        return;
+      }
+      if (weapon.type === "iceCombat") {
+        iceWhiteout = 2.4;
+        iceFistEffects.push({ x: player.x, y: player.y - 20, life: 1.1, maxLife: 1.1, damage: weapon.ultimateDamage });
+        cameraShake = Math.max(cameraShake, 0.6);
+        applyDamage((enemy) => Math.hypot(enemy.x - player.x, enemy.y - player.y) <= 440
+          ? weapon.ultimateDamage : 0, weapon.ultimateDamage,
+        (enemy) => { enemy.stunTimer = Math.max(enemy.stunTimer || 0, 2.4); });
+        updateHud();
+        return;
+      }
+      if (weapon.type === "icyHorn") {
+        iceWhiteout = 1.8;
+        for (const enemy of enemies) {
+          if (Math.hypot(enemy.x - player.x, enemy.y - player.y) <= 470) {
+            enemy.stunTimer = Math.max(enemy.stunTimer || 0, 1.4);
+            iceFistEffects.push({ x: enemy.x, y: enemy.y - 12, life: 0.7, maxLife: 0.7, damage: 0 });
+          }
+        }
+        applyDamage((enemy) => Math.hypot(enemy.x - player.x, enemy.y - player.y) <= 470
+          ? weapon.ultimateDamage : 0, weapon.ultimateDamage);
         updateHud();
         return;
       }
@@ -2576,10 +2875,10 @@
         startFistBarrage();
         return;
       }
-      if (!isPlaying || !["combat", "stormPole"].includes(weapon.type) || player.attackCooldown > 0) return;
+      if (!isPlaying || !["combat", "stormPole", "iceCombat", "icyHorn"].includes(weapon.type) || player.attackCooldown > 0) return;
       player.attackCooldown = 0.8;
       player.attackAnimation = 0;
-      player.combatMoveAnimation = weapon.type === "combat" ? 0.72 : 0;
+      player.combatMoveAnimation = ["combat", "iceCombat", "icyHorn"].includes(weapon.type) ? 0.72 : 0;
       if (weapon.type === "stormPole") {
         player.ultimateName = "LIGHTNING RAIN";
         player.ultimateColor = "#76edff";
@@ -2591,6 +2890,32 @@
             lightningStrikes.push({ x: enemy.x, y: enemy.y, life: 0.55, beam: true });
           }
         );
+        updateHud();
+        return;
+      }
+      if (weapon.type === "iceCombat") {
+        player.ultimateName = "FROST NOVA";
+        player.ultimateColor = "#a9f4ff";
+        iceWhiteout = 1.2;
+        iceFistEffects.push({ x: player.x, y: player.y - 18, life: 0.8, maxLife: 0.8, damage: weapon.firstMoveDamage });
+        applyDamage((enemy) => Math.hypot(enemy.x - player.x, enemy.y - player.y) <= weapon.range * 2.1
+          ? weapon.firstMoveDamage : 0, weapon.firstMoveDamage,
+        (enemy) => { enemy.stunTimer = Math.max(enemy.stunTimer || 0, 1.8); });
+        updateHud();
+        return;
+      }
+      if (weapon.type === "icyHorn") {
+        player.ultimateName = "GLACIAL HORN";
+        player.ultimateColor = "#c5f8ff";
+        const facing = Math.atan2(player.facingY, player.facingX);
+        for (let shard = -2; shard <= 2; shard++) {
+          const angle = facing + shard * 0.19;
+          projectiles.push({
+            x: player.x, y: player.y - 8,
+            vx: Math.cos(angle) * 410, vy: Math.sin(angle) * 410,
+            damage: weapon.firstMoveDamage, type: "crystalShard", life: 0.95
+          });
+        }
         updateHud();
         return;
       }
@@ -2621,7 +2946,67 @@
     }
 
     function drawBackdrop(stormy, delta) {
-      if (sceneTheme === "stormKingdom") {
+      if (sceneTheme === "ice") {
+        const aurora = ctx.createLinearGradient(0, 0, canvas.width, 185);
+        aurora.addColorStop(0, "#72dfe255");
+        aurora.addColorStop(0.52, "#b0a5ff44");
+        aurora.addColorStop(1, "#82e9c344");
+        ctx.fillStyle = aurora;
+        ctx.fillRect(0, 0, canvas.width, 220);
+        for (const peak of [
+          { x: -20, y: 270, w: 240, h: 210 }, { x: 150, y: 255, w: 270, h: 190 },
+          { x: 410, y: 265, w: 280, h: 205 }, { x: 690, y: 255, w: 300, h: 220 }
+        ]) {
+          ctx.fillStyle = "#7398aa";
+          ctx.beginPath();
+          ctx.moveTo(peak.x, peak.y);
+          ctx.lineTo(peak.x + peak.w * 0.48, peak.y - peak.h);
+          ctx.lineTo(peak.x + peak.w, peak.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#edfcff";
+          ctx.beginPath();
+          ctx.moveTo(peak.x + peak.w * 0.25, peak.y - peak.h * 0.5);
+          ctx.lineTo(peak.x + peak.w * 0.48, peak.y - peak.h);
+          ctx.lineTo(peak.x + peak.w * 0.72, peak.y - peak.h * 0.48);
+          ctx.lineTo(peak.x + peak.w * 0.55, peak.y - peak.h * 0.58);
+          ctx.lineTo(peak.x + peak.w * 0.47, peak.y - peak.h * 0.45);
+          ctx.lineTo(peak.x + peak.w * 0.4, peak.y - peak.h * 0.55);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = "#d5edf3";
+        ctx.fillRect(0, 300, canvas.width, 95);
+        ctx.fillStyle = "#f4fcff";
+        ctx.beginPath();
+        ctx.moveTo(0, 355); ctx.quadraticCurveTo(170, 321, 330, 359);
+        ctx.quadraticCurveTo(540, 382, 720, 345); ctx.quadraticCurveTo(840, 322, 960, 354);
+        ctx.lineTo(960, 410); ctx.lineTo(0, 410); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#6b9db0";
+        for (const tree of [{ x: 76, y: 349 }, { x: 210, y: 361 }, { x: 758, y: 355 }, { x: 884, y: 350 }]) {
+          ctx.fillRect(tree.x - 3, tree.y - 20, 6, 25);
+          for (let tier = 0; tier < 3; tier++) {
+            ctx.beginPath();
+            ctx.moveTo(tree.x, tree.y - 52 + tier * 13);
+            ctx.lineTo(tree.x - 16 + tier * 2, tree.y - 22 + tier * 13);
+            ctx.lineTo(tree.x + 16 - tier * 2, tree.y - 22 + tier * 13);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        snowOffset = (snowOffset + 88 * delta) % 500;
+        ctx.fillStyle = "#f4ffff";
+        for (let flake = 0; flake < 75; flake++) {
+          const x = (flake * 137 + sceneTime * (18 + flake % 5) * 2.4) % canvas.width;
+          const y = (flake * 71 + snowOffset) % 505;
+          const radius = flake % 7 === 0 ? 2 : 1.15;
+          ctx.globalAlpha = 0.42 + (flake % 4) * 0.12;
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else if (sceneTheme === "stormKingdom") {
         const stone = ctx.createLinearGradient(0, 205, 0, 375);
         stone.addColorStop(0, "#39405c");
         stone.addColorStop(1, "#20283c");
@@ -3117,8 +3502,8 @@
       ctx.translate(x + (player.facingX >= 0 ? 10 : -10), y + 3);
       ctx.scale(player.facingX >= 0 ? 1 : -1, 1);
       ctx.lineCap = "round";
-      if (weapon.heavenly || weapon.type === "combat") {
-        ctx.shadowColor = "#ffe58b";
+      if (weapon.ice || weapon.heavenly || weapon.type === "combat") {
+        ctx.shadowColor = weapon.ice ? "#7deaff" : "#ffe58b";
         ctx.shadowBlur = 12;
       }
       if (weapon.name === "Cloud Whipper") {
@@ -3136,19 +3521,19 @@
         ctx.arc(43, 9, 5, 0, Math.PI * 2);
         ctx.fill();
       } else if (weapon.type === "whip") {
-        ctx.strokeStyle = "#593b2b";
+        ctx.strokeStyle = weapon.ice ? "#5e7d8b" : "#593b2b";
         ctx.lineWidth = 7;
         ctx.beginPath();
         ctx.moveTo(-2, 4); ctx.lineTo(5, -4); ctx.lineTo(14, -2);
         ctx.stroke();
-        ctx.strokeStyle = "#c58a4d";
+        ctx.strokeStyle = weapon.ice ? "#a5ebf5" : "#c58a4d";
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(12, -2);
         ctx.bezierCurveTo(18, -9, 17, 7, 26, 4);
         ctx.bezierCurveTo(34, 1, 31, 12, 39, 10);
         ctx.stroke();
-        ctx.strokeStyle = "#f0d39a";
+        ctx.strokeStyle = weapon.ice ? "#f0ffff" : "#f0d39a";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(13, -3);
@@ -3284,6 +3669,25 @@
         ctx.closePath();
         ctx.fill();
         ctx.restore();
+      } else if (weapon.type === "icyHorn") {
+        ctx.save();
+        ctx.rotate(-0.45);
+        ctx.strokeStyle = "#5f7c8a";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(-8, 10); ctx.lineTo(20, -14);
+        ctx.stroke();
+        ctx.fillStyle = "#bdf7ff";
+        ctx.strokeStyle = "#ecffff";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "#7deaff";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.moveTo(15, -12); ctx.lineTo(19, -31); ctx.lineTo(28, -18);
+        ctx.lineTo(38, -31); ctx.lineTo(35, -11); ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
       } else if (weapon.type === "kunai") {
         ctx.strokeStyle = "#795333";
         ctx.lineWidth = 5;
@@ -3295,6 +3699,17 @@
         ctx.moveTo(18, -13); ctx.lineTo(36, -30); ctx.lineTo(29, -7);
         ctx.closePath();
         ctx.fill();
+      } else if (weapon.type === "iceCombat") {
+        ctx.fillStyle = "#e9fcff";
+        ctx.strokeStyle = "#68c5d8";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "#8aefff";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.roundRect(0, -10, 26, 19, 7);
+        ctx.arc(2, 0, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
       } else if (weapon.type === "combat") {
         ctx.fillStyle = "#f4c65e";
         ctx.beginPath();
@@ -3323,7 +3738,7 @@
       const side = player.facingY < -0.25 ? -1 : 1;
       const reach = isUltimate ? 300 : weapon.range;
       const color = isUltimate ? player.ultimateColor :
-        weapon.heavenly || weapon.type === "combat" ? "#ffe58b" : "#eaf7ff";
+        weapon.ice ? "#b6f6ff" : weapon.heavenly || weapon.type === "combat" ? "#ffe58b" : "#eaf7ff";
       ctx.save();
       ctx.translate(player.x, player.y - 7);
       ctx.scale(direction, 1);
@@ -3334,7 +3749,10 @@
 
       if (weapon.type === "whip") {
         const flick = Math.sin(progress * Math.PI);
-        for (const [width, stroke] of [[11, "#5a3925"], [7, "#b77a38"], [2, "#f7d58a"]]) {
+        const whipStrokes = weapon.ice
+          ? [[11, "#527e8c"], [7, "#a9eff8"], [2, "#f3ffff"]]
+          : [[11, "#5a3925"], [7, "#b77a38"], [2, "#f7d58a"]];
+        for (const [width, stroke] of whipStrokes) {
           ctx.strokeStyle = stroke;
           ctx.lineWidth = width;
           ctx.beginPath();
@@ -3558,6 +3976,49 @@
             ctx.fill();
           }
         }
+      } else if (weapon.type === "icyHorn") {
+        ctx.strokeStyle = "#bdf7ff";
+        ctx.lineWidth = isUltimate ? 8 : 5;
+        ctx.shadowBlur = isUltimate ? 28 : 16;
+        for (let shard = 0; shard < (isUltimate ? 13 : 5); shard++) {
+          const angle = -0.75 + shard * (isUltimate ? 0.125 : 0.32);
+          const length = (isUltimate ? 190 : 92) * (0.7 + Math.sin(progress * Math.PI + shard) * 0.12);
+          ctx.save();
+          ctx.rotate(angle);
+          ctx.beginPath();
+          ctx.moveTo(24, 0); ctx.lineTo(length, -8); ctx.lineTo(length + 14, 0); ctx.lineTo(length, 8);
+          ctx.closePath();
+          ctx.fillStyle = shard % 2 ? "#77dff3" : "#f2ffff";
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (weapon.type === "iceCombat") {
+        const size = isUltimate ? 2.4 : 1.2;
+        const travel = isUltimate ? progress * 290 : Math.sin(progress * Math.PI) * 52;
+        ctx.save();
+        ctx.translate(34 + travel, -16);
+        ctx.scale(size, size);
+        ctx.fillStyle = "#e9fcff";
+        ctx.strokeStyle = "#65c8de";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        for (let finger = -1; finger <= 2; finger++) {
+          ctx.beginPath();
+          ctx.roundRect(finger * 11 - 7, -27, 13, 23, 7);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = "#b7f7ff";
+        ctx.lineWidth = isUltimate ? 7 : 3;
+        ctx.globalAlpha *= isUltimate ? 0.8 : 0.55;
+        ctx.beginPath();
+        ctx.arc(40, -8, 48 + progress * 70, -0.9, 0.9);
+        ctx.stroke();
       } else if (weapon.type === "kunai") {
         ctx.strokeStyle = color;
         ctx.lineWidth = isUltimate ? 8 : 4;
@@ -3778,8 +4239,50 @@
     }
 
     function drawCombatMoveAnimation() {
-      if (player.combatMoveAnimation <= 0 || weapon.type !== "combat") return;
+      if (player.combatMoveAnimation <= 0 || !["combat", "iceCombat", "icyHorn"].includes(weapon.type)) return;
       const progress = 1 - player.combatMoveAnimation / 0.72;
+      if (weapon.type === "iceCombat") {
+        const facing = player.facingX >= 0 ? 1 : -1;
+        const reach = 25 + progress * 46;
+        ctx.save();
+        ctx.globalAlpha = Math.sin(progress * Math.PI);
+        ctx.translate(player.x + facing * reach, player.y - 24);
+        ctx.fillStyle = "#e9fcff";
+        ctx.strokeStyle = "#65c8de";
+        ctx.shadowColor = "#8aefff";
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 25 + progress * 42, -0.8, 0.8);
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+      if (weapon.type === "icyHorn") {
+        ctx.save();
+        ctx.globalAlpha = Math.sin(progress * Math.PI);
+        ctx.strokeStyle = "#bdf7ff";
+        ctx.fillStyle = "#eaffff";
+        ctx.shadowColor = "#72eaff";
+        ctx.shadowBlur = 17;
+        for (let shard = -2; shard <= 2; shard++) {
+          ctx.save();
+          ctx.translate(player.x + player.facingX * (35 + progress * 90), player.y - 24 + shard * 9);
+          ctx.rotate(Math.atan2(player.facingY, player.facingX));
+          ctx.beginPath();
+          ctx.moveTo(12, 0); ctx.lineTo(-2, -4); ctx.lineTo(-10, 0); ctx.lineTo(-2, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+        return;
+      }
       const punch = Math.min(3, Math.floor(progress * 4));
       const punchProgress = progress * 4 - punch;
       if (punchProgress > 0.82) return;
@@ -3909,8 +4412,8 @@
       ctx.save();
       ctx.translate(-facing * 2, 1);
       const cape = ctx.createLinearGradient(-18, -5, 18, 22);
-      cape.addColorStop(0, weapon.heavenly || weapon.type === "combat" ? "#fff3a1" : "#9b4ec9");
-      cape.addColorStop(1, weapon.heavenly || weapon.type === "combat" ? "#d79a35" : "#4f2b78");
+      cape.addColorStop(0, weapon.ice ? "#eaffff" : weapon.heavenly || weapon.type === "combat" ? "#fff3a1" : "#9b4ec9");
+      cape.addColorStop(1, weapon.ice ? "#5fb7ca" : weapon.heavenly || weapon.type === "combat" ? "#d79a35" : "#4f2b78");
       ctx.fillStyle = cape;
       ctx.strokeStyle = "#fff6";
       ctx.lineWidth = 1.5;
@@ -3923,6 +4426,25 @@
       ctx.fill();
       ctx.stroke();
       ctx.restore();
+      if (weapon.ice) {
+        ctx.save();
+        ctx.strokeStyle = "#d9fbff";
+        ctx.fillStyle = "#9ceeff";
+        ctx.shadowColor = "#75eaff";
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
+        for (let crystal = 0; crystal < 4; crystal++) {
+          ctx.save();
+          ctx.rotate(crystal * Math.PI / 2 + sceneTime * 0.4);
+          ctx.beginPath();
+          ctx.moveTo(0, -30); ctx.lineTo(-5, -42); ctx.lineTo(0, -53); ctx.lineTo(5, -42);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
       if (weapon.heavenly || weapon.type === "combat") {
         ctx.save();
         ctx.translate(0, -6);
@@ -3947,7 +4469,8 @@
         ctx.restore();
       }
       if (player.ultimateCharge >= 100 && weapon.rarity !== "Common") {
-        const auraColor = ["lightningSpear", "stormPole"].includes(weapon.type) ? "#76edff" :
+        const auraColor = weapon.ice ? "#aef5ff" :
+          ["lightningSpear", "stormPole"].includes(weapon.type) ? "#76edff" :
           weapon.type === "scythe" ? "#d7e0e8" :
             weapon.type === "axe" ? "#ffd070" : "#d59bff";
         ctx.save();
@@ -4652,24 +5175,162 @@
       ctx.restore();
     }
 
+    function drawIceEnemyFigure(enemy, animation) {
+      const step = enemy.moving ? Math.sin(animation * 0.9) * 2 : 0;
+      const attack = Math.min(1, (enemy.attackPose || 0) * 2.5);
+      if (enemy.type === "evilSnowman") {
+        ctx.fillStyle = "#dff9ff";
+        ctx.shadowColor = "#8eeeff";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(0, 5, 15, 0, Math.PI * 2);
+        ctx.arc(0, -15, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#f28a37";
+        ctx.beginPath();
+        ctx.moveTo(0, -14); ctx.lineTo(13, -11); ctx.lineTo(0, -8); ctx.fill();
+        ctx.fillStyle = "#a31932";
+        ctx.beginPath();
+        ctx.arc(-4, -18, 2, 0, Math.PI * 2);
+        ctx.arc(4, -18, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#5b392f";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-10, -5); ctx.lineTo(-19, -11);
+        ctx.moveTo(10, -5); ctx.lineTo(19, -12);
+        ctx.stroke();
+        ctx.fillStyle = "#293643";
+        ctx.fillRect(-10, -31, 20, 4);
+        ctx.fillRect(-6, -40, 12, 9);
+        return;
+      }
+
+      const isKing = enemy.type === "iceKing";
+      const isTrainer = enemy.type === "polarBearTrainer";
+      if (!isKing) {
+        ctx.fillStyle = "#edfaff";
+        ctx.strokeStyle = "#8aaebe";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 21, 17, 0, 0, Math.PI * 2);
+        ctx.arc(15, -13, 12, 0, Math.PI * 2);
+        ctx.arc(8, -24, 5, 0, Math.PI * 2);
+        ctx.arc(22, -24, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#273b4d";
+        ctx.beginPath();
+        ctx.arc(19, -15, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#384957";
+        ctx.beginPath();
+        ctx.ellipse(26, -9, 4, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (enemy.armored || isTrainer) {
+          ctx.fillStyle = "#537d91";
+          ctx.strokeStyle = "#d6faff";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-10, -10); ctx.lineTo(5, -17); ctx.lineTo(14, -5);
+          ctx.lineTo(8, 10); ctx.lineTo(-8, 12); ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#bfeef5";
+          ctx.fillRect(-4, -9, 14, 3);
+          ctx.fillRect(-2, -2, 12, 3);
+        }
+        if (isTrainer) {
+          ctx.strokeStyle = "#6f432f";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(8, -3); ctx.lineTo(29 + attack * 12, -32);
+          ctx.stroke();
+          ctx.strokeStyle = "#e7f8ff";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(29 + attack * 12, -32);
+          ctx.quadraticCurveTo(47 + attack * 12, -20, 33 + attack * 12, -6);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#687f8d";
+        ctx.fillRect(-12 + step, 13, 13, 5);
+        ctx.fillRect(7 - step, 13, 13, 5);
+        return;
+      }
+
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#a7e8f4";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(-9, 4); ctx.lineTo(-14 + step, 17); ctx.lineTo(-19 + step, 23);
+      ctx.moveTo(9, 4); ctx.lineTo(15 - step, 17); ctx.lineTo(20 - step, 23);
+      ctx.stroke();
+      const armor = ctx.createLinearGradient(-18, -30, 18, 20);
+      armor.addColorStop(0, "#f5ffff");
+      armor.addColorStop(0.45, "#9fe4f1");
+      armor.addColorStop(1, "#397c9a");
+      ctx.fillStyle = armor;
+      ctx.shadowColor = "#77eaff";
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.moveTo(-17, -23); ctx.lineTo(0, -30); ctx.lineTo(17, -23);
+      ctx.lineTo(14, 8); ctx.lineTo(0, 15); ctx.lineTo(-14, 8); ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#b5f0f7";
+      ctx.beginPath();
+      ctx.ellipse(0, -33, 12, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#244358";
+      ctx.beginPath();
+      ctx.arc(-4, -34, 1.6, 0, Math.PI * 2);
+      ctx.arc(4, -34, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#d4fbff";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -44); ctx.lineTo(0, -75);
+      ctx.moveTo(-10, -44); ctx.lineTo(-13, -65);
+      ctx.moveTo(10, -44); ctx.lineTo(13, -65);
+      ctx.moveTo(-8, -57); ctx.lineTo(8, -57);
+      ctx.stroke();
+      ctx.fillStyle = "#ecfdff";
+      ctx.beginPath();
+      ctx.arc(0, -76, 3, 0, Math.PI * 2);
+      ctx.arc(-13, -66, 2.5, 0, Math.PI * 2);
+      ctx.arc(13, -66, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#c5f6ff";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(12, -15); ctx.lineTo(25 + attack * 10, -58);
+      ctx.stroke();
+    }
+
     function drawEnemy(enemy) {
       const isBunnyBoss = enemy.type === "boss";
       const isLightningBoss = enemy.type === "lightningBoss";
       const isStormKing = enemy.type === "stormKing";
+      const isIceKing = enemy.type === "iceKing";
       const isGorillaBoss = enemy.type === "gorillaEmperor";
       const isHeavenlyEnemy = ["heavenlyBow", "heavenlyScythe", "heavenlyHero", "dojoMaster"].includes(enemy.type);
       const isHeavenlyBoss = enemy.type === "heavenlyHero" || enemy.type === "dojoMaster";
-      const isBoss = isBunnyBoss || isLightningBoss || isGorillaBoss || isHeavenlyBoss || isStormKing;
+      const isBoss = isBunnyBoss || isLightningBoss || isGorillaBoss || isHeavenlyBoss || isStormKing || isIceKing;
       const isLightningEnemy = ["fighter", "guard", "lightningBoss", "stormElite", "stormKing"].includes(enemy.type);
       const isGorillaEnemy = ["monkey", "gorilla", "armoredGorilla", "gorillaEmperor"].includes(enemy.type);
-      const scale = isStormKing ? 1.75 : isBoss ? 2 : ["guard", "stormElite", "armoredGorilla"].includes(enemy.type) ? 1.35 :
+      const isIceEnemy = ["evilSnowman", "polarBear", "polarBearTrainer", "iceKing"].includes(enemy.type);
+      const scale = isIceKing ? 2.15 : isStormKing ? 1.75 : isBoss ? 2 :
+        ["guard", "stormElite", "armoredGorilla", "polarBear", "polarBearTrainer"].includes(enemy.type) ? 1.35 :
         enemy.type === "big" ? 1.45 : enemy.type === "gorilla" ? 1.2 : 1;
       const animation = enemy.animationTime || 0;
       const facing = enemy.facing || 1;
       const hop = enemy.dying ? 0 : Math.abs(Math.sin(animation * 0.55)) * (isBoss ? 3 : 2);
       const sink = enemy.dying ? Math.max(0, Math.min(1, (enemy.deathTimer - 1) / 2.8)) : 0;
       if (isBoss && !enemy.dying) {
-        const auraColor = isHeavenlyBoss ? "#ffe58b" :
+        const auraColor = isIceKing ? "#a5f4ff" : isHeavenlyBoss ? "#ffe58b" :
           isLightningBoss || isStormKing ? "#77eaff" : isGorillaBoss ? "#d5b44e" : "#e5a5ff";
         const auraRadius = 70 + Math.sin(animation * 0.7) * 7;
         const aura = ctx.createRadialGradient(enemy.x, enemy.y - 7, 5, enemy.x, enemy.y - 7, auraRadius);
@@ -4707,7 +5368,7 @@
           ctx.textAlign = "center";
           ctx.font = "900 12px system-ui";
           ctx.fillStyle = "#fff8d2";
-          ctx.fillText("ULTIMATE", enemy.x, enemy.y - (isStormKing ? 112 : 76));
+          ctx.fillText("ULTIMATE", enemy.x, enemy.y - (isStormKing || isIceKing ? 112 : 76));
           ctx.restore();
         }
       }
@@ -4747,6 +5408,8 @@
       ctx.scale(scale * facing, scale * (1 + Math.sin(animation * 0.55) * 0.025));
       if (isStormKing) {
         drawStormKingFigure(enemy, animation);
+      } else if (isIceEnemy) {
+        drawIceEnemyFigure(enemy, animation);
       } else if (enemy.type === "stormElite") {
         drawStormGuardFigure(enemy, animation);
       } else if (enemy.type === "lightningBoss") {
@@ -5055,17 +5718,27 @@
       if (isBoss) {
         const label = isHeavenlyBoss
           ? enemy.type === "dojoMaster" ? "Heavenly Dojo Master" : "Heavenly Hero"
-          : isStormKing ? "Storm King" : isLightningBoss ? "Lightning Queen" :
+          : isIceKing ? "Ice King" : isStormKing ? "Storm King" : isLightningBoss ? "Lightning Queen" :
             isGorillaBoss ? "Gorilla Emperor" : "Bunny Boss";
         ctx.textAlign = "center";
         ctx.font = "bold 16px system-ui";
         ctx.lineWidth = 3;
         ctx.strokeStyle = "white";
         ctx.strokeText(label, enemy.x, barY - 8);
-        ctx.fillStyle = isHeavenlyBoss ? "#80531b" :
+        ctx.fillStyle = isIceKing ? "#315c72" : isHeavenlyBoss ? "#80531b" :
           isStormKing ? "#47304f" : isLightningBoss ? "#28285c" :
             isGorillaBoss ? "#614614" : "#462e52";
         ctx.fillText(label, enemy.x, barY - 8);
+      } else if (isIceEnemy) {
+        const label = enemy.type === "evilSnowman" ? "Evil Snowman" :
+          enemy.type === "polarBearTrainer" ? "Polar Bear Trainer" : "Armored Elite Polar Bear";
+        ctx.textAlign = "center";
+        ctx.font = "bold 12px system-ui";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "white";
+        ctx.strokeText(label, enemy.x, barY - 5);
+        ctx.fillStyle = "#315c72";
+        ctx.fillText(label, enemy.x, barY - 5);
       } else if (isHeavenlyEnemy) {
         const label = enemy.type === "heavenlyBow" ? "Heavenly Bow and Arrow" : "Heavenly Scythe Wielder";
         ctx.textAlign = "center";
@@ -5124,6 +5797,7 @@
 
     function draw(delta) {
       const stormy = sceneTheme === "storm" || sceneTheme === "stormKingdom";
+      const icy = sceneTheme === "ice";
       ctx.save();
       if (cameraShake > 0) {
         const shake = cameraShake * 14;
@@ -5131,17 +5805,17 @@
       }
       const heavenly = sceneTheme === "heavenly";
       const sky = ctx.createLinearGradient(0, 0, 0, 540);
-      sky.addColorStop(0, stormy ? "#202b4a" : heavenly ? "#76cfff" : "#68c5f3");
-      sky.addColorStop(0.65, stormy ? "#65718c" : heavenly ? "#fff2c7" : "#b8e9ff");
-      sky.addColorStop(0.651, stormy ? "#53646b" : heavenly ? "#f5d875" : "#82cf63");
-      sky.addColorStop(1, stormy ? "#334e42" : heavenly ? "#d2a848" : "#55a942");
+      sky.addColorStop(0, stormy ? "#202b4a" : icy ? "#426c91" : heavenly ? "#76cfff" : "#68c5f3");
+      sky.addColorStop(0.65, stormy ? "#65718c" : icy ? "#b9e8f4" : heavenly ? "#fff2c7" : "#b8e9ff");
+      sky.addColorStop(0.651, stormy ? "#53646b" : icy ? "#d4edf2" : heavenly ? "#f5d875" : "#82cf63");
+      sky.addColorStop(1, stormy ? "#334e42" : icy ? "#8fc0ce" : heavenly ? "#d2a848" : "#55a942");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (stormy && stormFlashTimer > 0) {
         ctx.fillStyle = `rgba(226, 238, 255, ${stormFlashTimer * 0.6})`;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         drawLightningStrike(ambientBoltX, 205, Math.min(1, stormFlashTimer * 4));
-      } else if (!stormy) {
+      } else if (!stormy && !icy) {
         const glow = ctx.createRadialGradient(820, 95, 12, 820, 95, 95);
         glow.addColorStop(0, "#fff8cfbb");
         glow.addColorStop(1, "#fff4a000");
@@ -5174,19 +5848,46 @@
         drawCloud(cloud.x, cloudY, cloud.size, stormy ? "#59647b" : heavenly ? "#fff5d5" : "#fff");
       }
       drawBackdrop(stormy, delta);
-      ctx.fillStyle = stormy ? "#405a48" : heavenly ? "#e5c15d" : "#6dbd50";
-      for (let x = 20; x < canvas.width; x += 38) {
-        const y = 425 + (x * 17 % 75);
-        const sway = Math.sin(sceneTime * 2.1 + x * 0.08) * 3;
-        ctx.strokeStyle = stormy ? "#98b49b" : heavenly ? "#fff0a6" :
-          x % 4 === 0 ? "#a4db70" : "#4e9e56";
-        ctx.lineWidth = 2;
+      if (icy) {
+        ctx.fillStyle = "#d8eff3";
+        ctx.fillRect(0, 377, canvas.width, canvas.height - 377);
+        ctx.fillStyle = "#f4fcff";
         ctx.beginPath();
-        ctx.moveTo(x, y + 7);
-        ctx.quadraticCurveTo(x + sway * 0.4, y + 2, x + sway, y - 3);
-        ctx.moveTo(x + 4, y + 7);
-        ctx.quadraticCurveTo(x + 4 - sway * 0.3, y + 3, x + 3 - sway, y);
-        ctx.stroke();
+        ctx.moveTo(0, 396); ctx.quadraticCurveTo(250, 374, 475, 399);
+        ctx.quadraticCurveTo(690, 422, 960, 390); ctx.lineTo(960, 560); ctx.lineTo(0, 560);
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle = stormy ? "#405a48" : heavenly ? "#e5c15d" : "#6dbd50";
+        for (let x = 20; x < canvas.width; x += 38) {
+          const y = 425 + (x * 17 % 75);
+          const sway = Math.sin(sceneTime * 2.1 + x * 0.08) * 3;
+          ctx.strokeStyle = stormy ? "#98b49b" : heavenly ? "#fff0a6" :
+            x % 4 === 0 ? "#a4db70" : "#4e9e56";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, y + 7);
+          ctx.quadraticCurveTo(x + sway * 0.4, y + 2, x + sway, y - 3);
+          ctx.moveTo(x + 4, y + 7);
+          ctx.quadraticCurveTo(x + 4 - sway * 0.3, y + 3, x + 3 - sway, y);
+          ctx.stroke();
+        }
+      }
+      if (icy) {
+        for (const zone of iceZones) {
+          const fade = Math.min(1, zone.life / 0.5);
+          ctx.save();
+          ctx.globalAlpha = 0.32 * fade;
+          ctx.fillStyle = "#9cefff";
+          ctx.strokeStyle = "#ecffff";
+          ctx.lineWidth = 3;
+          ctx.shadowColor = "#75eaff";
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.ellipse(zone.x, zone.y, zone.radius, zone.radius * 0.34, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
       }
       drawMotionTrails();
       if (!airshipPopup.hidden) drawAirship();
@@ -5197,6 +5898,76 @@
       }
       for (const projectile of projectiles) {
         ctx.save();
+        if (projectile.type === "iceSpike") {
+          ctx.globalAlpha = Math.min(1, (0.72 - projectile.life) * 2.4);
+          ctx.strokeStyle = "#b8f5ff";
+          ctx.shadowColor = "#6bdcff";
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(projectile.x, projectile.y + 12, 14 + (0.72 - projectile.life) * 36, 7, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          if (projectile.life < 0.25) {
+            ctx.fillStyle = "#effeff";
+            ctx.beginPath();
+            ctx.moveTo(projectile.x - 12, projectile.y + 14);
+            ctx.lineTo(projectile.x, projectile.y - 28);
+            ctx.lineTo(projectile.x + 12, projectile.y + 14);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+          continue;
+        }
+        if (projectile.type === "snowFist") {
+          ctx.globalAlpha = Math.min(1, (1.3 - projectile.life) * 2);
+          ctx.translate(projectile.x, projectile.y);
+          const fistSize = 22 + Math.max(0, 1.3 - projectile.life) * 22;
+          ctx.fillStyle = "#e9fbff";
+          ctx.strokeStyle = "#6fb5c9";
+          ctx.lineWidth = 3;
+          ctx.shadowColor = "#9ceeff";
+          ctx.shadowBlur = 20;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, fistSize, fistSize * 0.78, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          for (let finger = -1; finger <= 2; finger++) {
+            ctx.beginPath();
+            ctx.roundRect(finger * 11 - 8, -fistSize * 0.85, 13, fistSize * 0.85, 7);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+          continue;
+        }
+        if (projectile.type === "crystalShard") {
+          ctx.translate(projectile.x, projectile.y);
+          ctx.rotate(Math.atan2(projectile.vy, projectile.vx));
+          ctx.fillStyle = "#d9fbff";
+          ctx.strokeStyle = "#6ac9dd";
+          ctx.lineWidth = 1.5;
+          ctx.shadowColor = "#7deaff";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.moveTo(12, 0); ctx.lineTo(1, -6); ctx.lineTo(-9, 0); ctx.lineTo(1, 6);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+          continue;
+        }
+        if (projectile.type === "iceWhip") {
+          ctx.globalAlpha = Math.min(1, projectile.life * 2);
+          ctx.strokeStyle = "#d9fbff";
+          ctx.shadowColor = "#79eaff";
+          ctx.shadowBlur = 12;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(projectile.x, projectile.y);
+          ctx.quadraticCurveTo(projectile.x - projectile.vx * 0.18, projectile.y - 32, projectile.x - projectile.vx * 0.3, projectile.y - 4);
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
         ctx.translate(projectile.x, projectile.y);
         ctx.rotate(Math.atan2(projectile.vy, projectile.vx));
         if (projectile.type === "heroSlash") {
@@ -5313,6 +6084,33 @@
       drawHealthDrop();
       drawImpactEffects();
       drawPunchBarrageEffects();
+      for (const fist of iceFistEffects) {
+        const progress = 1 - fist.life / fist.maxLife;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fist.life * 2);
+        ctx.translate(fist.x, fist.y + progress * 55);
+        ctx.scale(1 + progress * 1.4, 1 + progress * 1.4);
+        ctx.fillStyle = "#e7fbff";
+        ctx.strokeStyle = "#62cfe3";
+        ctx.lineWidth = 4;
+        ctx.shadowColor = "#82efff";
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        for (let finger = -1; finger <= 2; finger++) {
+          ctx.beginPath();
+          ctx.roundRect(finger * 12 - 8, -35, 14, 26, 7);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      if (icy && iceWhiteout > 0) {
+        ctx.fillStyle = `rgba(218, 249, 255, ${Math.min(0.35, iceWhiteout * 0.12)})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
       drawCombatParticles();
       drawAtmosphere(stormy);
       ctx.restore();
@@ -5326,7 +6124,8 @@
       cameraShake = Math.max(cameraShake, 0.18);
       updateHud();
       if (!player.health) {
-        finishGame(chapter === 6 ? "The Storm King and his elite guards defeated you!" :
+        finishGame(chapter === 7 ? "The Ice King and his frozen army defeated you!" :
+          chapter === 6 ? "The Storm King and his elite guards defeated you!" :
           chapter === 2 ? "The lightning fighters defeated you!" :
           chapter === 3 ? "The Gorilla Emperor's army defeated you!" :
             chapter >= 4 ? "The heavenly fighters defeated you!" : "The evil bunnies got you!",
@@ -5391,6 +6190,16 @@
             life: 3
           });
         }
+      } else if (enemy.ultimateWeapon === "snowFist") {
+        projectiles.push({
+          x: player.x, y: -70, targetY: player.y - 12,
+          vx: 0, vy: 380,
+          damage: enemy.ultimateDamage,
+          type: "snowFist",
+          life: 1.3
+        });
+        iceWhiteout = 1.4;
+        cameraShake = Math.max(cameraShake, 0.3);
       } else if (enemy.ultimateWeapon === "monkeyHorn") {
         const monkeyCount = enemies.filter((item) => item.type === "monkey").length;
         const bossMultiplier = 4 ** 2;
@@ -5412,7 +6221,7 @@
         updateEnemyEffects(enemy, delta);
         if (enemy.health <= 0 || enemy.dying) continue;
         enemy.animationTime = (enemy.animationTime || 0) +
-          delta * (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing"].includes(enemy.type) ? 7 : 10);
+          delta * (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing", "iceKing"].includes(enemy.type) ? 7 : 10);
         enemy.hitFlash = Math.max(0, (enemy.hitFlash || 0) - delta);
         enemy.attackPose = Math.max(0, (enemy.attackPose || 0) - delta * 3.2);
         const stunned = enemy.stunTimer > 0;
@@ -5435,26 +6244,53 @@
             }
           }
         }
-        const isRanged = ["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing"].includes(enemy.type);
+        const isRanged = ["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing", "iceKing", "polarBearTrainer"].includes(enemy.type);
         const speed = enemy.type === "dojoMaster" ? 42 : isRanged ? 28 : enemy.type === "big" ? 38 :
           enemy.type === "armoredGorilla" || enemy.type === "gorillaEmperor" ? 30 :
             enemy.type === "gorilla" ? 36 : 48;
         const keepDistance = enemy.type === "dojoMaster" ? 48 :
-          ["stormElite", "stormKing"].includes(enemy.type) ? 140 : 28;
+          ["stormElite", "stormKing", "iceKing"].includes(enemy.type) ? 140 :
+            enemy.type === "polarBearTrainer" ? 95 : 28;
         enemy.moving = !stunned && distance > keepDistance;
         if (enemy.moving) {
           enemy.x += dx / distance * speed * delta;
           enemy.y = Math.max(391, enemy.y + dy / distance * speed * delta);
         }
         if (stunned) continue;
-        if (["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing"].includes(enemy.type)) {
+        if (["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing", "iceKing", "polarBearTrainer"].includes(enemy.type)) {
           enemy.attackTimer -= delta;
           if (enemy.attackTimer <= 0) {
             enemy.attackPose = 1;
             const aimX = player.x - enemy.x;
             const aimY = player.y - enemy.y;
             const aimLength = Math.hypot(aimX, aimY) || 1;
-            if (enemy.type === "dojoMaster") {
+            if (enemy.type === "iceKing") {
+              enemy.iceMoveCount = (enemy.iceMoveCount || 0) + 1;
+              if (enemy.iceMoveCount % 3 === 0) {
+                iceWhiteout = 3.5;
+                for (const zone of [
+                  { x: player.x, y: player.y + 4 },
+                  { x: player.x - 100, y: player.y + 8 },
+                  { x: player.x + 100, y: player.y - 8 },
+                  { x: enemy.x, y: enemy.y + 10 }
+                ]) iceZones.push({ ...zone, radius: 86, life: 3.5 });
+                enemy.attackTimer = 4;
+              } else {
+                projectiles.push({
+                  x: player.x, y: player.y + 5, vx: 0, vy: 0,
+                  damage: enemy.attackDamage, type: "iceSpike", life: 0.72
+                });
+                enemy.attackTimer = 2.2;
+              }
+            } else if (enemy.type === "polarBearTrainer") {
+              const whipAngle = Math.atan2(aimY, aimX);
+              projectiles.push({
+                x: enemy.x, y: enemy.y - 12,
+                vx: Math.cos(whipAngle) * 245, vy: Math.sin(whipAngle) * 245,
+                damage: enemy.attackDamage, type: "iceWhip", life: 1.8
+              });
+              enemy.attackTimer = 2.3;
+            } else if (enemy.type === "dojoMaster") {
               if (distance < 82) {
                 takeHit(enemy.attackDamage);
                 impactEffects.push({ x: player.x, y: player.y - 12, life: 0.36, color: "#ffe58b" });
@@ -5544,6 +6380,28 @@
 
     function updateProjectiles(delta) {
       projectiles = projectiles.filter((projectile) => {
+        if (projectile.type === "iceSpike") {
+          projectile.life -= delta;
+          if (projectile.life <= 0) {
+            impactEffects.push({ x: projectile.x, y: projectile.y + 8, life: 0.6, color: "#baf6ff" });
+            cameraShake = Math.max(cameraShake, 0.2);
+            if (Math.hypot(player.x - projectile.x, player.y - projectile.y) < 54) takeHit(projectile.damage);
+            return false;
+          }
+          return true;
+        }
+        if (projectile.type === "snowFist") {
+          projectile.x += projectile.vx * delta;
+          projectile.y += projectile.vy * delta;
+          projectile.life -= delta;
+          if (projectile.y >= projectile.targetY || projectile.life <= 0) {
+            impactEffects.push({ x: projectile.x, y: projectile.targetY, life: 0.7, color: "#e5fbff" });
+            cameraShake = Math.max(cameraShake, 0.45);
+            if (Math.hypot(player.x - projectile.x, player.y - projectile.targetY) < 92) takeHit(projectile.damage);
+            return false;
+          }
+          return true;
+        }
         projectile.x += projectile.vx * delta;
         projectile.y += projectile.vy * delta;
         projectile.life -= delta;
@@ -5552,7 +6410,7 @@
           const target = enemies.find((enemy) => enemy.health > 0 && !enemy.dying &&
             !projectile.hitEnemies.has(enemy) &&
             Math.hypot(enemy.x - projectile.x, enemy.y - projectile.y) <
-              (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing"].includes(enemy.type)
+              (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing", "iceKing"].includes(enemy.type)
                 ? 52 : enemy.type === "guard" ? 36 : 30));
           if (target) {
             projectile.hitEnemies.add(target);
@@ -5563,9 +6421,9 @@
             updateHud();
             if (!isPlaying) return false;
           }
-        } else if (projectile.type === "arrow" || projectile.type === "kunai") {
+        } else if (projectile.type === "arrow" || projectile.type === "kunai" || projectile.type === "crystalShard") {
           const target = enemies.find((enemy) => Math.hypot(enemy.x - projectile.x, enemy.y - projectile.y) <
-            (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing"].includes(enemy.type)
+            (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing", "iceKing"].includes(enemy.type)
               ? 48 : 26));
           if (target) {
             defeatEnemy(target, projectile.damage);
@@ -5630,6 +6488,15 @@
         effect.life -= delta;
         return effect.life > 0;
       });
+      iceFistEffects = iceFistEffects.filter((effect) => {
+        effect.life -= delta;
+        return effect.life > 0;
+      });
+      iceZones = iceZones.filter((zone) => {
+        zone.life -= delta;
+        return zone.life > 0;
+      });
+      iceWhiteout = Math.max(0, iceWhiteout - delta);
       player.hitCooldown = Math.max(0, player.hitCooldown - delta);
       cinematicFreeze = Math.max(0, cinematicFreeze - delta);
       updateCutscenes(delta);
@@ -5689,8 +6556,10 @@
           player.facingX = dx / length;
           player.facingY = dy / length;
         }
-        player.x = Math.max(24, Math.min(canvas.width - 24, player.x + dx / length * player.speed * delta));
-        player.y = Math.max(391, Math.min(canvas.height - 30, player.y + dy / length * player.speed * delta));
+        const inIceZone = sceneTheme === "ice" && iceZones.some((zone) => Math.hypot(player.x - zone.x, player.y - zone.y) < zone.radius);
+        const movementSpeed = player.speed * (inIceZone ? 0.55 : 1);
+        player.x = Math.max(24, Math.min(canvas.width - 24, player.x + dx / length * movementSpeed * delta));
+        player.y = Math.max(391, Math.min(canvas.height - 30, player.y + dy / length * movementSpeed * delta));
         updateHealthDrop(delta);
         updateFistBarrage(delta);
         updateEnemies(delta);
@@ -5704,11 +6573,15 @@
 
     function startWave(number, refillHealth = false) {
       wave = number;
-      sceneTheme = chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" :
+      sceneTheme = chapter === 7 ? "ice" : chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" :
         chapter === 3 ? "jungle" : chapter >= 4 ? "heavenly" : "meadow";
       enemies = scaleWaveEnemies(wave, createWaveEnemies(wave));
       alliedMonkeys = [];
       projectiles = [];
+      iceZones = [];
+      iceWhiteout = 0;
+      iceFistEffects = [];
+      if (chapter === 7 && wave === 2) iceRewardNotice = "";
       lightningStrikes = [];
       punchBarrageEffects = [];
       player.combatMoveAnimation = 0;
@@ -5725,8 +6598,8 @@
       player.hitCooldown = 0;
       isPlaying = true;
       gameEnded = false;
-      setMusicScene(wave === 3 || chapter === 5 || chapter === 6 ? "boss" : "wave");
-      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" :
+      setMusicScene(wave === 3 || chapter === 5 || chapter === 6 || (chapter === 7 && wave === 3) ? "boss" : "wave");
+      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
         chapter === 6 ? "storm-kingdom" :
         chapter >= 4 ? "heavenly" : "story", wave);
       updateHud();
