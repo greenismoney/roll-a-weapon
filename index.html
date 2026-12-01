@@ -58,6 +58,36 @@
       backdrop-filter: blur(8px);
       font-weight: 700;
     }
+    .game-hud-actions {
+      margin-bottom: 7px;
+    }
+    .game-hud-actions button {
+      margin: 0;
+      padding: 6px 10px;
+      border: 1px solid #ffffff55;
+      border-radius: 7px;
+      color: white;
+      background: linear-gradient(145deg, #7187a8, #405574);
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .ability-strip {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .ability-chip {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 4px;
+      border: 1px solid #ffffff30;
+      border-radius: 7px;
+      background: #101a2d99;
+      text-align: center;
+      font-size: 9px;
+      letter-spacing: .04em;
+    }
 
     .health-track {
       height: 12px;
@@ -123,7 +153,6 @@
     .rarity-common { color: #70777d !important; }
     .rarity-rare { color: #2672cf !important; }
     .rarity-epic { color: #8744bd !important; }
-    .rarity-legendary { color: #c17a00 !important; }
     .wheel-wrap {
       position: relative;
       width: min(300px, 100%);
@@ -438,16 +467,65 @@
 
     .mobile-controls {
       display: none;
-      grid-template-columns: repeat(3, 54px);
+      grid-template-columns: 82px repeat(3, 54px) 82px;
+      grid-template-rows: repeat(3, 54px);
       justify-content: center;
       gap: 6px;
       margin-top: 12px;
     }
 
-    .mobile-controls button { touch-action: none; }
-    .mobile-controls [data-attack] { grid-column: 1 / -1; }
-    @media (pointer: coarse) { .mobile-controls { display: grid; } }
-    @media (max-width: 520px) { body { padding: 12px; } }
+    .mobile-controls button {
+      width: 100%;
+      min-height: 54px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      touch-action: none;
+    }
+    .mobile-controls [data-ultimate] { grid-column: 5; grid-row: 2; }
+    .mobile-controls [data-combat] { grid-column: 5; grid-row: 1; }
+    .mobile-controls [data-combat] {
+      background: linear-gradient(135deg, #f1bd4b, #a96f1d);
+      border: 2px solid #fff1a8;
+      border-radius: 50%;
+    }
+    .mobile-controls [data-direction="up"] { grid-column: 3; grid-row: 1; }
+    .mobile-controls [data-direction="left"] { grid-column: 2; grid-row: 2; }
+    .mobile-controls [data-direction="down"] { grid-column: 3; grid-row: 2; }
+    .mobile-controls [data-direction="right"] { grid-column: 4; grid-row: 2; }
+    .mobile-controls [data-shoot] { grid-column: 1; grid-row: 2; }
+    .mobile-controls [data-shoot] {
+      background: linear-gradient(135deg, #dc4f61, #9d3049);
+      border-radius: 50%;
+    }
+    .mobile-controls [data-ultimate] {
+      border: 2px solid #d69bff;
+      color: white;
+      background: linear-gradient(135deg, #76548f, #49345f);
+      opacity: 0.9;
+    }
+    .mobile-controls [data-ultimate].ready {
+      opacity: 1;
+      background: linear-gradient(135deg, #f2c65d, #b86e32);
+      color: #20172a;
+      box-shadow: 0 0 18px #f2c65d99;
+    }
+    .mobile-control-help {
+      display: none;
+      margin: 8px 0 0;
+      color: #42637a;
+      font-size: 12px;
+      text-align: center;
+    }
+    @media (pointer: coarse), (any-pointer: coarse), (max-width: 1366px) {
+      .mobile-controls { display: grid; }
+      .mobile-control-help { display: block; }
+    }
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      .mobile-controls { grid-template-columns: 64px repeat(3, 44px) 64px; grid-template-rows: repeat(3, 44px); }
+      .mobile-controls button { min-height: 44px; font-size: 10px; }
+    }
   </style>
 </head>
 <body>
@@ -457,6 +535,9 @@
     <section class="game" aria-label="2D game">
       <canvas id="scene" width="960" height="540" aria-label="Blue sky, clouds, and a grassy field"></canvas>
       <div class="game-hud" id="gameHud" hidden>
+        <div class="game-hud-actions">
+          <button type="button" id="exitToMenuButton">BACK TO MENU</button>
+        </div>
         <span id="healthText">Health: 100 / 100</span>
         <div class="health-track" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
           <div class="health-fill" id="healthFill"></div>
@@ -464,9 +545,26 @@
         <span id="waveText">Wave: 1 / 3</span><br>
         <span id="bunnyCount">Enemies: 3</span><br>
         <span id="coinsText">Coins: 0</span><br>
+        <span id="shardsText">Heavenly Shards: 0</span><br>
         <span id="weaponText">Weapon: Whip (Common)</span><br>
         <span id="ultimateText">Ultimate: 0 / 100 damage (R)</span><br>
         <span id="healthDropText">Health drop: 10s</span>
+        <div class="ability-strip" aria-label="Abilities">
+          <span class="ability-chip">SPACE<br><strong>ATTACK</strong></span>
+          <span class="ability-chip" id="combatAbilityChip">Q<br><strong>ABILITY</strong></span>
+          <span class="ability-chip">R<br><strong>ULTIMATE</strong></span>
+        </div>
+      </div>
+      <div class="game-popup" id="heavenlyChoicePopup" hidden>
+        <div class="popup-card">
+          <h2>Heavenly Realm</h2>
+          <p>Two signs point the way. Choose your path.</p>
+          <div class="popup-actions">
+            <button type="button" id="enterHeavenlyArenaButton">Heavenly Arena</button>
+            <button type="button" class="secondary-button" id="enterHeavenlyDojoButton" disabled>Heavenly Dojo — locked</button>
+            <button type="button" class="secondary-button" id="heavenlyMenuButton">Back to world map</button>
+          </div>
+        </div>
       </div>
       <div class="menu-screen" id="mainMenu" hidden>
         <div class="world-map-card">
@@ -479,7 +577,7 @@
           </div>
           <div class="world-map-layout">
             <div class="world-map" aria-label="World map. Select a destination to see its rewards and unlock requirements.">
-              <svg class="world-map-art" viewBox="0 0 640 360" role="img" aria-label="Routes from Bunny Meadow to Gorilla Jungle and Storm City">
+              <svg class="world-map-art" viewBox="0 0 640 360" role="img" aria-label="Routes through Bunny Meadow, Gorilla Jungle, Storm City, and Storm Kingdom">
                 <defs>
                   <linearGradient id="worldWater" x1="0" y1="0" x2="0.8" y2="1">
                     <stop offset="0" stop-color="#b9e8f2"/>
@@ -507,6 +605,8 @@
                 <path d="M282 144 C263 194 228 239 174 278 S252 309 301 300 S365 284 405 274" class="map-route-center"/>
                 <path d="M92 271 Q137 239 187 271 T281 270 Q340 250 418 273 L432 360H66Z" fill="#477d50" opacity=".82"/>
                 <path d="M100 291 Q145 255 191 290 T285 286 Q349 270 419 290 L426 360H79Z" fill="#356d47" opacity=".78"/>
+                <path d="M421 278 Q486 247 553 267 T640 256V360H413Z" fill="#9bbd77"/>
+                <path d="M440 301 Q512 268 579 292 T640 282V360H433Z" fill="#7fa85f"/>
                 <path d="M282 144 C263 194 228 239 174 278 S252 309 301 300 S365 284 405 274" class="map-route"/>
                 <path d="M282 144 C263 194 228 239 174 278 S252 309 301 300 S365 284 405 274" class="map-route-center"/>
                 <g fill="#4a8a5c" opacity=".86">
@@ -524,6 +624,7 @@
                 <text x="64" y="326" fill="#416d51" font-size="12" font-weight="800" letter-spacing="2">BUNNY MEADOWS</text>
                 <text x="505" y="310" fill="#42566d" font-size="12" font-weight="800" letter-spacing="2">STORM CITY</text>
                 <text x="175" y="349" fill="#fff" font-size="12" font-weight="800" letter-spacing="2">GORILLA JUNGLE</text>
+                <text x="474" y="349" fill="#fff" font-size="11" font-weight="800" letter-spacing="1.5">STORM KINGDOM</text>
               </svg>
               <button type="button" class="map-node" data-map-stage="1" style="--map-x:12%;--map-y:70%" aria-label="Bunny Meadow, Wave 1">
                 <span class="map-node-number">01</span><span class="map-node-mark"></span>
@@ -551,6 +652,12 @@
               </button>
               <button type="button" class="map-node" data-map-stage="9" style="--map-x:63%;--map-y:76%" aria-label="Gorilla Jungle, Gorilla Emperor">
                 <span class="map-node-number">09</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="10" style="--map-x:52%;--map-y:18%" aria-label="Heavenly Gate">
+                <span class="map-node-number">10</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="11" style="--map-x:83%;--map-y:82%" aria-label="Storm Kingdom, Storm King">
+                <span class="map-node-number">11</span><span class="map-node-mark"></span>
               </button>
             </div>
             <aside class="map-destination" aria-live="polite">
@@ -605,6 +712,7 @@
         <div class="popup-card inventory-card">
           <h2 id="inventoryTitle">Weapon Inventory</h2>
           <p id="inventorySummary"></p>
+          <p>Press L to return to the menu.</p>
           <div class="inventory-grid" id="inventoryItems"></div>
           <button type="button" class="secondary-button" id="closeInventoryButton">Back to menu</button>
         </div>
@@ -688,19 +796,21 @@
       </div>
       <div class="game-popup" id="stormPopup" hidden>
         <div class="popup-card">
-          <h2>Level 2 Storm City!</h2>
-          <p>The airship flies into a storm above Storm City...</p>
+          <h2 id="stormPopupTitle">Level 2 Storm City!</h2>
+          <p id="stormPopupMessage">The airship flies into a storm above Storm City...</p>
         </div>
       </div>
     </section>
-    <div class="mobile-controls" aria-label="Movement controls">
-      <span></span><button type="button" data-direction="up" aria-label="Move up">▲</button><span></span>
+    <div class="mobile-controls" aria-label="Movement and combat controls">
+      <button type="button" data-combat aria-label="Use ability">ABILITY</button>
+      <button type="button" data-ultimate aria-label="Use ultimate">ULTIMATE</button>
+      <button type="button" data-direction="up" aria-label="Move up">▲</button>
       <button type="button" data-direction="left" aria-label="Move left">◀</button>
       <button type="button" data-direction="down" aria-label="Move down">▼</button>
       <button type="button" data-direction="right" aria-label="Move right">▶</button>
-      <button type="button" data-attack>Attack</button>
+      <button type="button" data-shoot aria-label="Shoot or attack">SHOOT</button>
     </div>
-    <p class="instructions" id="playHelp" hidden>Move with W, A, S, D or the arrow keys. Press Space (or tap Attack) to attack. Press R to use a charged ultimate. Fistes: press T for a punch barrage and hold R to grow its ultimate.</p>
+    <p class="instructions" id="playHelp" hidden>Move with W, A, S, D or the arrow keys. Press Space (or tap Attack) to attack. Press R to use a charged ultimate.</p>
   </main>
 
   <script>
@@ -761,12 +871,18 @@
     const gameEndMessage = document.querySelector("#gameEndMessage");
     const gameEndDialogue = document.querySelector("#gameEndDialogue");
     const restartButton = document.querySelector("#restartGame");
+    const heavenlyChoicePopup = document.querySelector("#heavenlyChoicePopup");
+    const enterHeavenlyArenaButton = document.querySelector("#enterHeavenlyArenaButton");
+    const enterHeavenlyDojoButton = document.querySelector("#enterHeavenlyDojoButton");
+    const heavenlyMenuButton = document.querySelector("#heavenlyMenuButton");
     const gorillaIntroPopup = document.querySelector("#gorillaIntroPopup");
     const gorillaIntroContinue = document.querySelector("#gorillaIntroContinue");
     const bossDeathPopup = document.querySelector("#bossDeathPopup");
     const airshipPopup = document.querySelector("#airshipPopup");
     const airshipMessage = document.querySelector("#airshipMessage");
     const stormPopup = document.querySelector("#stormPopup");
+    const stormPopupTitle = document.querySelector("#stormPopupTitle");
+    const stormPopupMessage = document.querySelector("#stormPopupMessage");
     const gameHud = document.querySelector("#gameHud");
     const healthText = document.querySelector("#healthText");
     const healthFill = document.querySelector("#healthFill");
@@ -774,17 +890,19 @@
     const bunnyCount = document.querySelector("#bunnyCount");
     const waveText = document.querySelector("#waveText");
     const coinsText = document.querySelector("#coinsText");
+    const shardsText = document.querySelector("#shardsText");
     const weaponText = document.querySelector("#weaponText");
     const ultimateText = document.querySelector("#ultimateText");
+    const mobileUltimateButton = document.querySelector("[data-ultimate]");
+    const combatAbilityButton = document.querySelector("[data-combat]");
+    const combatAbilityChip = document.querySelector("#combatAbilityChip");
     const playHelp = document.querySelector("#playHelp");
     const heldKeys = new Set();
     const player = {
       x: 480, y: 391, name: "", speed: 220, health: 100, maxHealth: 100,
       facingX: 1, facingY: 0, attackCooldown: 0, attackAnimation: 0,
       hitCooldown: 0, ultimateCharge: 0, ultimateAnimation: 0,
-      ultimateName: "", ultimateColor: "#bd71e8", ultimateCharging: false,
-      ultimateHoldDuration: 0, ultimateSize: 1, barrageTimer: 0,
-      barrageHitsRemaining: 0, barrageCooldown: 0, moving: false, animationTime: 0
+      ultimateName: "", ultimateColor: "#bd71e8", moving: false, animationTime: 0
     };
     const ultimateCinematicDuration = 2.4;
     const saveKey = "roll-a-weapon-story-save";
@@ -793,21 +911,13 @@
       { name: "Whip", rarity: "Common", damage: 10, range: 150, type: "whip" },
       { name: "Sword", rarity: "Common", damage: 15, range: 65, type: "sword" },
       { name: "Bow and Arrow", rarity: "Common", damage: 5, range: 320, type: "bow" },
+      { name: "Kunai", rarity: "Common", damage: 8, range: 220, type: "kunai" },
       { name: "Base Scythe", rarity: "Rare", damage: 25, range: 72, type: "scythe" },
       { name: "Double-Sided Axe", rarity: "Rare", damage: 30, range: 78, type: "axe" },
       { name: "Hero's Sword", rarity: "Epic", damage: 10, range: 65, type: "heroSword", airDamage: 30 },
       { name: "Lightning Queen's Spear", rarity: "Epic", damage: 20, lightningDamage: 20, range: 160, type: "lightningSpear" },
-      { name: "Monkey Horn", rarity: "Epic", damage: 20, range: 90, type: "monkeyHorn" },
-      { name: "Kunai", rarity: "Rare", damage: 20, range: 320, type: "kunai" },
-      { name: "Fistes", rarity: "Legendary", damage: 40, range: 95, type: "fistes" }
+      { name: "Monkey Horn", rarity: "Epic", damage: 20, range: 90, type: "monkeyHorn" }
     ];
-    const rarityMultipliers = { Common: 1, Rare: 3, Epic: 9, Legendary: 27 };
-    for (const item of weapons) {
-      const multiplier = rarityMultipliers[item.rarity];
-      item.damage *= multiplier;
-      if (item.airDamage) item.airDamage *= multiplier;
-      if (item.lightningDamage) item.lightningDamage *= multiplier;
-    }
     const mapDestinations = [
       {
         stage: 1, chapter: 1, wave: 1, name: "Bunny Meadow",
@@ -862,6 +972,18 @@
         description: "Take on the Gorilla Emperor and his three armored guards.",
         reward: "BOSS REWARD · MONKEY HORN (10% CHANCE) OR 100 COINS",
         requirement: "Clear Gorilla Jungle — Wave 2."
+      },
+      {
+        stage: 10, chapter: 4, wave: 1, name: "Heavenly Gate",
+        description: "Ascend after defeating the Lightning Queen, then choose the Arena or the Dojo.",
+        reward: "HEAVENLY ARENA · THREE WAVES · 10% SHARD DROP FROM THE HERO",
+        requirement: "Defeat the Lightning Queen."
+      },
+      {
+        stage: 11, chapter: 6, wave: 1, name: "Storm Kingdom · Storm King",
+        description: "After the Heavenly Arena and Dojo, fall back to the mainland and face the Storm King with four elite guards.",
+        reward: "KING'S REWARD · MYTHIC LIGHTNING POLE (10% CHANCE)",
+        requirement: "Complete the Heavenly Dojo."
       }
     ];
     function readSavedGame() {
@@ -931,6 +1053,10 @@
     let activeUsername = "";
     let chapter = 1;
     let spearUnlocked = false;
+    let heavenlyGateUnlocked = false;
+    let heavenlyDojoUnlocked = false;
+    let godlikeCombatUnlocked = false;
+    let heavenlyShards = 0;
     let unlockedWeaponNames = new Set(["Whip"]);
     let weapon = weapons[0];
     let wave = 1;
@@ -965,7 +1091,11 @@
     let ambientBoltX = 600;
     let rainOffset = 0;
     let lightningStrikes = [];
+    let punchBarrageEffects = [];
     let impactEffects = [];
+    let combatParticles = [];
+    let motionTrails = [];
+    let motionTrailTimer = 0;
     let healthDrop = null;
     let healthDropTimer = 10;
     let saveWarning = "";
@@ -1003,11 +1133,6 @@
         { name: "Lightning Queen's Spear", chance: spearUnlocked ? 10 * betterChanceScale : 0 },
         { name: "Monkey Horn", chance: monkeyHornUnlocked ? 10 * betterChanceScale : 0 }
       ];
-      for (const option of options) option.chance *= 0.9;
-      options.push(
-        { name: "Kunai", chance: 5 },
-        { name: "Fistes", chance: 5 }
-      );
       return options;
     }
 
@@ -1023,15 +1148,15 @@
           spawnedEnemies = spawns.map((spawn) => ({
             ...spawn, health: 55, maxHealth: 55, type: "gorilla", attackDamage: 35
           }));
-        } else {
-          spawnedEnemies = [
-            { x: 720, y: 435, health: 320, maxHealth: 320, type: "gorillaEmperor", attackDamage: 50, hornTimer: 4 },
-            { x: 180, y: 430, health: 75, maxHealth: 75, type: "armoredGorilla", attackDamage: 40 },
-            { x: 420, y: 510, health: 75, maxHealth: 75, type: "armoredGorilla", attackDamage: 40 },
-            { x: 840, y: 440, health: 75, maxHealth: 75, type: "armoredGorilla", attackDamage: 40 }
-          ];
         }
-      } else if (chapter === 2) {
+        return [
+          { x: 720, y: 435, health: 320, maxHealth: 320, type: "gorillaEmperor", attackDamage: 50, hornTimer: 4 },
+          { x: 180, y: 430, health: 75, maxHealth: 75, type: "armoredGorilla", attackDamage: 40 },
+          { x: 420, y: 510, health: 75, maxHealth: 75, type: "armoredGorilla", attackDamage: 40 },
+          { x: 840, y: 440, health: 75, maxHealth: 75, type: "armoredGorilla", attackDamage: 40 }
+        ];
+      }
+      if (chapter === 2) {
         if (number === 1) {
           spawnedEnemies = spawns.map((spawn) => ({
             ...spawn, health: 30, maxHealth: 30, type: "fighter", attackTimer: 1.2, attackDamage: 20
@@ -1093,6 +1218,10 @@
         unlockedWeaponNames: [...unlockedWeaponNames],
         spearUnlocked,
         monkeyHornUnlocked,
+        heavenlyGateUnlocked,
+        heavenlyDojoUnlocked,
+        godlikeCombatUnlocked,
+        heavenlyShards,
         weaponLuckUpgrades,
         healthUpgradeCount,
         highestMapStage: highestUnlockedMapStage,
@@ -1111,7 +1240,39 @@
 
     function isWeaponUnlocked(item) {
       return unlockedWeaponNames.has(item.name) ||
-        (item.type === "lightningSpear" && spearUnlocked);
+        (item.type === "lightningSpear" && spearUnlocked) ||
+        (item.type === "monkeyHorn" && monkeyHornUnlocked) ||
+        (item.type === "combat" && godlikeCombatUnlocked);
+    }
+
+    function shardCostForRarity(rarity) {
+      return ({ Common: 1, Rare: 3, Epic: 5, Legendary: 7, Mythic: 10, Secret: 15, Godlike: 20 })[rarity] || 1;
+    }
+
+    function getWeaponEffectColor() {
+      return weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
+        ["lightningSpear", "stormPole"].includes(weapon.type) ? "#75eaff" :
+          weapon.type === "heroSword" ? "#a4e8ff" :
+            weapon.type === "axe" ? "#ffe09a" :
+              weapon.type === "scythe" ? "#d9e1e8" : "#b9f4ff";
+    }
+
+    function emitImpactParticles(x, y, color) {
+      for (let index = 0; index < 9; index++) {
+        const angle = Math.PI * 2 * index / 9 + Math.random() * 0.28;
+        const speed = 42 + Math.random() * 106;
+        const life = 0.28 + Math.random() * 0.2;
+        combatParticles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 22,
+          life,
+          maxLife: life,
+          size: 2 + Math.random() * 2.5,
+          color
+        });
+      }
+      if (combatParticles.length > 110) combatParticles.splice(0, combatParticles.length - 110);
     }
 
     function drawInventoryIcon(canvas, item, unlocked) {
@@ -1121,7 +1282,8 @@
       if (!icon) return;
       const dark = "#273440";
       const metal = unlocked
-        ? item.type === "heroSword" ? "#b493ef" : item.type === "lightningSpear" ? "#68dff5" :
+        ? item.heavenly ? "#ffe58b" :
+          item.type === "heroSword" ? "#b493ef" : ["lightningSpear", "stormPole"].includes(item.type) ? "#68dff5" :
           item.type === "monkeyHorn" ? "#f2c65d" : "#c4d6df"
         : dark;
       const wood = unlocked ? "#805633" : dark;
@@ -1129,6 +1291,14 @@
       icon.translate(75, 52);
       icon.lineCap = "round";
       icon.lineJoin = "round";
+      const backdrop = icon.createRadialGradient(0, 0, 4, 0, 0, 68);
+      backdrop.addColorStop(0, unlocked ? "#ffffff" : "#53616a");
+      backdrop.addColorStop(0.72, unlocked ? "#dcecff" : "#39464e");
+      backdrop.addColorStop(1, unlocked ? "#91b4ce" : "#252e33");
+      icon.fillStyle = backdrop;
+      icon.beginPath();
+      icon.arc(0, 0, 68, 0, Math.PI * 2);
+      icon.fill();
       icon.strokeStyle = wood;
       icon.fillStyle = metal;
       if (item.type === "whip") {
@@ -1222,7 +1392,7 @@
         icon.moveTo(-29, 27); icon.lineTo(-43, 8); icon.lineTo(-15, 13); icon.closePath();
         icon.moveTo(29, -27); icon.lineTo(43, -8); icon.lineTo(15, -13); icon.closePath();
         icon.fill();
-      } else if (item.type === "lightningSpear") {
+      } else if (item.type === "lightningSpear" || item.type === "stormPole") {
         icon.strokeStyle = wood;
         icon.lineWidth = 7;
         icon.beginPath();
@@ -1239,39 +1409,13 @@
         icon.lineTo(39, -36);
         icon.closePath();
         icon.fill();
-      } else if (item.type === "kunai") {
-        icon.save();
-        icon.rotate(-0.65);
-        icon.strokeStyle = wood;
-        icon.lineWidth = 7;
-        icon.beginPath();
-        icon.moveTo(-26, 23);
-        icon.lineTo(8, -11);
-        icon.stroke();
-        icon.fillStyle = metal;
-        icon.beginPath();
-        icon.moveTo(4, -7);
-        icon.lineTo(38, -41);
-        icon.lineTo(22, -1);
-        icon.lineTo(8, -5);
-        icon.closePath();
-        icon.fill();
-        icon.restore();
-      } else if (item.type === "fistes") {
-        icon.fillStyle = unlocked ? "#fff" : dark;
-        for (const fist of [-1, 1]) {
-          icon.beginPath();
-          icon.arc(fist * 23, -2, 17, 0, Math.PI * 2);
-          icon.fill();
-          icon.fillRect(fist * 23 - 13, 8, 26, 13);
-        }
       }
       icon.restore();
     }
 
     function updateInventory() {
       const unlockedCount = weapons.filter(isWeaponUnlocked).length;
-      inventorySummary.textContent = `${unlockedCount} of ${weapons.length} weapons unlocked`;
+      inventorySummary.textContent = `${unlockedCount} of ${weapons.length} weapons unlocked · Heavenly Shards: ${heavenlyShards}`;
       inventoryItems.replaceChildren();
       for (const item of weapons) {
         const unlocked = isWeaponUnlocked(item);
@@ -1288,10 +1432,28 @@
         rarity.textContent = item.rarity;
         const status = document.createElement("p");
         status.className = unlocked ? "inventory-unlocked" : "inventory-locked";
-        status.textContent = unlocked
-          ? "Unlocked"
-          : ["lightningSpear", "monkeyHorn"].includes(item.type) ? "Locked — boss drop" : "Locked — roll to unlock";
+        const source = item.heavenly ? weapons.find((entry) => entry.name === item.sourceName) : null;
+        const cost = item.heavenly && source ? shardCostForRarity(source.rarity) : 0;
+        status.textContent = unlocked ? "Unlocked" : item.heavenly
+          ? `Locked — ${source && isWeaponUnlocked(source) ? `${cost} shard${cost === 1 ? "" : "s"} required` : "unlock its base weapon first"}`
+          : item.type === "combat" ? "Locked — Heavenly Dojo reward"
+            : ["lightningSpear", "monkeyHorn", "stormPole"].includes(item.type) ? "Locked — boss drop" : "Locked — roll to unlock";
         card.append(art, name, rarity, status);
+        if (item.heavenly && !unlocked && source && isWeaponUnlocked(source)) {
+          const unlockButton = document.createElement("button");
+          unlockButton.type = "button";
+          unlockButton.textContent = `Unlock — ${cost} shard${cost === 1 ? "" : "s"}`;
+          unlockButton.disabled = heavenlyShards < cost;
+          unlockButton.addEventListener("click", () => {
+            if (heavenlyShards < cost) return;
+            heavenlyShards -= cost;
+            unlockedWeaponNames.add(item.name);
+            if (hasSavedGame) saveProgress(savedGame.checkpoint, savedGame.wave);
+            updateHud();
+            updateInventory();
+          });
+          card.append(unlockButton);
+        }
         inventoryItems.append(card);
       }
     }
@@ -1391,6 +1553,7 @@
       wavePopup.hidden = true;
       shopPopup.hidden = true;
       gameEndPopup.hidden = true;
+      heavenlyChoicePopup.hidden = true;
       gorillaIntroPopup.hidden = true;
       nameScreen.hidden = true;
       mainMenu.hidden = false;
@@ -1400,7 +1563,7 @@
     }
 
     function getCurrentMapStage() {
-      return Math.max(1, Math.min(9, (chapter - 1) * 3 + wave));
+      return chapter === 6 ? 11 : chapter >= 4 ? 10 : Math.max(1, Math.min(9, (chapter - 1) * 3 + wave));
     }
 
     function unlockMapStage(stage) {
@@ -1453,13 +1616,42 @@
     function travelToSelectedMapStage() {
       const destination = mapDestinations.find((item) => item.stage === selectedMapStage);
       if (!destination || !unlockedMapStages.has(destination.stage)) return;
+      if (destination.stage === 10) {
+        openHeavenlyChoice();
+        return;
+      }
       chapter = destination.chapter;
       wave = destination.wave;
-      sceneTheme = chapter === 2 ? "storm" : chapter === 3 ? "jungle" : "meadow";
+      sceneTheme = chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" : "meadow";
       mainMenu.hidden = true;
       gameHud.hidden = false;
       playHelp.hidden = false;
       startWave(destination.wave);
+    }
+
+    function openHeavenlyChoice() {
+      if (!heavenlyGateUnlocked) return;
+      gameEndPopup.hidden = true;
+      mainMenu.hidden = true;
+      gameHud.hidden = true;
+      playHelp.hidden = true;
+      heavenlyChoicePopup.hidden = false;
+      enterHeavenlyDojoButton.disabled = !heavenlyDojoUnlocked;
+      enterHeavenlyDojoButton.textContent = heavenlyDojoUnlocked
+        ? "Heavenly Dojo"
+        : "Heavenly Dojo — locked (clear the Arena)";
+      setMusicScene("menu");
+    }
+
+    function enterHeavenlyDestination(destinationChapter) {
+      if (!heavenlyGateUnlocked || (destinationChapter === 5 && !heavenlyDojoUnlocked)) return;
+      heavenlyChoicePopup.hidden = true;
+      chapter = destinationChapter;
+      wave = 1;
+      sceneTheme = "heavenly";
+      gameHud.hidden = false;
+      playHelp.hidden = false;
+      startWave(1, true);
     }
 
     function showAccountScreen(message = "") {
@@ -1479,6 +1671,10 @@
       savedGame = null;
       chapter = 1;
       spearUnlocked = false;
+      heavenlyGateUnlocked = false;
+      heavenlyDojoUnlocked = false;
+      godlikeCombatUnlocked = false;
+      heavenlyShards = 0;
       weaponLuckUpgrades = 0;
       healthUpgradeCount = 0;
       monkeyHornUnlocked = false;
@@ -1507,6 +1703,7 @@
       gameHud.hidden = true;
       playHelp.hidden = true;
       gameEndPopup.hidden = true;
+      heavenlyChoicePopup.hidden = true;
       gorillaIntroPopup.hidden = true;
       airshipPopup.hidden = true;
       stormPopup.hidden = true;
@@ -1534,7 +1731,8 @@
 
     function loadSavedGame() {
       if (!savedGame) return;
-      chapter = savedGame.chapter === 3 ? 3 : savedGame.chapter === 2 ? 2 : 1;
+      chapter = savedGame.chapter === 6 ? 6 : savedGame.chapter === 5 ? 5 : savedGame.chapter === 4 ? 4 :
+        savedGame.chapter === 3 ? 3 : savedGame.chapter === 2 ? 2 : 1;
       coins = Number.isFinite(savedGame.coins) ? savedGame.coins : coins;
       player.maxHealth = Number.isFinite(savedGame.maxHealth) ? savedGame.maxHealth : player.maxHealth;
       player.health = Number.isFinite(savedGame.health)
@@ -1542,16 +1740,23 @@
         : player.maxHealth;
       player.name = typeof savedGame.name === "string" ? savedGame.name : player.name;
       spearUnlocked = savedGame.spearUnlocked === true;
+      heavenlyGateUnlocked = savedGame.heavenlyGateUnlocked === true ||
+        (Array.isArray(savedGame.unlockedMapStages) && savedGame.unlockedMapStages.includes(10));
+      heavenlyDojoUnlocked = savedGame.heavenlyDojoUnlocked === true;
+      godlikeCombatUnlocked = savedGame.godlikeCombatUnlocked === true ||
+        (Array.isArray(savedGame.unlockedWeaponNames) && savedGame.unlockedWeaponNames.includes("Godlike Combat"));
+      heavenlyShards = Number.isInteger(savedGame.heavenlyShards) ? Math.max(0, savedGame.heavenlyShards) : 0;
       weaponLuckUpgrades = Number.isInteger(savedGame.weaponLuckUpgrades)
         ? Math.max(0, Math.min(5, savedGame.weaponLuckUpgrades))
         : 0;
       const savedWeaponName = savedGame.weaponName === "Lightning Spear"
         ? "Lightning Queen's Spear"
-        : savedGame.weaponName;
+        : savedGame.weaponName === "Celestial Horn" ? "Heavenly Horn" : savedGame.weaponName;
       weapon = weapons.find((item) => item.name === savedWeaponName) || weapons[0];
       const savedUnlocks = Array.isArray(savedGame.unlockedWeaponNames)
         ? savedGame.unlockedWeaponNames
-          .map((name) => name === "Lightning Spear" ? "Lightning Queen's Spear" : name)
+          .map((name) => name === "Lightning Spear" ? "Lightning Queen's Spear" :
+            name === "Celestial Horn" ? "Heavenly Horn" : name)
           .filter((name) => weapons.some((item) => item.name === name))
         : [];
       if (weapons.some((item) => item.name === savedWeaponName)) savedUnlocks.push(savedWeaponName);
@@ -1560,15 +1765,19 @@
       monkeyHornUnlocked = savedGame.monkeyHornUnlocked === true ||
         unlockedWeaponNames.has("Monkey Horn");
       if (monkeyHornUnlocked) unlockedWeaponNames.add("Monkey Horn");
+      if (godlikeCombatUnlocked) unlockedWeaponNames.add("Godlike Combat");
       const savedWave = [1, 2, 3].includes(savedGame.wave) ? savedGame.wave : 1;
-      const legacyHighestMapStage = Math.max(1, Math.min(9, (chapter - 1) * 3 + savedWave));
+      const legacyHighestMapStage = chapter === 6 ? 11 : heavenlyGateUnlocked ? 10 :
+        Math.max(1, Math.min(9, (chapter - 1) * 3 + savedWave));
       highestUnlockedMapStage = Number.isInteger(savedGame.highestMapStage)
-        ? Math.max(legacyHighestMapStage, Math.max(1, Math.min(9, savedGame.highestMapStage)))
+        ? Math.max(legacyHighestMapStage, Math.max(1, Math.min(11, savedGame.highestMapStage)))
         : legacyHighestMapStage;
       unlockedMapStages = Array.isArray(savedGame.unlockedMapStages)
-        ? new Set(savedGame.unlockedMapStages.filter((stage) => Number.isInteger(stage) && stage >= 1 && stage <= 9))
+        ? new Set(savedGame.unlockedMapStages.filter((stage) => Number.isInteger(stage) && stage >= 1 && stage <= 11))
         : new Set(Array.from({ length: highestUnlockedMapStage }, (_, index) => index + 1));
       unlockedMapStages.add(1);
+      if (heavenlyGateUnlocked) unlockMapStage(10);
+      if (chapter === 6) unlockMapStage(11);
       if (savedGame.checkpoint === "airship") unlockMapStage(4);
       healthUpgradeCount = Number.isInteger(savedGame.healthUpgradeCount)
         ? Math.max(0, Math.min(1000000, savedGame.healthUpgradeCount))
@@ -1582,11 +1791,19 @@
         startAccountGame();
         return;
       }
+      if (heavenlyGateUnlocked &&
+          ((chapter === 2 && savedGame.checkpoint === "lightning" && savedGame.wave === 1) ||
+            (chapter === 4 && savedGame.wave === 3 && heavenlyDojoUnlocked) ||
+            (chapter === 5 && godlikeCombatUnlocked))) {
+        openHeavenlyChoice();
+        return;
+      }
       if (savedGame.checkpoint === "airship") {
         startAirshipCutscene();
         return;
       }
-      sceneTheme = chapter === 2 ? "storm" : chapter === 3 ? "jungle" : "meadow";
+      sceneTheme = chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" :
+        chapter >= 4 ? "heavenly" : "meadow";
       mainMenu.hidden = true;
       gameHud.hidden = false;
       playHelp.hidden = false;
@@ -1658,7 +1875,8 @@
         monkeyHornUnlocked = savedGame?.monkeyHornUnlocked === true ||
           (Array.isArray(savedGame?.unlockedWeaponNames) && savedGame.unlockedWeaponNames.includes("Monkey Horn"));
         weapon = weapons.find((item) => item.name === savedGame?.weaponName) || weapons[0];
-        chapter = savedGame?.chapter === 3 ? 3 : savedGame?.chapter === 2 ? 2 : 1;
+        chapter = savedGame?.chapter === 6 ? 6 : savedGame?.chapter === 5 ? 5 : savedGame?.chapter === 4 ? 4 :
+          savedGame?.chapter === 3 ? 3 : savedGame?.chapter === 2 ? 2 : 1;
         wave = [1, 2, 3].includes(savedGame?.wave) ? savedGame.wave : 1;
         player.ultimateCharge = 0;
         if (savedGame) loadSavedGame();
@@ -1673,11 +1891,19 @@
     }
 
     function startStormTravel() {
+      startStormArrival(2);
+    }
+
+    function startStormArrival(destinationChapter) {
       airshipPopup.hidden = true;
-      chapter = 2;
+      chapter = destinationChapter;
       wave = 1;
-      sceneTheme = "storm";
+      sceneTheme = destinationChapter === 6 ? "stormKingdom" : "storm";
       stormTravelTimer = 2.2;
+      stormPopupTitle.textContent = destinationChapter === 6 ? "Storm Kingdom!" : "Level 2 Storm City!";
+      stormPopupMessage.textContent = destinationChapter === 6
+        ? "You fall from the Heavenly Dojo onto the mainland, right in the Storm Kingdom."
+        : "The airship flies into a storm above Storm City...";
       stormPopup.hidden = false;
       cutsceneTimer = 0;
       setMusicScene("dialogue");
@@ -1690,16 +1916,28 @@
         player.health <= player.maxHealth * 0.6 ? "#e6ae36" : "#4bc66b";
       healthTrack.setAttribute("aria-valuemax", String(player.maxHealth));
       healthTrack.setAttribute("aria-valuenow", String(player.health));
-      const chapterName = chapter === 2 ? "Storm City" : chapter === 3 ? "Gorilla Jungle" : "Story";
-      waveText.textContent = `${chapterName} — Wave: ${wave} / 3`;
-      bunnyCount.textContent = `${chapter === 3 ? "Jungle enemies" : chapter === 2 ? "Enemies" : "Evil bunnies"}: ${enemies.length}`;
+      const chapterName = chapter === 2 ? "Storm City" : chapter === 3 ? "Gorilla Jungle" :
+        chapter === 4 ? "Heavenly Arena" : chapter === 5 ? "Heavenly Dojo" :
+          chapter === 6 ? "Storm Kingdom" : "Story";
+      waveText.textContent = chapter === 5 ? `${chapterName} — Dojo Master` :
+        chapter === 6 ? `${chapterName} — Storm King Battle` : `${chapterName} — Wave: ${wave} / 3`;
+      bunnyCount.textContent = `${chapter === 6 ? "Elite Guards and King" : chapter >= 4 ? "Heavenly fighters" :
+        chapter === 3 ? "Jungle enemies" : chapter === 2 ? "Enemies" : "Evil bunnies"}: ${enemies.length}`;
       coinsText.textContent = `Coins: ${coins}`;
+      shardsText.textContent = `Heavenly Shards: ${heavenlyShards}`;
       weaponText.textContent = `Weapon: ${weapon.name} (${weapon.rarity})`;
+      const hasCombatAbility = weapon.type === "combat" || weapon.type === "stormPole";
+      combatAbilityChip.style.opacity = hasCombatAbility ? "1" : "0.45";
+      combatAbilityChip.innerHTML = hasCombatAbility
+        ? weapon.type === "stormPole" ? "Q<br><strong>LIGHTNING RAIN</strong>" : "Q<br><strong>PUNCH BARRAGE</strong>"
+        : "Q<br><strong>LOCKED</strong>";
+      combatAbilityButton.textContent = weapon.type === "stormPole" ? "RAIN" :
+        weapon.type === "combat" ? "PUNCHES" : "LOCKED";
+      combatAbilityButton.setAttribute("aria-label", weapon.type === "stormPole" ? "Use Lightning Rain" :
+        weapon.type === "combat" ? "Use Punch Barrage" : "Ability unavailable");
       ultimateText.textContent = weapon.rarity === "Common"
         ? "Ultimate: unavailable for Common weapons"
-        : weapon.type === "fistes"
-          ? `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 damage (hold R) · T barrage`
-          : `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 damage (R)`;
+        : `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 damage (R)`;
       shopCoins.textContent = `Coins: ${coins}`;
       const healthUpgradeCost = 5 + healthUpgradeCount * 10;
       buyHealthButton.textContent = `Upgrade health (+10) — ${healthUpgradeCost} coins`;
@@ -1726,7 +1964,11 @@
       gameEndMessage.textContent = message;
       gameEndDialogue.textContent = dialogue;
       gameEndDialogue.hidden = !dialogue;
-      restartButton.textContent = "Keep Playing";
+      restartButton.textContent = heavenlyGateUnlocked &&
+        ((chapter === 2 && wave === 3) || (chapter === 4 && wave === 3) ||
+          (chapter === 5 && godlikeCombatUnlocked))
+        ? "Choose a heavenly path"
+        : "Keep Playing";
       gameEndPopup.hidden = false;
       heldKeys.clear();
     }
@@ -1735,6 +1977,7 @@
       if (enemy.health <= 0 || enemy.dying) return;
       enemy.health -= damage;
       enemy.hitFlash = 0.14;
+      emitImpactParticles(enemy.x, enemy.y - 12, getWeaponEffectColor());
       if (weapon.rarity !== "Common") player.ultimateCharge = Math.min(100, player.ultimateCharge + damage);
       if (enemy.health <= 0 && chapter === 1 && wave === 3 && enemy.type === "boss") {
         enemy.health = 0;
@@ -1751,15 +1994,16 @@
       }
     }
 
-    function applyDamage(testHit, damage) {
+    function applyDamage(testHit, damage, afterHit = () => {}) {
       for (const enemy of enemies) {
         const hitDamage = testHit(enemy);
         if (hitDamage > 0) {
+          afterHit(enemy);
           defeatEnemy(enemy, hitDamage);
           cameraShake = Math.max(cameraShake, 0.12);
           impactEffects.push({
             x: enemy.x, y: enemy.y - 12, life: 0.36, color:
-              weapon.type === "lightningSpear" ? "#75eaff" :
+              ["lightningSpear", "stormPole"].includes(weapon.type) ? "#75eaff" :
                 weapon.type === "heroSword" ? "#a4e8ff" :
                   weapon.type === "fistes" ? "#fff" :
                     weapon.type === "kunai" ? "#c7e4f2" :
@@ -1773,11 +2017,30 @@
       updateHud();
     }
 
+    function applyLightningEffects(enemy, stunDuration = 0, poisonDamage = weapon.poisonDamage) {
+      enemy.stunTimer = Math.max(enemy.stunTimer || 0, stunDuration);
+      enemy.poisonTimer = 5;
+      enemy.poisonTickTimer = 1;
+      enemy.poisonTickDamage = poisonDamage / 5;
+    }
+
+    function updateEnemyEffects(enemy, delta) {
+      enemy.stunTimer = Math.max(0, (enemy.stunTimer || 0) - delta);
+      if (enemy.poisonTimer <= 0) return;
+      enemy.poisonTimer = Math.max(0, enemy.poisonTimer - delta);
+      enemy.poisonTickTimer -= delta;
+      if (enemy.poisonTickTimer <= 0 && enemy.health > 0 && !enemy.dying) {
+        enemy.poisonTickTimer += 1;
+        defeatEnemy(enemy, enemy.poisonTickDamage);
+        impactEffects.push({ x: enemy.x, y: enemy.y - 12, life: 0.36, color: "#78eaff" });
+      }
+    }
+
     function completeWave() {
       if (!isPlaying) return;
       isPlaying = false;
       heldKeys.clear();
-      if (wave < 3) unlockMapStage((chapter - 1) * 3 + wave + 1);
+      if (wave < 3 && chapter <= 3) unlockMapStage((chapter - 1) * 3 + wave + 1);
       coins += 5;
       if (chapter === 3 && wave === 3) {
         unlockMapStage(9);
@@ -1796,6 +2059,42 @@
         "win", "\"Bunny didnt tell me you were strong!?\"");
         return;
       }
+      if (chapter === 4 && wave === 3) {
+        heavenlyDojoUnlocked = true;
+        const foundShard = Math.random() < 0.1;
+        if (foundShard) heavenlyShards += 1;
+        unlockMapStage(10);
+        saveProgress("heavenly", 3);
+        updateHud();
+        finishGame(foundShard
+          ? "The Heavenly Hero fell! You found 1 Heavenly Shard, and the Heavenly Dojo is now open."
+          : "The Heavenly Hero fell! The Heavenly Dojo is now open. The Hero had no shard this time.");
+        return;
+      }
+      if (chapter === 5) {
+        godlikeCombatUnlocked = true;
+        unlockedWeaponNames.add("Godlike Combat");
+        chapter = 6;
+        wave = 1;
+        unlockMapStage(11);
+        saveProgress("storm-kingdom", 1);
+        updateHud();
+        gameHud.hidden = true;
+        playHelp.hidden = true;
+        startStormArrival(6);
+        return;
+      }
+      if (chapter === 6) {
+        const foundPole = Math.random() < 0.1;
+        if (foundPole) unlockedWeaponNames.add("Lightning Pole");
+        else coins += 95;
+        saveProgress("storm-kingdom", 1);
+        updateHud();
+        finishGame(foundPole
+          ? "The Storm King fell! You found the Mythic Lightning Pole (10% drop chance)."
+          : "The Storm King fell! The Lightning Pole did not drop this time, but you earned 100 coins.");
+        return;
+      }
       if (chapter === 2 && wave === 3) {
         unlockMapStage(6);
         const foundSpear = Math.random() < 0.1;
@@ -1804,18 +2103,21 @@
           unlockedWeaponNames.add("Lightning Queen's Spear");
         }
         else coins += 50;
+        heavenlyGateUnlocked = true;
+        unlockMapStage(10);
         saveProgress("lightning", 1);
         updateHud();
         finishGame(foundSpear
-          ? "The Lightning Queen fell! You found the Lightning Queen's Spear. It is now on the weapon wheel!"
-          : "The Lightning Queen fell! You found 50 coins.");
+          ? "The Lightning Queen fell! You found the Lightning Queen's Spear. The way to the Heavenly Realm is open!"
+          : "The Lightning Queen fell! You found 50 coins, and the way to the Heavenly Realm is open.");
         return;
       }
-      const checkpoint = chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : "story";
+      const checkpoint = chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" :
+        chapter >= 4 ? "heavenly" : "story";
       saveProgress(checkpoint, Math.min(3, wave + 1));
       waveMessage.textContent = `Wave ${wave} cleared!`;
       waveReward.textContent = `You earned 5 coins. ${chapter === 2 ? "Storm City wave cleared!" :
-        chapter === 3 ? "Gorilla Jungle wave cleared!" : ""}`;
+        chapter === 3 ? "Gorilla Jungle wave cleared!" : chapter === 4 ? "Heavenly Arena wave cleared!" : ""}`;
       rolledWeaponText.textContent = "";
       rolledWeaponText.className = "";
       wheelWrap.hidden = true;
@@ -1827,7 +2129,8 @@
       isRolling = false;
       rollResultReady = false;
       wavePopup.hidden = false;
-      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : "story", wave);
+      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" :
+        chapter >= 4 ? "heavenly" : "story", wave);
       updateHud();
     }
 
@@ -1863,7 +2166,7 @@
           gameHud.hidden = false;
           playHelp.hidden = false;
           startWave(1, true);
-          saveProgress("lightning", 1);
+          saveProgress(chapter === 6 ? "storm-kingdom" : "lightning", 1);
         }
       }
     }
@@ -1878,13 +2181,22 @@
 
     function attack() {
       if (!isPlaying || player.attackCooldown > 0) return;
-      player.attackCooldown = weapon.type === "bow" ? 0.55 : 0.45;
+      player.attackCooldown = weapon.type === "bow" || weapon.type === "kunai" ? 0.55 : 0.45;
       player.attackAnimation = 0.24;
       cameraShake = Math.max(cameraShake, 0.08);
       if (weapon.type === "bow") {
+        const arrows = weapon.heavenly ? [-0.12, 0, 0.12] : [0];
+        for (const spread of arrows) {
+          const angle = Math.atan2(player.facingY, player.facingX) + spread;
+          projectiles.push({
+            x: player.x, y: player.y - 8, vx: Math.cos(angle) * 380, vy: Math.sin(angle) * 380,
+            damage: weapon.damage, type: "arrow", life: 0.9, heavenly: weapon.heavenly
+          });
+        }
+      } else if (weapon.type === "kunai") {
         projectiles.push({
-          x: player.x, y: player.y - 8, vx: player.facingX * 380, vy: player.facingY * 380,
-          damage: weapon.damage, type: "arrow", life: 0.9
+          x: player.x, y: player.y - 8, vx: player.facingX * 450, vy: player.facingY * 450,
+          damage: weapon.damage, type: "kunai", life: 0.9, heavenly: weapon.heavenly
         });
       } else if (weapon.type === "lightningSpear") {
         const totalDamage = weapon.damage + weapon.lightningDamage;
@@ -1894,21 +2206,6 @@
           }
         }
         applyDamage((enemy) => getEnemyHit(enemy, weapon.range, totalDamage), totalDamage);
-      } else if (weapon.type === "kunai") {
-        projectiles.push({
-          x: player.x + player.facingX * 18,
-          y: player.y - 8 + player.facingY * 18,
-          vx: player.facingX * 340,
-          vy: player.facingY * 340,
-          damage: weapon.damage,
-          type: "kunai",
-          life: 2,
-          age: 0,
-          returning: false,
-          hitEnemies: new Set()
-        });
-      } else if (weapon.type === "fistes") {
-        applyDamage((enemy) => getEnemyHit(enemy, weapon.range, weapon.damage, 0.1), weapon.damage);
       } else {
         applyDamage((enemy) => getEnemyHit(enemy, weapon.range, weapon.damage), weapon.damage);
         if (weapon.type === "heroSword") {
@@ -1919,6 +2216,7 @@
             vy: player.facingY * 520,
             damage: weapon.airDamage,
             type: "heroSlash",
+            heavenly: weapon.heavenly,
             life: 0.7,
             phase: 0,
             hitEnemies: new Set()
@@ -1969,53 +2267,22 @@
       player.moving = false;
       player.ultimateCharging = false;
       const ultimateNames = {
+        whip: weapon.name === "Cloud Whipper" ? "CLOUD WHIPPER" : "WHIPPING STORM",
+        sword: weapon.name === "Angelic Sword" ? "ANGEL WING SLASH" : "SWORDSTORM",
+        bow: "GOLDEN ARROW RAIN",
+        kunai: "HALO BARRAGE",
         scythe: "REAPER'S SPIN",
-        axe: "THUNDERING THROW",
-        heroSword: "HERO'S SKY-CLEAVING SLASH",
+        axe: weapon.name === "Astral Pendulum" ? "HEAVENLY DOWNFALL" : "THUNDERING THROW",
+        heroSword: weapon.heavenly ? "HEAVEN'S LADDER" : "HERO'S SKY-CLEAVING SLASH",
         lightningSpear: "TEMPEST OF A THOUSAND BOLTS",
-        monkeyHorn: "MONKEY STAMPEDE",
-        kunai: "KUNAI STORM",
-        fistes: "GIANT AIR PUNCH"
+        monkeyHorn: "MONKEY STAMPEDE"
       };
       player.ultimateName = ultimateNames[weapon.type] || "ULTIMATE STRIKE";
-      player.ultimateColor = weapon.type === "lightningSpear" ? "#76edff" :
+      player.ultimateColor = weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
+        ["lightningSpear", "stormPole"].includes(weapon.type) ? "#76edff" :
         weapon.type === "scythe" ? "#d7e0e8" :
           weapon.type === "axe" ? "#ffd070" :
-            weapon.type === "monkeyHorn" ? "#f2c65d" :
-              weapon.type === "fistes" ? "#fff" :
-                weapon.type === "kunai" ? "#c7e4f2" :
-                  weapon.type === "heroSword" ? "#ffe99a" : "#d59bff";
-      if (weapon.type === "fistes") {
-        const hold = Math.min(1.2, Math.max(0, holdDuration));
-        player.ultimateSize = 1 + hold / 1.2 * 1.5;
-        const damage = Math.round(weapon.damage * (4 + hold * 2));
-        applyDamage((enemy) => getEnemyHit(enemy, 320 * player.ultimateSize, damage, -0.1), damage);
-        updateHud();
-        return;
-      }
-      if (weapon.type === "kunai") {
-        const target = enemies
-          .filter((enemy) => enemy.health > 0 && !enemy.dying)
-          .sort((first, second) =>
-            Math.hypot(first.x - player.x, first.y - player.y) -
-            Math.hypot(second.x - player.x, second.y - player.y))[0];
-        if (target) {
-          for (let index = 0; index < 9; index++) {
-            projectiles.push({
-              x: target.x + (Math.random() - 0.5) * 150,
-              y: target.y - 170 - Math.random() * 110,
-              vx: (Math.random() - 0.5) * 45,
-              vy: 360 + Math.random() * 100,
-              damage: weapon.damage,
-              type: "kunaiRain",
-              life: 1.4,
-              target
-            });
-          }
-        }
-        updateHud();
-        return;
-      }
+            weapon.type === "monkeyHorn" ? "#f2c65d" : "#d59bff";
       if (weapon.type === "lightningSpear") {
         ultimateStormTime = 3.2;
         ultimateStormTimer = 0;
@@ -2036,6 +2303,32 @@
         updateHud();
         return;
       }
+      const namedUltimateDamage = {
+        "Cloud Whipper": 40,
+        "Angelic Sword": 45,
+        "Astral Pendulum": 55,
+        "Heavenly Hero's Sword (HHS)": 75,
+        Halos: 40
+      };
+      if (weapon.type === "combat") {
+        applyDamage((enemy) => Math.hypot(enemy.x - player.x, enemy.y - player.y) <= weapon.range * 2
+          ? weapon.ultimateDamage : 0, weapon.ultimateDamage);
+        updateHud();
+        return;
+      }
+      if (weapon.type === "kunai" || weapon.type === "bow") {
+        const damage = namedUltimateDamage[weapon.name] || weapon.damage * 3;
+        applyDamage((enemy) => getEnemyHit(enemy, weapon.range * 1.5, damage, 0.1), damage);
+        updateHud();
+        return;
+      }
+      if (weapon.name === "Cloud Whipper" || weapon.name === "Angelic Sword" ||
+          weapon.name === "Astral Pendulum" || weapon.name === "Heavenly Hero's Sword (HHS)") {
+        const damage = namedUltimateDamage[weapon.name];
+        applyDamage((enemy) => getEnemyHit(enemy, weapon.range * 2, damage, 0.1), damage);
+        updateHud();
+        return;
+      }
       const damage = weapon.damage * 3;
       if (weapon.type === "scythe") {
         applyDamage((enemy) => Math.hypot(enemy.x - player.x, enemy.y - player.y) <= 135 ? damage : 0, damage);
@@ -2044,6 +2337,35 @@
       } else if (weapon.type === "heroSword") {
         applyDamage((enemy) => getEnemyHit(enemy, 360, weapon.airDamage * 3, 0.2), weapon.airDamage * 3);
       }
+      updateHud();
+    }
+
+    function useCombatMove() {
+      if (!isPlaying || !["combat", "stormPole"].includes(weapon.type) || player.attackCooldown > 0) return;
+      player.attackCooldown = 0.8;
+      player.attackAnimation = 0;
+      player.combatMoveAnimation = weapon.type === "combat" ? 0.72 : 0;
+      if (weapon.type === "stormPole") {
+        player.ultimateName = "LIGHTNING RAIN";
+        player.ultimateColor = "#76edff";
+        applyDamage(
+          (enemy) => enemy.health > 0 && !enemy.dying ? weapon.abilityDamage : 0,
+          weapon.abilityDamage,
+          (enemy) => {
+            applyLightningEffects(enemy, 2);
+            lightningStrikes.push({ x: enemy.x, y: enemy.y, life: 0.55, beam: true });
+          }
+        );
+        updateHud();
+        return;
+      }
+      player.ultimateName = "PUNCH BARRAGE";
+      player.ultimateColor = "#ffe58b";
+      applyDamage((enemy) => getEnemyHit(enemy, weapon.range * 1.5, weapon.firstMoveDamage, 0.1),
+        weapon.firstMoveDamage, (enemy) => {
+          punchBarrageEffects.push({ x: enemy.x, y: enemy.y - 12, life: 0.72, maxLife: 0.72,
+            direction: enemy.x < player.x ? 1 : -1 });
+        });
       updateHud();
     }
 
@@ -2064,7 +2386,48 @@
     }
 
     function drawBackdrop(stormy, delta) {
-      if (stormy) {
+      if (sceneTheme === "stormKingdom") {
+        const stone = ctx.createLinearGradient(0, 205, 0, 375);
+        stone.addColorStop(0, "#39405c");
+        stone.addColorStop(1, "#20283c");
+        ctx.fillStyle = stone;
+        ctx.fillRect(0, 285, canvas.width, 92);
+        for (const tower of [{ x: 55, w: 105, h: 205 }, { x: 800, w: 110, h: 225 }]) {
+          ctx.fillStyle = "#303951";
+          ctx.fillRect(tower.x, 330 - tower.h, tower.w, tower.h);
+          ctx.fillStyle = "#4a5270";
+          ctx.beginPath();
+          ctx.moveTo(tower.x - 12, 330 - tower.h);
+          ctx.lineTo(tower.x + tower.w / 2, 290 - tower.h);
+          ctx.lineTo(tower.x + tower.w + 12, 330 - tower.h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#ffe27a";
+          ctx.fillRect(tower.x + tower.w / 2 - 7, 330 - tower.h + 72, 14, 28);
+        }
+        ctx.fillStyle = "#252e46";
+        ctx.fillRect(342, 247, 276, 130);
+        ctx.fillStyle = "#59617d";
+        ctx.beginPath();
+        ctx.moveTo(326, 249); ctx.lineTo(480, 176); ctx.lineTo(634, 249); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#e7c86d";
+        ctx.fillRect(462, 191, 36, 52);
+        ctx.fillStyle = "#35405a";
+        ctx.fillRect(0, 377, canvas.width, 79);
+        rainOffset = (rainOffset + 220 * delta) % 42;
+        ctx.strokeStyle = "#c8e8ff55";
+        ctx.lineWidth = 1;
+        for (let x = -30; x < canvas.width + 30; x += 34) {
+          for (let y = -24; y < 430; y += 42) {
+            const dropY = (y + rainOffset) % 430;
+            ctx.beginPath();
+            ctx.moveTo(x, dropY);
+            ctx.lineTo(x - 9, dropY + 18);
+            ctx.stroke();
+          }
+        }
+      } else if (stormy) {
         const skyline = [
           { x: 0, w: 70, h: 72 }, { x: 78, w: 54, h: 118 }, { x: 143, w: 80, h: 88 },
           { x: 235, w: 62, h: 145 }, { x: 307, w: 86, h: 96 }, { x: 402, w: 58, h: 125 },
@@ -2173,6 +2536,39 @@
           ctx.quadraticCurveTo(x + (leaf % 2 ? 20 : -20), y, x + (leaf % 2 ? 36 : -36), y + 3);
           ctx.stroke();
         }
+      } else if (sceneTheme === "heavenly") {
+        for (const island of [{ x: 90, y: 355, w: 230 }, { x: 470, y: 382, w: 300 }]) {
+          ctx.fillStyle = "#f3d982";
+          ctx.beginPath();
+          ctx.ellipse(island.x + island.w / 2, island.y, island.w / 2, 20, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#d9b760";
+          ctx.beginPath();
+          ctx.moveTo(island.x + 25, island.y + 8);
+          ctx.lineTo(island.x + island.w - 24, island.y + 8);
+          ctx.lineTo(island.x + island.w / 2, island.y + 68);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#fff4c2";
+          ctx.fillRect(island.x + island.w / 2 - 28, island.y - 62, 56, 62);
+          ctx.fillRect(island.x + island.w / 2 - 38, island.y - 68, 76, 8);
+          ctx.beginPath();
+          ctx.moveTo(island.x + island.w / 2 - 28, island.y - 62);
+          ctx.lineTo(island.x + island.w / 2, island.y - 91);
+          ctx.lineTo(island.x + island.w / 2 + 28, island.y - 62);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = "#eed576";
+        ctx.fillRect(0, 420, canvas.width, 120);
+        ctx.fillStyle = "#fff0b0";
+        for (let sparkle = 0; sparkle < 20; sparkle++) {
+          const x = (sparkle * 79 + sceneTime * (sparkle % 2 ? 10 : -7) + 960) % 960;
+          const y = 340 + sparkle % 4 * 39 + Math.sin(sceneTime * 2 + sparkle) * 5;
+          ctx.beginPath();
+          ctx.arc(x, y, 2 + sparkle % 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else {
         const mountains = ctx.createLinearGradient(0, 245, 0, 405);
         mountains.addColorStop(0, "#8ea9c2");
@@ -2250,7 +2646,14 @@
         const y = (mote * 97 + Math.sin(sceneTime * 1.3 + mote * 2) * 22) % (canvas.height + 40) - 20;
         const pulse = 0.35 + (Math.sin(sceneTime * 2 + mote) + 1) * 0.25;
         ctx.globalAlpha = pulse;
-        if (stormy) {
+        if (sceneTheme === "heavenly") {
+          ctx.fillStyle = "#fff1a8";
+          ctx.shadowColor = "#fff1a8";
+          ctx.shadowBlur = 9;
+          ctx.beginPath();
+          ctx.arc(x, y, mote % 4 === 0 ? 2 : 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (stormy) {
           ctx.fillStyle = mote % 3 ? "#96eaff" : "#ffe89a";
           ctx.shadowColor = ctx.fillStyle;
           ctx.shadowBlur = 9;
@@ -2345,14 +2748,103 @@
       ctx.restore();
     }
 
-    function drawScythe(scale = 1, rotation = 0) {
+    function drawFeatheredWings(animation, spread = 1, heavenly = false) {
+      ctx.save();
+      ctx.translate(0, -6);
+      ctx.globalAlpha *= 0.9;
+      const feather = heavenly ? "#fff9e7" : "#f2f8ff";
+      const shadow = heavenly ? "#d9b95d" : "#83c9e8";
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side * spread, 1);
+        ctx.rotate(side * Math.sin(animation * 1.7) * 0.035);
+        ctx.fillStyle = shadow;
+        ctx.beginPath();
+        ctx.moveTo(9, -13);
+        ctx.bezierCurveTo(25, -31, 39, -40, 50, -37);
+        ctx.bezierCurveTo(42, -26, 40, -12, 31, 0);
+        ctx.bezierCurveTo(24, 9, 15, 5, 9, -13);
+        ctx.fill();
+        for (let featherIndex = 0; featherIndex < 5; featherIndex++) {
+          const startX = 15 + featherIndex * 3;
+          const startY = -14 + featherIndex * 3;
+          const tipX = 49 - featherIndex * 4;
+          const tipY = -34 + featherIndex * 7;
+          ctx.fillStyle = featherIndex % 2 ? "#fff" : feather;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY);
+          ctx.quadraticCurveTo(tipX + 5, tipY - 5, tipX, tipY);
+          ctx.quadraticCurveTo(tipX - 7, tipY + 9, startX - 2, startY + 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = heavenly ? "#e5c76d" : "#b5dced";
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(startX, startY + 2);
+          ctx.quadraticCurveTo(tipX - 2, tipY + 8, tipX, tipY);
+          ctx.stroke();
+          ctx.globalAlpha = 0.9;
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawHumanoidLimbs(animation, heavenly = false) {
+      const step = Math.sin(animation * 0.9) * 2;
+      const armor = heavenly ? "#d8b954" : "#5c8cae";
+      const shadow = heavenly ? "#765322" : "#263d5b";
+      const skin = "#e7b08a";
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(-6, 8); ctx.lineTo(-8 + step, 17); ctx.lineTo(-9 + step, 25);
+      ctx.moveTo(6, 8); ctx.lineTo(8 - step, 17); ctx.lineTo(9 - step, 25);
+      ctx.stroke();
+      ctx.strokeStyle = armor;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-6, 8); ctx.lineTo(-8 + step, 17);
+      ctx.moveTo(6, 8); ctx.lineTo(8 - step, 17);
+      ctx.stroke();
+      ctx.fillStyle = shadow;
+      ctx.beginPath();
+      ctx.ellipse(-11 + step, 27, 7, 3.5, -0.12, 0, Math.PI * 2);
+      ctx.ellipse(11 - step, 27, 7, 3.5, 0.12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = shadow;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(-11, -14); ctx.lineTo(-19, -7 + step); ctx.lineTo(-18, 3 + step);
+      ctx.moveTo(11, -14); ctx.lineTo(19, -7 - step); ctx.lineTo(18, 3 - step);
+      ctx.stroke();
+      ctx.strokeStyle = armor;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-11, -14); ctx.lineTo(-19, -7 + step);
+      ctx.moveTo(11, -14); ctx.lineTo(19, -7 - step);
+      ctx.stroke();
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.arc(-18, 4 + step, 3.2, 0, Math.PI * 2);
+      ctx.arc(18, 4 - step, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawScythe(scale = 1, rotation = 0, heavenly = false) {
       ctx.save();
       ctx.rotate(rotation);
       ctx.scale(scale, scale);
       const handle = ctx.createLinearGradient(-7, 0, 7, -100);
-      handle.addColorStop(0, "#292d32");
-      handle.addColorStop(0.45, "#737b83");
-      handle.addColorStop(1, "#343a40");
+      handle.addColorStop(0, heavenly ? "#8b6422" : "#292d32");
+      handle.addColorStop(0.45, heavenly ? "#ffe89a" : "#737b83");
+      handle.addColorStop(1, heavenly ? "#b1842e" : "#343a40");
       ctx.strokeStyle = handle;
       ctx.lineWidth = 9;
       ctx.lineCap = "round";
@@ -2369,34 +2861,39 @@
       ctx.lineTo(1, -82);
       ctx.stroke();
 
-      const steel = ctx.createLinearGradient(4, -93, 110, -155);
-      steel.addColorStop(0, "#737d86");
-      steel.addColorStop(0.22, "#e1e7eb");
-      steel.addColorStop(0.55, "#aeb8c0");
-      steel.addColorStop(0.82, "#f7f9fa");
-      steel.addColorStop(1, "#78838c");
+      const steel = ctx.createLinearGradient(4, -93, 112, -156);
+      steel.addColorStop(0, heavenly ? "#c1902d" : "#737d86");
+      steel.addColorStop(0.22, heavenly ? "#fff6c8" : "#e1e7eb");
+      steel.addColorStop(0.55, heavenly ? "#e5bf56" : "#aeb8c0");
+      steel.addColorStop(0.78, heavenly ? "#fffdf0" : "#f7f9fa");
+      steel.addColorStop(1, heavenly ? "#ad7a20" : "#78838c");
       ctx.fillStyle = steel;
       ctx.beginPath();
       ctx.moveTo(0, -91);
-      ctx.bezierCurveTo(24, -98, 36, -125, 57, -146);
-      ctx.bezierCurveTo(74, -163, 98, -165, 116, -155);
-      ctx.bezierCurveTo(94, -157, 83, -143, 75, -126);
-      ctx.bezierCurveTo(60, -97, 40, -80, 0, -91);
+      ctx.bezierCurveTo(27, -96, 42, -126, 67, -150);
+      ctx.bezierCurveTo(84, -166, 105, -167, 120, -157);
+      ctx.quadraticCurveTo(108, -158, 99, -151);
+      ctx.bezierCurveTo(88, -143, 81, -127, 71, -111);
+      ctx.bezierCurveTo(54, -85, 31, -77, 0, -91);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = "#f8fbfd";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = heavenly ? "#fff9dc" : "#fbfdff";
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(7, -94);
-      ctx.bezierCurveTo(29, -105, 41, -130, 62, -149);
-      ctx.bezierCurveTo(78, -162, 98, -163, 116, -155);
+      ctx.moveTo(5, -94);
+      ctx.bezierCurveTo(31, -102, 47, -133, 71, -153);
+      ctx.bezierCurveTo(88, -167, 105, -166, 120, -157);
       ctx.stroke();
-      ctx.strokeStyle = "#626c75";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = heavenly ? "#987126" : "#66727c";
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(13, -91);
-      ctx.bezierCurveTo(38, -88, 55, -105, 72, -132);
+      ctx.bezierCurveTo(40, -83, 59, -103, 76, -130);
       ctx.stroke();
+      ctx.fillStyle = heavenly ? "#fff2a1" : "#dce8ed";
+      ctx.beginPath();
+      ctx.arc(3, -92, 4, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
@@ -2405,7 +2902,25 @@
       ctx.translate(x + (player.facingX >= 0 ? 10 : -10), y + 3);
       ctx.scale(player.facingX >= 0 ? 1 : -1, 1);
       ctx.lineCap = "round";
-      if (weapon.type === "whip") {
+      if (weapon.heavenly || weapon.type === "combat") {
+        ctx.shadowColor = "#ffe58b";
+        ctx.shadowBlur = 12;
+      }
+      if (weapon.name === "Cloud Whipper") {
+        ctx.strokeStyle = "#fff0a8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(16, 1);
+        ctx.bezierCurveTo(25, -12, 31, 10, 40, -2);
+        ctx.moveTo(16, 5);
+        ctx.bezierCurveTo(26, -3, 31, 19, 42, 8);
+        ctx.stroke();
+        ctx.fillStyle = "#fff8d9";
+        ctx.beginPath();
+        ctx.arc(40, -4, 5, 0, Math.PI * 2);
+        ctx.arc(43, 9, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (weapon.type === "whip") {
         ctx.strokeStyle = "#593b2b";
         ctx.lineWidth = 7;
         ctx.beginPath();
@@ -2488,7 +3003,7 @@
         ctx.restore();
       } else if (weapon.type === "scythe") {
         ctx.translate(9, 6);
-        drawScythe(0.28, 0.55);
+        drawScythe(0.28, 0.55, weapon.heavenly);
       } else if (weapon.type === "axe") {
         ctx.save();
         ctx.rotate(-0.45);
@@ -2517,7 +3032,7 @@
         ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(21, -2); ctx.quadraticCurveTo(27, -13, 34, -13); ctx.stroke();
         ctx.restore();
-      } else if (weapon.type === "lightningSpear") {
+      } else if (weapon.type === "lightningSpear" || weapon.type === "stormPole") {
         ctx.save();
         ctx.rotate(-0.42);
         ctx.strokeStyle = "#473760";
@@ -2554,31 +3069,6 @@
         ctx.closePath();
         ctx.fill();
         ctx.restore();
-      } else if (weapon.type === "fistes") {
-        ctx.fillStyle = "#fff";
-        ctx.strokeStyle = "#d6e8f4";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(13, -2, 8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillRect(6, 3, 14, 8);
-        ctx.strokeRect(6, 3, 14, 8);
-      } else if (weapon.type === "kunai") {
-        ctx.rotate(-0.55);
-        ctx.strokeStyle = "#614b45";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(-5, 15);
-        ctx.lineTo(3, 4);
-        ctx.stroke();
-        ctx.fillStyle = "#d9e8ef";
-        ctx.beginPath();
-        ctx.moveTo(1, 7);
-        ctx.lineTo(15, -12);
-        ctx.lineTo(9, 10);
-        ctx.closePath();
-        ctx.fill();
       }
       ctx.restore();
     }
@@ -2587,7 +3077,8 @@
       const direction = player.facingX >= 0 ? 1 : -1;
       const side = player.facingY < -0.25 ? -1 : 1;
       const reach = isUltimate ? 300 : weapon.range;
-      const color = isUltimate ? player.ultimateColor : "#eaf7ff";
+      const color = isUltimate ? player.ultimateColor :
+        weapon.heavenly || weapon.type === "combat" ? "#ffe58b" : "#eaf7ff";
       ctx.save();
       ctx.translate(player.x, player.y - 7);
       ctx.scale(direction, 1);
@@ -2703,6 +3194,25 @@
           ctx.strokeStyle = "#fff";
           ctx.lineWidth = 3;
           ctx.stroke();
+          if (weapon.name === "Heavenly Hero's Sword (HHS)") {
+            ctx.save();
+            ctx.globalAlpha = 0.85;
+            ctx.fillStyle = "#fff8d5";
+            ctx.strokeStyle = "#ffe58b";
+            ctx.shadowColor = "#fff1a8";
+            ctx.shadowBlur = 12;
+            for (let angel = 0; angel < 15; angel++) {
+              const x = -210 + angel * 30;
+              const y = -210 + (progress * 420 + angel * 31) % 330;
+              ctx.beginPath();
+              ctx.arc(x, y, 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.beginPath();
+              ctx.moveTo(x - 7, y - 2); ctx.lineTo(x, y - 6); ctx.lineTo(x + 7, y - 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
         } else if (weapon.type === "heroSword") {
           ctx.globalAlpha *= 0.85;
           ctx.shadowColor = "#6feaff";
@@ -2723,7 +3233,7 @@
       } else if (weapon.type === "scythe") {
         const sweep = progress * (isUltimate ? Math.PI * 2.4 : 2);
         const direction = player.facingY < -0.25 ? -1 : 1;
-        drawScythe(isUltimate ? 1.15 : 0.85, -1.1 + sweep * direction);
+        drawScythe(isUltimate ? 1.15 : 0.85, -1.1 + sweep * direction, weapon.heavenly);
         if (isUltimate) {
           ctx.globalAlpha *= 0.42;
           ctx.strokeStyle = "#d5dde3";
@@ -2769,7 +3279,7 @@
           ctx.lineTo(-30, 0);
           ctx.stroke();
         }
-      } else if (weapon.type === "lightningSpear") {
+      } else if (weapon.type === "lightningSpear" || weapon.type === "stormPole") {
         const thrust = Math.sin(progress * Math.PI);
         ctx.translate(18 + thrust * (isUltimate ? 270 : 72), -thrust * 20);
         ctx.rotate(-0.12 * side);
@@ -2851,57 +3361,6 @@
             ctx.fill();
           }
         }
-      } else if (weapon.type === "fistes") {
-        const scale = isUltimate ? player.ultimateSize : 1;
-        const travel = isUltimate ? progress * 300 : Math.sin(progress * Math.PI) * 28;
-        ctx.save();
-        ctx.translate(22 + travel, -5 - Math.sin(progress * Math.PI) * 14);
-        ctx.scale(scale, scale);
-        ctx.strokeStyle = isUltimate ? "#f8fdff" : "#dceaf2";
-        ctx.lineWidth = isUltimate ? 38 : 17;
-        ctx.beginPath();
-        ctx.moveTo(-30, 2);
-        ctx.lineTo(5, 0);
-        ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.shadowColor = "#fff";
-        ctx.shadowBlur = isUltimate ? 34 : 14;
-        ctx.beginPath();
-        ctx.roundRect(0, -21, isUltimate ? 88 : 37, 42, 16);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = "#bad4e3";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        if (isUltimate) {
-          ctx.globalAlpha *= 0.6;
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 8;
-          ctx.beginPath();
-          ctx.arc(20, 0, 62 + progress * 100, -0.75, 0.75);
-          ctx.stroke();
-        }
-        ctx.restore();
-      } else if (weapon.type === "kunai") {
-        ctx.save();
-        const returnProgress = progress;
-        ctx.translate(24 + returnProgress * 120, -Math.sin(progress * Math.PI) * 30);
-        ctx.rotate(progress * Math.PI * 2);
-        ctx.fillStyle = "#d9e8ef";
-        ctx.beginPath();
-        ctx.moveTo(0, -24);
-        ctx.lineTo(9, 7);
-        ctx.lineTo(0, 4);
-        ctx.lineTo(-9, 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "#684d43";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(0, 4);
-        ctx.lineTo(0, 22);
-        ctx.stroke();
-        ctx.restore();
       }
       ctx.restore();
     }
@@ -3003,6 +3462,103 @@
       }
     }
 
+    function drawMotionTrails() {
+      for (const trail of motionTrails) {
+        ctx.save();
+        ctx.globalAlpha = trail.life / 0.22 * 0.34;
+        ctx.strokeStyle = trail.color;
+        ctx.shadowColor = trail.color;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(trail.x, trail.y, 14, 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawCombatParticles() {
+      for (const particle of combatParticles) {
+        ctx.save();
+        ctx.globalAlpha = particle.life / particle.maxLife;
+        ctx.translate(particle.x, particle.y);
+        ctx.rotate(Math.atan2(particle.vy, particle.vx));
+        ctx.fillStyle = particle.color;
+        ctx.shadowColor = particle.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(particle.size, 0);
+        ctx.lineTo(0, particle.size * 0.55);
+        ctx.lineTo(-particle.size, 0);
+        ctx.lineTo(0, -particle.size * 0.55);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawPunchBarrageEffects() {
+      for (const effect of punchBarrageEffects) {
+        const progress = 1 - effect.life / effect.maxLife;
+        const punch = Math.min(3, Math.floor(progress * 4));
+        const punchProgress = progress * 4 - punch;
+        if (punchProgress > 0.82) continue;
+        const reach = 58 - punchProgress * 38;
+        const startX = effect.x - effect.direction * reach;
+        const startY = effect.y - 20 + Math.sin(punchProgress * Math.PI) * 7;
+        const alpha = Math.sin(punchProgress / 0.82 * Math.PI) * (1 - progress * 0.25);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = "#ffd34f";
+        ctx.lineWidth = 12;
+        ctx.lineCap = "round";
+        ctx.shadowColor = "#ffdc70";
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(effect.x - effect.direction * 9, effect.y - 16);
+        ctx.stroke();
+        ctx.fillStyle = "#fff5b4";
+        ctx.beginPath();
+        ctx.arc(effect.x, effect.y - 16, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fff3bc";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(effect.x, effect.y - 16, 17 + punchProgress * 9, -0.75, 0.75);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawCombatMoveAnimation() {
+      if (player.combatMoveAnimation <= 0 || weapon.type !== "combat") return;
+      const progress = 1 - player.combatMoveAnimation / 0.72;
+      const punch = Math.min(3, Math.floor(progress * 4));
+      const punchProgress = progress * 4 - punch;
+      if (punchProgress > 0.82) return;
+      const facing = player.facingX >= 0 ? 1 : -1;
+      const reach = 28 + punchProgress * 30;
+      const fistX = player.x + facing * reach;
+      const fistY = player.y - 24 - punchProgress * 7;
+      ctx.save();
+      ctx.globalAlpha = Math.sin(punchProgress / 0.82 * Math.PI);
+      ctx.strokeStyle = "#ffd34f";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.shadowColor = "#ffdc70";
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(player.x + facing * 10, player.y - 25);
+      ctx.lineTo(fistX - facing * 7, fistY);
+      ctx.stroke();
+      ctx.fillStyle = "#fff5b4";
+      ctx.beginPath();
+      ctx.arc(fistX, fistY, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     function updateHealthDrop(delta) {
       healthDropTimer -= delta;
       if (healthDropTimer <= 0) {
@@ -3063,8 +3619,8 @@
       const actionProgress = Math.max(0, Math.min(1, 1 - actionRemaining / actionDuration));
       const lunge = actionRemaining > 0 ? Math.sin(actionProgress * Math.PI) : 0;
       ctx.save();
-      if (player.attackAnimation > 0 || player.ultimateAnimation > 0 || player.ultimateCharging) {
-        const isUltimate = player.ultimateAnimation > 0 || player.ultimateCharging;
+      if (player.attackAnimation > 0 || player.ultimateAnimation > 0) {
+        const isUltimate = player.ultimateAnimation > 0;
         const duration = isUltimate ? ultimateCinematicDuration : 0.24;
         const remaining = isUltimate ? player.ultimateAnimation : player.attackAnimation;
         const progress = player.ultimateCharging
@@ -3089,22 +3645,8 @@
       ctx.beginPath();
       ctx.ellipse(0, 22, 19, 6, 0, 0, Math.PI * 2);
       ctx.fill();
-      if (weapon.type === "fistes") {
-        ctx.save();
-        ctx.globalAlpha = 0.28 + Math.sin(sceneTime * 5) * 0.06;
-        ctx.fillStyle = "#fff";
-        ctx.shadowColor = "#fff";
-        ctx.shadowBlur = 28;
-        ctx.beginPath();
-        ctx.ellipse(0, -4, 25, 34, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
-      }
       if (player.ultimateCharge >= 100 && weapon.rarity !== "Common") {
-        const auraColor = weapon.type === "lightningSpear" ? "#76edff" :
+        const auraColor = ["lightningSpear", "stormPole"].includes(weapon.type) ? "#76edff" :
           weapon.type === "scythe" ? "#d7e0e8" :
             weapon.type === "axe" ? "#ffd070" : "#d59bff";
         ctx.save();
@@ -3145,17 +3687,22 @@
       ctx.translate(0, 10);
       ctx.rotate(run * 0.16);
       ctx.strokeStyle = "#25304f";
-      ctx.lineWidth = 8;
+      ctx.lineWidth = 10;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(-5, 0); ctx.lineTo(-8 + run * 4, 14);
-      ctx.moveTo(5, 0); ctx.lineTo(8 - run * 4, 14);
+      ctx.moveTo(-5, 0); ctx.lineTo(-7 + run * 4, 8); ctx.lineTo(-9 + run * 7, 14);
+      ctx.moveTo(5, 0); ctx.lineTo(7 - run * 4, 8); ctx.lineTo(9 - run * 7, 14);
       ctx.stroke();
-      ctx.strokeStyle = "#26334f";
-      ctx.lineWidth = 6;
+      ctx.fillStyle = "#17233b";
       ctx.beginPath();
-      ctx.moveTo(-8 + run * 4, 14); ctx.lineTo(-13 + run * 4, 15);
-      ctx.moveTo(8 - run * 4, 14); ctx.lineTo(13 - run * 4, 15);
+      ctx.roundRect(-15 + run * 7, 11, 12, 8, 3);
+      ctx.roundRect(3 - run * 7, 11, 12, 8, 3);
+      ctx.fill();
+      ctx.strokeStyle = "#8296bf";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-9 + run * 7, 15); ctx.lineTo(-14 + run * 7, 16);
+      ctx.moveTo(9 - run * 7, 15); ctx.lineTo(4 - run * 7, 16);
       ctx.stroke();
       ctx.restore();
       ctx.save();
@@ -3189,11 +3736,37 @@
       ctx.fill();
       ctx.fillStyle = "#f4d18c";
       ctx.fillRect(-10, 12, 20, 4);
+      ctx.fillStyle = "#ffe49a";
+      ctx.beginPath();
+      ctx.arc(0, 14, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#8eeeff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-6, -2); ctx.lineTo(-2, 4); ctx.lineTo(2, 4); ctx.lineTo(6, -2);
+      ctx.stroke();
+      ctx.fillStyle = "#9ceaff";
+      ctx.beginPath();
+      ctx.ellipse(-11, -2, 5, 4, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(11, -2, 5, 4, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#c8f7ff";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(-11, -2, 3, 0.2, 2.8);
+      ctx.arc(11, -2, 3, 0.4, 3);
+      ctx.stroke();
       ctx.strokeStyle = "#ffe0ad";
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 7;
       ctx.beginPath();
       ctx.moveTo(-10, -2); ctx.lineTo(-16, 8 + run * 1.5);
       ctx.moveTo(10, -2); ctx.lineTo(16, 7 - run * 1.5);
+      ctx.stroke();
+      ctx.strokeStyle = "#386eae";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(-10, -2); ctx.lineTo(-13, 2);
+      ctx.moveTo(10, -2); ctx.lineTo(13, 2);
       ctx.stroke();
       ctx.fillStyle = "#f6c68b";
       ctx.beginPath();
@@ -3271,21 +3844,532 @@
       ctx.restore();
     }
 
+    function drawStormKingFigure(enemy, animation) {
+      const step = enemy.moving ? Math.sin(animation * 0.9) : Math.sin(animation * 0.35) * 0.06;
+      const attack = Math.min(1, (enemy.attackPose || 0) * 2.5);
+      const breath = Math.sin(animation * 0.7) * 0.7;
+      ctx.save();
+      ctx.translate(-(enemy.hitFlash || 0) * 10, 0);
+      ctx.rotate(attack * 0.025 - (enemy.hitFlash || 0) * 0.04);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      const cape = ctx.createLinearGradient(-24, -23, 24, 28);
+      cape.addColorStop(0, "#72509d");
+      cape.addColorStop(0.55, "#352c60");
+      cape.addColorStop(1, "#1c2844");
+      ctx.fillStyle = cape;
+      ctx.beginPath();
+      ctx.moveTo(-12, -27);
+      ctx.quadraticCurveTo(-31, -18 + step * 3, -23, 13);
+      ctx.lineTo(-13, 9);
+      ctx.lineTo(0, 20 + step * 2);
+      ctx.lineTo(13, 9);
+      ctx.lineTo(24, 14 - step * 3);
+      ctx.quadraticCurveTo(30, -15 - step * 2, 12, -27);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#49345b";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(31, 19);
+      ctx.lineTo(39 + attack * 6, -66);
+      ctx.stroke();
+      ctx.strokeStyle = "#8eeeff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(31, 18);
+      ctx.lineTo(39 + attack * 6, -66);
+      ctx.stroke();
+      ctx.fillStyle = "#fff1a1";
+      ctx.shadowColor = "#6feaff";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(39 + attack * 6, -76);
+      ctx.lineTo(33 + attack * 6, -67);
+      ctx.lineTo(39 + attack * 6, -62);
+      ctx.lineTo(34 + attack * 6, -53);
+      ctx.lineTo(48 + attack * 6, -66);
+      ctx.lineTo(43 + attack * 6, -70);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.strokeStyle = "#202a47";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(-7, 4); ctx.lineTo(-9 + step * 4, 15); ctx.lineTo(-11 + step * 7, 25);
+      ctx.moveTo(7, 4); ctx.lineTo(9 - step * 4, 15); ctx.lineTo(11 - step * 7, 25);
+      ctx.stroke();
+      ctx.fillStyle = "#151d32";
+      ctx.beginPath();
+      ctx.roundRect(-18 + step * 7, 21, 12, 8, 3);
+      ctx.roundRect(6 - step * 7, 21, 12, 8, 3);
+      ctx.fill();
+      ctx.strokeStyle = "#d5b86b";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-7, 9); ctx.lineTo(-13 + step * 5, 14);
+      ctx.moveTo(7, 9); ctx.lineTo(13 - step * 5, 14);
+      ctx.stroke();
+
+      const coat = ctx.createLinearGradient(-17, -31, 17, 15);
+      coat.addColorStop(0, "#5269a0");
+      coat.addColorStop(0.45, "#263e70");
+      coat.addColorStop(1, "#172847");
+      ctx.fillStyle = coat;
+      ctx.strokeStyle = "#d5bd79";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-12, -31); ctx.lineTo(12, -31);
+      ctx.lineTo(16, 5); ctx.lineTo(8, 15); ctx.lineTo(0, 9);
+      ctx.lineTo(-8, 15); ctx.lineTo(-16, 5); ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#d7c27d";
+      ctx.fillRect(-13, 2, 26, 4);
+      ctx.fillStyle = "#fff0a1";
+      ctx.beginPath(); ctx.arc(0, 4, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#8feaff";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-4, -23); ctx.lineTo(2, -15); ctx.lineTo(-2, -10);
+      ctx.lineTo(5, -4); ctx.stroke();
+      ctx.fillStyle = "#8fa9d1";
+      ctx.beginPath();
+      ctx.ellipse(-12, -25, 6, 8, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(12, -25, 6, 8, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#c8d6ed";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(-12, -25, 4, 0.3, 2.5);
+      ctx.arc(12, -25, 4, 0.6, 2.8);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#4d5774";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-12, -24); ctx.lineTo(-20, -13 + step * 2); ctx.lineTo(-17, -4);
+      ctx.moveTo(12, -24); ctx.lineTo(21, -16 - attack * 5); ctx.lineTo(31, -10 - attack * 8);
+      ctx.stroke();
+      ctx.fillStyle = "#e7d28f";
+      ctx.beginPath();
+      ctx.arc(-17, -4, 4, 0, Math.PI * 2);
+      ctx.arc(31, -10 - attack * 8, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#e7d28f";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-20, -11); ctx.lineTo(-15, -13);
+      ctx.moveTo(19, -17); ctx.lineTo(24, -18);
+      ctx.stroke();
+
+      const face = ctx.createLinearGradient(-7, -57, 8, -31);
+      face.addColorStop(0, "#ffd9ad");
+      face.addColorStop(1, "#b96e5c");
+      ctx.fillStyle = face;
+      ctx.beginPath();
+      ctx.ellipse(0, -42 + breath * 0.2, 9, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#38283d";
+      ctx.beginPath();
+      ctx.moveTo(-9, -45); ctx.quadraticCurveTo(-10, -59, 0, -57);
+      ctx.quadraticCurveTo(10, -58, 9, -43); ctx.lineTo(4, -48);
+      ctx.lineTo(0, -45); ctx.lineTo(-4, -49); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#37263a";
+      ctx.beginPath();
+      ctx.moveTo(-7, -37); ctx.quadraticCurveTo(0, -32, 7, -38);
+      ctx.lineTo(5, -31); ctx.lineTo(0, -29); ctx.lineTo(-5, -31); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.ellipse(3, -43, 2, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#26304b";
+      ctx.beginPath(); ctx.arc(3.8, -43, 1, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#673c43";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(5, -36); ctx.lineTo(8, -37);
+      ctx.stroke();
+      ctx.fillStyle = "#e7c96d";
+      ctx.beginPath();
+      ctx.moveTo(-10, -51); ctx.lineTo(-8, -63); ctx.lineTo(-2, -56);
+      ctx.lineTo(2, -67); ctx.lineTo(6, -56); ctx.lineTo(11, -62);
+      ctx.lineTo(10, -50); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#fff0a6";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-8, -52); ctx.lineTo(8, -52); ctx.stroke();
+      ctx.fillStyle = "#77eaff";
+      ctx.shadowColor = "#77eaff";
+      ctx.shadowBlur = 9 + Math.sin(sceneTime * 5) * 3;
+      ctx.beginPath(); ctx.arc(0, -54, 2.2, 0, Math.PI * 2); ctx.fill();
+      if (attack > 0) {
+        ctx.globalAlpha = attack * 0.8;
+        ctx.strokeStyle = "#8ff5ff";
+        ctx.shadowColor = "#78edff";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(37, -31, 24 + attack * 9, -1.7, 0.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawStormGuardFigure(enemy, animation) {
+      const step = enemy.moving ? Math.sin(animation) : Math.sin(animation * 0.35) * 0.05;
+      const attack = Math.min(1, (enemy.attackPose || 0) * 2.5);
+      ctx.save();
+      ctx.translate(-(enemy.hitFlash || 0) * 8, 0);
+      ctx.rotate(-attack * 0.025);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.fillStyle = "#263854";
+      ctx.beginPath();
+      ctx.moveTo(-10, -24); ctx.quadraticCurveTo(-22, -9 + step * 2, -16, 10);
+      ctx.lineTo(0, 15); ctx.lineTo(16, 10); ctx.quadraticCurveTo(20, -11, 10, -24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#26334f";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-5, 4); ctx.lineTo(-8 + step * 4, 14); ctx.lineTo(-9 + step * 6, 22);
+      ctx.moveTo(5, 4); ctx.lineTo(8 - step * 4, 14); ctx.lineTo(9 - step * 6, 22);
+      ctx.stroke();
+      ctx.fillStyle = "#141e34";
+      ctx.beginPath();
+      ctx.roundRect(-15 + step * 6, 20, 10, 7, 3);
+      ctx.roundRect(5 - step * 6, 20, 10, 7, 3);
+      ctx.fill();
+
+      const armor = ctx.createLinearGradient(-13, -27, 14, 14);
+      armor.addColorStop(0, "#e1faff");
+      armor.addColorStop(0.48, "#6099bc");
+      armor.addColorStop(1, "#294d76");
+      ctx.fillStyle = armor;
+      ctx.strokeStyle = "#c8edff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-10, -25); ctx.lineTo(10, -25); ctx.lineTo(14, 5);
+      ctx.lineTo(8, 12); ctx.lineTo(-8, 12); ctx.lineTo(-14, 5); ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#263d61";
+      ctx.fillRect(-11, 2, 22, 4);
+      ctx.fillStyle = "#f4df87";
+      ctx.beginPath();
+      ctx.moveTo(-2, -19); ctx.lineTo(2, -12); ctx.lineTo(-1, -8);
+      ctx.lineTo(3, -3); ctx.lineTo(-4, -9); ctx.lineTo(-1, -13); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#91aeca";
+      ctx.beginPath();
+      ctx.ellipse(-12, -21, 5, 7, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(12, -21, 5, 7, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#bfefff";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-11, -20); ctx.lineTo(-18, -10 + step * 2); ctx.lineTo(-15, 0);
+      ctx.moveTo(11, -20); ctx.lineTo(19, -14 - attack * 5); ctx.lineTo(27, -10 - attack * 7);
+      ctx.stroke();
+      ctx.fillStyle = "#b8eaff";
+      ctx.beginPath();
+      ctx.arc(-15, 0, 3.5, 0, Math.PI * 2);
+      ctx.arc(27, -10 - attack * 7, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#334566";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(30, 17); ctx.lineTo(34 + attack * 5, -47);
+      ctx.stroke();
+      ctx.strokeStyle = "#75eaff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(30, 17); ctx.lineTo(34 + attack * 5, -47);
+      ctx.stroke();
+      ctx.fillStyle = "#fff29c";
+      ctx.beginPath();
+      ctx.moveTo(34 + attack * 5, -56); ctx.lineTo(29 + attack * 5, -48);
+      ctx.lineTo(36 + attack * 5, -46); ctx.lineTo(31 + attack * 5, -38);
+      ctx.lineTo(44 + attack * 5, -50); ctx.lineTo(38 + attack * 5, -52);
+      ctx.closePath();
+      ctx.fill();
+      if (attack > 0) {
+        ctx.globalAlpha = attack * 0.75;
+        ctx.strokeStyle = "#9af4ff";
+        ctx.shadowColor = "#75eaff";
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(31, -20, 18 + attack * 5, -1.5, 0.45);
+        ctx.stroke();
+      }
+
+      const face = ctx.createLinearGradient(-6, -48, 7, -28);
+      face.addColorStop(0, "#f5d0aa");
+      face.addColorStop(1, "#ac6e5d");
+      ctx.fillStyle = face;
+      ctx.beginPath();
+      ctx.ellipse(0, -34, 7, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#344966";
+      ctx.beginPath();
+      ctx.moveTo(-8, -37); ctx.lineTo(-7, -48); ctx.lineTo(0, -52);
+      ctx.lineTo(8, -48); ctx.lineTo(8, -37); ctx.lineTo(0, -41); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#bdeeff";
+      ctx.beginPath();
+      ctx.moveTo(-8, -43); ctx.lineTo(0, -52); ctx.lineTo(8, -43);
+      ctx.lineTo(5, -39); ctx.lineTo(-5, -39); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#75eaff";
+      ctx.beginPath(); ctx.arc(0, -44, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLightningQueenFigure(enemy, animation) {
+      const step = enemy.moving ? Math.sin(animation * 0.9) : 0;
+      const attack = Math.min(1, (enemy.attackPose || 0) * 2.5);
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      ctx.fillStyle = "#342d59";
+      ctx.beginPath();
+      ctx.moveTo(-12, -24); ctx.lineTo(-17, 7 + step * 2);
+      ctx.lineTo(0, 17); ctx.lineTo(17, 7 - step * 2); ctx.lineTo(12, -24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#7451a0";
+      ctx.beginPath();
+      ctx.moveTo(-10, -20); ctx.lineTo(-18, 12); ctx.lineTo(-8, 8);
+      ctx.lineTo(0, 18); ctx.lineTo(8, 8); ctx.lineTo(18, 12); ctx.lineTo(10, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#202d52";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-6, 8); ctx.lineTo(-8 + step * 4, 17); ctx.lineTo(-10 + step * 6, 25);
+      ctx.moveTo(6, 8); ctx.lineTo(8 - step * 4, 17); ctx.lineTo(10 - step * 6, 25);
+      ctx.stroke();
+      ctx.fillStyle = "#d9c4fa";
+      ctx.fillRect(-14 + step * 6, 22, 10, 5);
+      ctx.fillRect(4 - step * 6, 22, 10, 5);
+
+      const armor = ctx.createLinearGradient(-14, -29, 15, 13);
+      armor.addColorStop(0, "#c9f8ff");
+      armor.addColorStop(0.5, "#6489d0");
+      armor.addColorStop(1, "#373e83");
+      ctx.fillStyle = armor;
+      ctx.strokeStyle = "#d9faff";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-11, -25); ctx.lineTo(-5, -29); ctx.lineTo(0, -23);
+      ctx.lineTo(6, -29); ctx.lineTo(12, -25); ctx.lineTo(14, 6);
+      ctx.lineTo(0, 13); ctx.lineTo(-14, 6); ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#f4d45d";
+      ctx.beginPath();
+      ctx.moveTo(-3, -19); ctx.lineTo(3, -12); ctx.lineTo(-2, -8);
+      ctx.lineTo(5, -1); ctx.lineTo(-7, -9); ctx.lineTo(-2, -13); ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#38436d";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-11, -21); ctx.lineTo(-19, -10 + step * 2); ctx.lineTo(-15, -1);
+      ctx.moveTo(11, -21); ctx.lineTo(19, -14 - attack * 6); ctx.lineTo(27, -10 - attack * 8);
+      ctx.stroke();
+      ctx.fillStyle = "#d9edff";
+      ctx.beginPath();
+      ctx.arc(-15, -1, 3.5, 0, Math.PI * 2);
+      ctx.arc(27, -10 - attack * 8, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#633b72";
+      ctx.beginPath();
+      ctx.moveTo(-12, -48); ctx.quadraticCurveTo(-20, -40, -17, -23);
+      ctx.lineTo(-12, -18); ctx.lineTo(-11, -35);
+      ctx.moveTo(12, -48); ctx.quadraticCurveTo(20, -40, 17, -23);
+      ctx.lineTo(12, -18); ctx.lineTo(11, -35);
+      ctx.fill();
+      ctx.fillStyle = "#edbd99";
+      ctx.beginPath();
+      ctx.ellipse(0, -36, 8, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#31264f";
+      ctx.beginPath();
+      ctx.moveTo(-9, -38); ctx.quadraticCurveTo(-12, -53, 0, -53);
+      ctx.quadraticCurveTo(12, -53, 9, -38); ctx.lineTo(5, -43);
+      ctx.lineTo(0, -40); ctx.lineTo(-5, -43); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#f8fbff";
+      ctx.beginPath();
+      ctx.ellipse(-3.5, -36, 1.7, 2.1, 0, 0, Math.PI * 2);
+      ctx.ellipse(3.5, -36, 1.7, 2.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#394e8a";
+      ctx.beginPath();
+      ctx.arc(-3.5, -36, 0.8, 0, Math.PI * 2);
+      ctx.arc(3.5, -36, 0.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#9c566b";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-2, -30); ctx.quadraticCurveTo(0, -28, 2, -30);
+      ctx.stroke();
+      ctx.fillStyle = "#f4d45d";
+      ctx.beginPath();
+      ctx.moveTo(-12, -48); ctx.lineTo(-9, -60); ctx.lineTo(-3, -52);
+      ctx.lineTo(0, -64); ctx.lineTo(4, -52); ctx.lineTo(10, -60);
+      ctx.lineTo(12, -48); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#fff2a1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-9, -48); ctx.lineTo(9, -48);
+      ctx.stroke();
+      ctx.strokeStyle = "#a8f5ff";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(31, 16); ctx.lineTo(35 + attack * 9, -54);
+      ctx.stroke();
+      ctx.strokeStyle = "#f6e980";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(31, 16); ctx.lineTo(35 + attack * 9, -54);
+      ctx.stroke();
+      ctx.fillStyle = "#e9fcff";
+      ctx.shadowColor = "#77eaff";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(35 + attack * 9, -65); ctx.lineTo(30 + attack * 9, -55);
+      ctx.lineTo(37 + attack * 9, -52); ctx.lineTo(32 + attack * 9, -43);
+      ctx.lineTo(45 + attack * 9, -57); ctx.lineTo(39 + attack * 9, -59);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDojoMasterFigure(enemy, animation) {
+      const step = enemy.moving ? Math.sin(animation * 0.9) : 0;
+      const attack = Math.min(1, (enemy.attackPose || 0) * 2.5);
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.rotate(-attack * 0.045);
+
+      ctx.strokeStyle = "#4b3b35";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(-5, 7); ctx.lineTo(-12 + step * 5, 17); ctx.lineTo(-18 + step * 6, 25);
+      ctx.moveTo(5, 7); ctx.lineTo(12 - step * 5, 17); ctx.lineTo(18 - step * 6, 25);
+      ctx.stroke();
+      ctx.fillStyle = "#302a2b";
+      ctx.beginPath();
+      ctx.roundRect(-24 + step * 6, 22, 13, 7, 3);
+      ctx.roundRect(11 - step * 6, 22, 13, 7, 3);
+      ctx.fill();
+
+      ctx.fillStyle = "#f4efe2";
+      ctx.beginPath();
+      ctx.moveTo(-13, -20); ctx.lineTo(-17, 7); ctx.lineTo(-8, 14);
+      ctx.lineTo(0, 9); ctx.lineTo(8, 14); ctx.lineTo(17, 7); ctx.lineTo(13, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#baaa8c";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = "#c9ba9d";
+      ctx.beginPath();
+      ctx.moveTo(-11, -21); ctx.lineTo(0, -6); ctx.lineTo(11, -21);
+      ctx.lineTo(6, -25); ctx.lineTo(0, -17); ctx.lineTo(-6, -25); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#25252d";
+      ctx.fillRect(-14, -1, 28, 4);
+      ctx.beginPath();
+      ctx.moveTo(1, 1); ctx.lineTo(8, 11); ctx.lineTo(4, 13); ctx.lineTo(-1, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#d7ba6b";
+      ctx.fillRect(-3, -2, 6, 6);
+
+      ctx.strokeStyle = "#f4efe2";
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-11, -17); ctx.lineTo(-19, -8 + step * 2); ctx.lineTo(-21, -1);
+      ctx.moveTo(11, -17); ctx.lineTo(19, -10 - attack * 8); ctx.lineTo(28 + attack * 8, -8 - attack * 6);
+      ctx.stroke();
+      ctx.fillStyle = "#edbd99";
+      ctx.beginPath();
+      ctx.arc(-21, -1, 3.5, 0, Math.PI * 2);
+      ctx.arc(28 + attack * 8, -8 - attack * 6, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (attack > 0) {
+        ctx.strokeStyle = "#ffe58b";
+        ctx.shadowColor = "#ffd76b";
+        ctx.shadowBlur = 13;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(34, -9, 15 + attack * 7, -1.6, 0.5);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#dfbd91";
+      ctx.beginPath();
+      ctx.ellipse(0, -31, 8, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#5b4034";
+      ctx.beginPath();
+      ctx.arc(0, -39, 8, Math.PI, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ead59e";
+      ctx.fillRect(-10, -34, 20, 3);
+      ctx.fillStyle = "#4b352d";
+      ctx.beginPath();
+      ctx.arc(0, -42, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(3, -31, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#42312d";
+      ctx.beginPath();
+      ctx.arc(3.4, -31, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#725047";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(3, -25); ctx.lineTo(6, -26);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawEnemy(enemy) {
       const isBunnyBoss = enemy.type === "boss";
       const isLightningBoss = enemy.type === "lightningBoss";
+      const isStormKing = enemy.type === "stormKing";
       const isGorillaBoss = enemy.type === "gorillaEmperor";
-      const isBoss = isBunnyBoss || isLightningBoss || isGorillaBoss;
-      const isLightningEnemy = ["fighter", "guard", "lightningBoss"].includes(enemy.type);
+      const isHeavenlyEnemy = ["heavenlyBow", "heavenlyScythe", "heavenlyHero", "dojoMaster"].includes(enemy.type);
+      const isHeavenlyBoss = enemy.type === "heavenlyHero" || enemy.type === "dojoMaster";
+      const isBoss = isBunnyBoss || isLightningBoss || isGorillaBoss || isHeavenlyBoss || isStormKing;
+      const isLightningEnemy = ["fighter", "guard", "lightningBoss", "stormElite", "stormKing"].includes(enemy.type);
       const isGorillaEnemy = ["monkey", "gorilla", "armoredGorilla", "gorillaEmperor"].includes(enemy.type);
-      const scale = isBoss ? 2 : enemy.type === "guard" || enemy.type === "armoredGorilla" ? 1.35 :
+      const scale = isStormKing ? 1.75 : isBoss ? 2 : ["guard", "stormElite", "armoredGorilla"].includes(enemy.type) ? 1.35 :
         enemy.type === "big" ? 1.45 : enemy.type === "gorilla" ? 1.2 : 1;
       const animation = enemy.animationTime || 0;
       const facing = enemy.facing || 1;
       const hop = enemy.dying ? 0 : Math.abs(Math.sin(animation * 0.55)) * (isBoss ? 3 : 2);
       const sink = enemy.dying ? Math.max(0, Math.min(1, (enemy.deathTimer - 1) / 2.8)) : 0;
       if (isBoss && !enemy.dying) {
-        const auraColor = isLightningBoss ? "#77eaff" : isGorillaBoss ? "#d5b44e" : "#e5a5ff";
+        const auraColor = isHeavenlyBoss ? "#ffe58b" :
+          isLightningBoss || isStormKing ? "#77eaff" : isGorillaBoss ? "#d5b44e" : "#e5a5ff";
         const auraRadius = 70 + Math.sin(animation * 0.7) * 7;
         const aura = ctx.createRadialGradient(enemy.x, enemy.y - 7, 5, enemy.x, enemy.y - 7, auraRadius);
         aura.addColorStop(0, "transparent");
@@ -3341,11 +4425,79 @@
         : 0;
       ctx.translate(enemy.x + shake, enemy.y + sink * 30 - hop);
       ctx.scale(scale * facing, scale * (1 + Math.sin(animation * 0.55) * 0.025));
-      if (isLightningEnemy) {
+      if (isStormKing) {
+        drawStormKingFigure(enemy, animation);
+      } else if (enemy.type === "stormElite") {
+        drawStormGuardFigure(enemy, animation);
+      } else if (enemy.type === "lightningBoss") {
+        drawLightningQueenFigure(enemy, animation);
+      } else if (enemy.type === "dojoMaster") {
+        drawDojoMasterFigure(enemy, animation);
+      } else if (isHeavenlyEnemy) {
+        drawFeatheredWings(animation, isHeavenlyBoss ? 1.18 : 0.92, true);
+        drawHumanoidLimbs(animation, true);
         const armor = ctx.createLinearGradient(-18, -30, 18, 18);
-        if (enemy.type === "lightningBoss") {
+        armor.addColorStop(0, "#fff8c6");
+        armor.addColorStop(0.52, isHeavenlyBoss ? "#f5c84f" : "#e8d17d");
+        armor.addColorStop(1, isHeavenlyBoss ? "#a66b19" : "#a4863f");
+        ctx.fillStyle = armor;
+        ctx.shadowColor = "#ffe58b";
+        ctx.shadowBlur = isHeavenlyBoss ? 24 : 14;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 17, 18, 0, 0, Math.PI * 2);
+        ctx.arc(0, -20, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#e7b08a";
+        ctx.beginPath();
+        ctx.ellipse(0, -20, 7.5, 9.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#b8843e";
+        ctx.beginPath();
+        ctx.moveTo(-8, -23); ctx.quadraticCurveTo(-8, -34, 0, -32);
+        ctx.quadraticCurveTo(9, -32, 8, -22); ctx.lineTo(3, -26);
+        ctx.lineTo(-1, -24); ctx.lineTo(-5, -27); ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.ellipse(-3.5, -20, 1.8, 2.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(3.5, -20, 1.8, 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#5b7895";
+        ctx.beginPath();
+        ctx.arc(-3.5, -20, 0.9, 0, Math.PI * 2);
+        ctx.arc(3.5, -20, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#b26f66";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-1, -14); ctx.quadraticCurveTo(1, -12, 3, -14);
+        ctx.stroke();
+        ctx.strokeStyle = "#fff5c3";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -37, 12, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        if (enemy.type === "heavenlyScythe") drawScythe(0.42, 0, true);
+        else {
+          ctx.strokeStyle = "#bd8a2c";
+          ctx.lineWidth = enemy.type === "heavenlyBow" ? 3 : 6;
+          ctx.beginPath();
+          if (enemy.type === "heavenlyBow") {
+            ctx.arc(22, -7, 17, -1.1, 1.1);
+            ctx.moveTo(22, -24); ctx.lineTo(22, 10);
+          } else {
+            ctx.moveTo(14, 11); ctx.lineTo(37, -36);
+            ctx.moveTo(29, -29); ctx.lineTo(42, -41);
+          }
+          ctx.stroke();
+        }
+      } else if (isLightningEnemy) {
+        drawHumanoidLimbs(animation);
+        const armor = ctx.createLinearGradient(-18, -30, 18, 18);
+        if (enemy.type === "lightningBoss" || isStormKing) {
           armor.addColorStop(0, "#a18df2");
-          armor.addColorStop(1, "#35266e");
+          armor.addColorStop(1, isStormKing ? "#633b83" : "#35266e");
         } else if (enemy.type === "guard") {
           armor.addColorStop(0, "#b0d1df");
           armor.addColorStop(1, "#40566f");
@@ -3361,6 +4513,16 @@
         ctx.arc(0, -20, 12, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowBlur = 0;
+        ctx.fillStyle = "#e8b28e";
+        ctx.beginPath();
+        ctx.ellipse(0, -20, 7.5, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = enemy.type === "lightningBoss" ? "#372b59" : "#283b56";
+        ctx.beginPath();
+        ctx.moveTo(-8, -23); ctx.quadraticCurveTo(-8, -34, 0, -32);
+        ctx.quadraticCurveTo(9, -32, 8, -22); ctx.lineTo(3, -26);
+        ctx.lineTo(-1, -24); ctx.lineTo(-5, -27); ctx.closePath();
+        ctx.fill();
         ctx.fillStyle = "#f4e976";
         ctx.beginPath();
         ctx.moveTo(-2, -11); ctx.lineTo(5, -2); ctx.lineTo(0, -2);
@@ -3368,21 +4530,28 @@
         ctx.fill();
         ctx.fillStyle = "#fff";
         ctx.beginPath();
-        ctx.ellipse(-5, -24, 2.5, 3.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(5, -24, 2.5, 3.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-3.5, -20, 1.8, 2.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(3.5, -20, 1.8, 2.2, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#29334e";
+        ctx.fillStyle = "#34445c";
         ctx.beginPath();
-        ctx.arc(-5, -23, 1.2, 0, Math.PI * 2);
-        ctx.arc(5, -23, 1.2, 0, Math.PI * 2);
+        ctx.arc(-3.5, -20, 0.9, 0, Math.PI * 2);
+        ctx.arc(3.5, -20, 0.9, 0, Math.PI * 2);
         ctx.fill();
-        if (enemy.type === "guard") {
-          ctx.strokeStyle = "#79eaff";
-          ctx.lineWidth = 3;
+        if (enemy.type === "guard" || enemy.type === "stormElite" || isStormKing) {
+          ctx.strokeStyle = isStormKing ? "#ffe982" : "#79eaff";
+          ctx.lineWidth = isStormKing ? 6 : enemy.type === "stormElite" ? 4 : 3;
           ctx.beginPath();
-          ctx.moveTo(20, 12); ctx.lineTo(22, -35);
-          ctx.lineTo(29, -23); ctx.lineTo(22, -16);
+          ctx.moveTo(20, 15); ctx.lineTo(25, -44);
+          ctx.lineTo(38, -30); ctx.lineTo(27, -21);
           ctx.stroke();
+          if (isStormKing) {
+            ctx.fillStyle = "#ffe982";
+            ctx.beginPath();
+            ctx.moveTo(-12, -34); ctx.lineTo(-8, -49); ctx.lineTo(0, -39);
+            ctx.lineTo(8, -51); ctx.lineTo(14, -34); ctx.closePath();
+            ctx.fill();
+          }
         }
       } else if (isGorillaEnemy) {
         const isArmored = enemy.type === "armoredGorilla" || isGorillaBoss;
@@ -3501,13 +4670,38 @@
         ctx.stroke();
         ctx.restore();
       }
-      ctx.fillStyle = "#493925";
-      ctx.fillRect(-10 + Math.sin(animation) * 2, 8, 7, 5);
-      ctx.fillRect(7 - Math.sin(animation) * 2, 8, 7, 5);
+      if (enemy.poisonTimer > 0 && !enemy.dying) {
+        ctx.save();
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = "#7df6e3";
+        ctx.shadowColor = "#39e2dc";
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(enemy.x, enemy.y - 17, 26, 34, Math.sin(animation) * 0.12, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (enemy.stunTimer > 0 && !enemy.dying) {
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.font = "bold 15px system-ui";
+        ctx.fillStyle = "#fff09a";
+        ctx.shadowColor = "#75eaff";
+        ctx.shadowBlur = 9;
+        ctx.fillText("✦  ✦  ✦", enemy.x, enemy.y - (isStormKing ? 120 : isBoss ? 88 : 63));
+        ctx.restore();
+      }
+      if (!isStormKing && enemy.type !== "stormElite") {
+        ctx.fillStyle = "#493925";
+        ctx.fillRect(-10 + Math.sin(animation) * 2, 8, 7, 5);
+        ctx.fillRect(7 - Math.sin(animation) * 2, 8, 7, 5);
+      }
       ctx.restore();
-      const barWidth = isBoss ? 100 : enemy.type === "guard" || enemy.type === "armoredGorilla" ? 52 :
+      const barWidth = isBoss ? 100 : enemy.type === "guard" || enemy.type === "stormElite" || enemy.type === "armoredGorilla" ? 52 :
         enemy.type === "big" || enemy.type === "gorilla" ? 48 : 40;
-      const barY = enemy.y - (isBoss ? 78 : enemy.type === "guard" || enemy.type === "armoredGorilla" ? 48 :
+      const barY = enemy.y - (isStormKing ? 132 : isBoss ? 78 :
+        enemy.type === "guard" || enemy.type === "stormElite" || enemy.type === "armoredGorilla" ? 48 :
         enemy.type === "big" ? 55 : 42);
       if (!enemy.dying) {
         const barHeight = isBoss ? 7 : 5;
@@ -3517,8 +4711,8 @@
         ctx.fill();
         const health = Math.max(0, enemy.health / enemy.maxHealth);
         const barGradient = ctx.createLinearGradient(0, barY, 0, barY + barHeight);
-        barGradient.addColorStop(0, isLightningEnemy ? "#a4f6ff" : "#ff9ba7");
-        barGradient.addColorStop(1, isLightningEnemy ? "#42b7e5" : "#e84370");
+        barGradient.addColorStop(0, isHeavenlyEnemy ? "#fff3aa" : isLightningEnemy ? "#a4f6ff" : "#ff9ba7");
+        barGradient.addColorStop(1, isHeavenlyEnemy ? "#d79621" : isLightningEnemy ? "#42b7e5" : "#e84370");
         ctx.fillStyle = barGradient;
         ctx.beginPath();
         ctx.roundRect(enemy.x - barWidth / 2, barY, barWidth * health, barHeight, barHeight);
@@ -3539,16 +4733,31 @@
         }
       }
       if (isBoss) {
-        const label = isLightningBoss ? "Lightning Queen" : isGorillaBoss ? "Gorilla Emperor" : "Bunny Boss";
+        const label = isHeavenlyBoss
+          ? enemy.type === "dojoMaster" ? "Heavenly Dojo Master" : "Heavenly Hero"
+          : isStormKing ? "Storm King" : isLightningBoss ? "Lightning Queen" :
+            isGorillaBoss ? "Gorilla Emperor" : "Bunny Boss";
         ctx.textAlign = "center";
         ctx.font = "bold 16px system-ui";
         ctx.lineWidth = 3;
         ctx.strokeStyle = "white";
         ctx.strokeText(label, enemy.x, barY - 8);
-        ctx.fillStyle = isLightningBoss ? "#28285c" : isGorillaBoss ? "#614614" : "#462e52";
+        ctx.fillStyle = isHeavenlyBoss ? "#80531b" :
+          isStormKing ? "#47304f" : isLightningBoss ? "#28285c" :
+            isGorillaBoss ? "#614614" : "#462e52";
         ctx.fillText(label, enemy.x, barY - 8);
+      } else if (isHeavenlyEnemy) {
+        const label = enemy.type === "heavenlyBow" ? "Heavenly Bow and Arrow" : "Heavenly Scythe Wielder";
+        ctx.textAlign = "center";
+        ctx.font = "bold 12px system-ui";
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "white";
+        ctx.strokeText(label, enemy.x, barY - 5);
+        ctx.fillStyle = "#775417";
+        ctx.fillText(label, enemy.x, barY - 5);
       } else if (isLightningEnemy) {
-        const label = enemy.type === "guard" ? "Lightning Guard" : "Lightning Fighter";
+        const label = enemy.type === "stormElite" ? "Storm Elite Guard" :
+          enemy.type === "guard" ? "Lightning Guard" : "Lightning Fighter";
         ctx.textAlign = "center";
         ctx.font = "bold 12px system-ui";
         ctx.lineWidth = 3;
@@ -3594,17 +4803,18 @@
     }
 
     function draw(delta) {
-      const stormy = sceneTheme === "storm";
+      const stormy = sceneTheme === "storm" || sceneTheme === "stormKingdom";
       ctx.save();
       if (cameraShake > 0) {
         const shake = cameraShake * 14;
         ctx.translate(Math.sin(lastFrame * 0.043) * shake, Math.cos(lastFrame * 0.057) * shake * 0.55);
       }
+      const heavenly = sceneTheme === "heavenly";
       const sky = ctx.createLinearGradient(0, 0, 0, 540);
-      sky.addColorStop(0, stormy ? "#202b4a" : "#68c5f3");
-      sky.addColorStop(0.65, stormy ? "#65718c" : "#b8e9ff");
-      sky.addColorStop(0.651, stormy ? "#53646b" : "#82cf63");
-      sky.addColorStop(1, stormy ? "#334e42" : "#55a942");
+      sky.addColorStop(0, stormy ? "#202b4a" : heavenly ? "#76cfff" : "#68c5f3");
+      sky.addColorStop(0.65, stormy ? "#65718c" : heavenly ? "#fff2c7" : "#b8e9ff");
+      sky.addColorStop(0.651, stormy ? "#53646b" : heavenly ? "#f5d875" : "#82cf63");
+      sky.addColorStop(1, stormy ? "#334e42" : heavenly ? "#d2a848" : "#55a942");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (stormy && stormFlashTimer > 0) {
@@ -3641,14 +4851,15 @@
         cloud.x += cloud.speed * delta;
         if (cloud.x > canvas.width + 70) cloud.x = -70;
         const cloudY = cloud.y + Math.sin(sceneTime * 0.7 + cloud.x * 0.01) * 2.5;
-        drawCloud(cloud.x, cloudY, cloud.size, stormy ? "#59647b" : "#fff");
+        drawCloud(cloud.x, cloudY, cloud.size, stormy ? "#59647b" : heavenly ? "#fff5d5" : "#fff");
       }
       drawBackdrop(stormy, delta);
-      ctx.fillStyle = stormy ? "#405a48" : "#6dbd50";
+      ctx.fillStyle = stormy ? "#405a48" : heavenly ? "#e5c15d" : "#6dbd50";
       for (let x = 20; x < canvas.width; x += 38) {
         const y = 425 + (x * 17 % 75);
         const sway = Math.sin(sceneTime * 2.1 + x * 0.08) * 3;
-        ctx.strokeStyle = stormy ? "#98b49b" : x % 4 === 0 ? "#a4db70" : "#4e9e56";
+        ctx.strokeStyle = stormy ? "#98b49b" : heavenly ? "#fff0a6" :
+          x % 4 === 0 ? "#a4db70" : "#4e9e56";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(x, y + 7);
@@ -3657,6 +4868,7 @@
         ctx.quadraticCurveTo(x + 4 - sway * 0.3, y + 3, x + 3 - sway, y);
         ctx.stroke();
       }
+      drawMotionTrails();
       if (!airshipPopup.hidden) drawAirship();
       if (isPlaying || gameEnded || wavePopup.hidden === false || bossDeathActive) {
         for (const enemy of enemies) drawEnemy(enemy);
@@ -3670,18 +4882,18 @@
         if (projectile.type === "heroSlash") {
           ctx.rotate(Math.sin(projectile.phase) * 0.08);
           ctx.globalAlpha = Math.min(1, projectile.life * 2);
-          ctx.shadowColor = "#62eaff";
+          ctx.shadowColor = projectile.heavenly ? "#ffe58b" : "#62eaff";
           ctx.shadowBlur = 24;
-          ctx.strokeStyle = "#91f3ff";
+          ctx.strokeStyle = projectile.heavenly ? "#ffe58b" : "#91f3ff";
           ctx.lineWidth = 5;
           ctx.beginPath();
           ctx.moveTo(-62, 9);
           ctx.bezierCurveTo(-38, -20, -14, -25, 4, -15);
           ctx.stroke();
           const slashGradient = ctx.createLinearGradient(-34, 20, 42, -18);
-          slashGradient.addColorStop(0, "#75dfff");
+          slashGradient.addColorStop(0, projectile.heavenly ? "#e5b83f" : "#75dfff");
           slashGradient.addColorStop(0.48, "#ffffff");
-          slashGradient.addColorStop(1, "#a792ff");
+          slashGradient.addColorStop(1, projectile.heavenly ? "#fff3b2" : "#a792ff");
           ctx.fillStyle = slashGradient;
           ctx.beginPath();
           ctx.moveTo(-35, 14);
@@ -3698,33 +4910,36 @@
           ctx.moveTo(-26, 13);
           ctx.quadraticCurveTo(-3, -15, 34, -12);
           ctx.stroke();
-          ctx.restore();
-          continue;
-        }
-        if (projectile.type === "kunai" || projectile.type === "kunaiRain") {
-          ctx.fillStyle = "#e7f2f7";
-          ctx.strokeStyle = "#596c78";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(16, 0);
-          ctx.lineTo(-5, -6);
-          ctx.lineTo(-1, 0);
-          ctx.lineTo(-5, 6);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.strokeStyle = "#684d43";
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(-5, 0);
-          ctx.lineTo(-15, 0);
-          ctx.stroke();
+          if (projectile.heavenly) {
+            ctx.strokeStyle = "#fff6c8";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-8, -8); ctx.quadraticCurveTo(-18, -28, -35, -24);
+            ctx.moveTo(-8, -8); ctx.quadraticCurveTo(-22, 8, -39, 3);
+            ctx.moveTo(12, -9); ctx.quadraticCurveTo(22, -29, 39, -25);
+            ctx.moveTo(12, -9); ctx.quadraticCurveTo(26, 7, 43, 2);
+            ctx.stroke();
+          }
           ctx.restore();
           continue;
         }
         ctx.fillStyle = projectile.type === "arrow" ? "#68452d" :
           projectile.type === "lightning" ? "#66ecff" : "#ee8d32";
-        if (projectile.type === "lightning") {
+        if (projectile.type === "godlikeFist") {
+          ctx.shadowColor = "#ffd76b";
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.arc(0, 0, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#fff6c2";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 13, -1.2, 1.2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-20, 0); ctx.lineTo(-8, 0);
+          ctx.stroke();
+        } else if (projectile.type === "lightning" || projectile.type === "stormBolt") {
           ctx.strokeStyle = "#fff27a";
           ctx.lineWidth = 5;
           ctx.shadowColor = "#62dfff";
@@ -3733,9 +4948,16 @@
           ctx.moveTo(-12, -8); ctx.lineTo(-2, 0); ctx.lineTo(-10, 9);
           ctx.lineTo(9, -2); ctx.lineTo(2, 7); ctx.lineTo(13, 0);
           ctx.stroke();
-        } else if (projectile.type === "arrow") {
+        } else if (projectile.type === "arrow" || projectile.type === "heavenlyArrow" || projectile.type === "kunai") {
           ctx.fillRect(-12, -2, 24, 4);
           ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(5, -5); ctx.lineTo(5, 5); ctx.fill();
+          if (projectile.heavenly || projectile.type === "heavenlyArrow" || projectile.type === "kunai") {
+            ctx.strokeStyle = "#fff9d8";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 7, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         } else {
           ctx.beginPath();
           ctx.moveTo(-9, 0); ctx.lineTo(8, -5); ctx.lineTo(3, 6); ctx.closePath(); ctx.fill();
@@ -3744,10 +4966,31 @@
         ctx.restore();
       }
       for (const strike of lightningStrikes) {
+        if (strike.beam) {
+          const beam = ctx.createLinearGradient(strike.x - 24, 0, strike.x + 24, 0);
+          beam.addColorStop(0, "#83f1ff00");
+          beam.addColorStop(0.5, "#e5fdffcc");
+          beam.addColorStop(1, "#83f1ff00");
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, strike.life * 2);
+          ctx.fillStyle = beam;
+          ctx.shadowColor = "#62dfff";
+          ctx.shadowBlur = 28;
+          ctx.fillRect(strike.x - 24, 0, 48, strike.y + 12);
+          ctx.strokeStyle = "#efffff";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(strike.x, 0);
+          ctx.lineTo(strike.x, strike.y + 8);
+          ctx.stroke();
+          ctx.restore();
+        }
         drawLightningStrike(strike.x, strike.y, Math.min(1, strike.life * 5));
       }
       drawHealthDrop();
       drawImpactEffects();
+      drawPunchBarrageEffects();
+      drawCombatParticles();
       drawAtmosphere(stormy);
       ctx.restore();
       drawCinematicOverlay();
@@ -3760,8 +5003,10 @@
       cameraShake = Math.max(cameraShake, 0.18);
       updateHud();
       if (!player.health) {
-        finishGame(chapter === 2 ? "The lightning fighters defeated you!" :
-          chapter === 3 ? "The Gorilla Emperor's army defeated you!" : "The evil bunnies got you!",
+        finishGame(chapter === 6 ? "The Storm King and his elite guards defeated you!" :
+          chapter === 2 ? "The lightning fighters defeated you!" :
+          chapter === 3 ? "The Gorilla Emperor's army defeated you!" :
+            chapter >= 4 ? "The heavenly fighters defeated you!" : "The evil bunnies got you!",
         "lose", chapter === 3 && wave === 3 ? "\"Ha i knew you werent strong\"" : "");
       }
     }
@@ -3798,52 +5043,69 @@
 
     function updateEnemies(delta) {
       for (const enemy of enemies) {
+        updateEnemyEffects(enemy, delta);
+        if (enemy.health <= 0 || enemy.dying) continue;
         enemy.animationTime = (enemy.animationTime || 0) +
-          delta * (["boss", "lightningBoss", "gorillaEmperor"].includes(enemy.type) ? 7 : 10);
+          delta * (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing"].includes(enemy.type) ? 7 : 10);
         enemy.hitFlash = Math.max(0, (enemy.hitFlash || 0) - delta);
-        if (enemy.ultimateWeapon) {
-          enemy.ultimateTimer -= delta;
-          if (enemy.ultimateTimer <= 0 && !enemy.ultimateCharging) {
-            enemy.ultimateCharging = 0.85;
-          }
-          if (enemy.ultimateCharging > 0) {
-            enemy.ultimateCharging -= delta;
-            if (enemy.ultimateCharging <= 0) {
-              unleashBossUltimate(enemy);
-              enemy.ultimateTimer = 14;
-              enemy.ultimateCharging = 0;
-            }
-          }
-        }
         const dx = player.x - enemy.x;
         const dy = player.y - enemy.y;
         const distance = Math.hypot(dx, dy) || 1;
         enemy.facing = dx >= 0 ? 1 : -1;
-        const isRanged = ["boss", "fighter", "lightningBoss"].includes(enemy.type);
-        const speed = isRanged ? 28 : enemy.type === "big" ? 38 :
+        const isRanged = ["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing"].includes(enemy.type);
+        const speed = enemy.type === "dojoMaster" ? 42 : isRanged ? 28 : enemy.type === "big" ? 38 :
           enemy.type === "armoredGorilla" || enemy.type === "gorillaEmperor" ? 30 :
             enemy.type === "gorilla" ? 36 : 48;
-        if (distance > 28) {
+        const keepDistance = enemy.type === "dojoMaster" ? 48 :
+          ["stormElite", "stormKing"].includes(enemy.type) ? 140 : 28;
+        enemy.moving = !stunned && distance > keepDistance;
+        if (enemy.moving) {
           enemy.x += dx / distance * speed * delta;
           enemy.y = Math.max(391, enemy.y + dy / distance * speed * delta);
         }
-        if (["boss", "fighter", "lightningBoss"].includes(enemy.type)) {
+        if (stunned) continue;
+        if (["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing"].includes(enemy.type)) {
           enemy.attackTimer -= delta;
+          if (enemy.type === "dojoMaster") enemy.ultimateTimer -= delta;
           if (enemy.attackTimer <= 0) {
+            enemy.attackPose = 1;
             const aimX = player.x - enemy.x;
             const aimY = player.y - enemy.y;
             const aimLength = Math.hypot(aimX, aimY) || 1;
-            const isLightning = enemy.type === "fighter" || enemy.type === "lightningBoss";
-            projectiles.push({
-              x: enemy.x, y: enemy.y - 15,
-              vx: aimX / aimLength * (isLightning ? 155 : 145),
-              vy: aimY / aimLength * (isLightning ? 155 : 145),
-              damage: isLightning ? enemy.attackDamage : 20,
-              type: isLightning ? "lightning" : "carrot",
-              life: 4
-            });
-            enemy.attackTimer = enemy.type === "lightningBoss" ? 2.2 : 2.5;
+            if (enemy.type === "dojoMaster") {
+              if (enemy.ultimateTimer <= 0) {
+                if (distance < 190) takeHit(85);
+                impactEffects.push({ x: enemy.x, y: enemy.y - 18, life: 0.36, color: "#ffe58b" });
+                cameraShake = Math.max(cameraShake, 0.3);
+                enemy.ultimateTimer = 8;
+                enemy.attackTimer = 2.8;
+              } else if (distance < 82) {
+                takeHit(enemy.attackDamage);
+                impactEffects.push({ x: player.x, y: player.y - 12, life: 0.36, color: "#ffe58b" });
+                enemy.attackTimer = 1.5;
+              } else {
+                projectiles.push({
+                  x: enemy.x, y: enemy.y - 15,
+                  vx: aimX / aimLength * 205, vy: aimY / aimLength * 205,
+                  damage: 75, type: "godlikeFist", life: 3
+                });
+                enemy.attackTimer = 2.5;
+              }
+            } else {
+              const isLightning = ["fighter", "lightningBoss", "stormElite", "stormKing"].includes(enemy.type);
+              projectiles.push({
+                x: enemy.x, y: enemy.y - 15,
+                vx: aimX / aimLength * (isLightning ? 155 : enemy.type === "heavenlyBow" ? 190 : 145),
+                vy: aimY / aimLength * (isLightning ? 155 : enemy.type === "heavenlyBow" ? 190 : 145),
+                damage: isLightning || enemy.type === "heavenlyBow" ? enemy.attackDamage : 20,
+                type: enemy.type === "heavenlyBow" ? "heavenlyArrow" : isLightning ? "lightning" : "carrot",
+                life: 4
+              });
+              enemy.attackTimer = ["lightningBoss", "stormElite", "stormKing"].includes(enemy.type) ? 2.2 :
+                enemy.type === "heavenlyBow" ? 1.8 : 2.5;
+            }
           }
+          if (gameEnded) return;
         } else if (enemy.type === "gorillaEmperor") {
           enemy.hornTimer -= delta;
           if (enemy.hornTimer <= 0) {
@@ -3867,6 +5129,8 @@
           if (gameEnded) return;
         }
       }
+      enemies = enemies.filter((enemy) => enemy.health > 0 || enemy.dying);
+      if (!enemies.length) completeWave();
     }
 
     function updateAlliedMonkeys(delta) {
@@ -3948,7 +5212,8 @@
           const target = enemies.find((enemy) => enemy.health > 0 && !enemy.dying &&
             !projectile.hitEnemies.has(enemy) &&
             Math.hypot(enemy.x - projectile.x, enemy.y - projectile.y) <
-              (["boss", "lightningBoss", "gorillaEmperor"].includes(enemy.type) ? 52 : enemy.type === "guard" ? 36 : 30));
+              (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing"].includes(enemy.type)
+                ? 52 : enemy.type === "guard" ? 36 : 30));
           if (target) {
             projectile.hitEnemies.add(target);
             defeatEnemy(target, projectile.damage);
@@ -3958,10 +5223,24 @@
             updateHud();
             if (!isPlaying) return false;
           }
-        } else if (projectile.type === "arrow") {
+        } else if (projectile.type === "arrow" || projectile.type === "kunai") {
           const target = enemies.find((enemy) => Math.hypot(enemy.x - projectile.x, enemy.y - projectile.y) <
-            (["boss", "lightningBoss", "gorillaEmperor"].includes(enemy.type) ? 48 : 26));
+            (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing"].includes(enemy.type)
+              ? 48 : 26));
           if (target) {
+            defeatEnemy(target, projectile.damage);
+            enemies = enemies.filter((enemy) => enemy.health > 0 || enemy.dying);
+            if (!enemies.length) completeWave();
+            updateHud();
+            return false;
+          }
+        } else if (projectile.type === "stormBolt") {
+          const target = enemies.find((enemy) => enemy.health > 0 && !enemy.dying &&
+            Math.hypot(enemy.x - projectile.x, enemy.y - projectile.y) <
+              (enemy.type === "stormKing" ? 48 : 30));
+          if (target) {
+            applyLightningEffects(target, 0, projectile.poisonDamage);
+            lightningStrikes.push({ x: target.x, y: target.y, life: 0.3 });
             defeatEnemy(target, projectile.damage);
             enemies = enemies.filter((enemy) => enemy.health > 0 || enemy.dying);
             if (!enemies.length) completeWave();
@@ -4001,15 +5280,6 @@
       player.attackCooldown = Math.max(0, player.attackCooldown - delta);
       player.attackAnimation = Math.max(0, player.attackAnimation - delta);
       player.ultimateAnimation = Math.max(0, player.ultimateAnimation - delta);
-      if (player.ultimateCharging && isPlaying) {
-        player.ultimateHoldDuration += delta;
-        player.ultimateSize = 1 + Math.min(1.2, player.ultimateHoldDuration / 1.2) * 1.5;
-      } else if (!isPlaying) {
-        player.ultimateCharging = false;
-        player.ultimateHoldDuration = 0;
-      } else if (player.ultimateAnimation <= 0) {
-        player.ultimateSize = 1;
-      }
       player.hitCooldown = Math.max(0, player.hitCooldown - delta);
       cinematicFreeze = Math.max(0, cinematicFreeze - delta);
       updateCutscenes(delta);
@@ -4021,7 +5291,19 @@
         impact.life -= delta;
         return impact.life > 0;
       });
-      if (sceneTheme === "storm") {
+      combatParticles = combatParticles.filter((particle) => {
+        particle.life -= delta;
+        particle.x += particle.vx * delta;
+        particle.y += particle.vy * delta;
+        particle.vy += 110 * delta;
+        return particle.life > 0;
+      });
+      motionTrails = motionTrails.filter((trail) => {
+        trail.life -= delta;
+        return trail.life > 0;
+      });
+      motionTrailTimer = Math.max(0, motionTrailTimer - delta);
+      if (sceneTheme === "storm" || sceneTheme === "stormKingdom") {
         stormFlashTimer = Math.max(0, stormFlashTimer - delta);
         nextStormFlash -= delta;
         if (nextStormFlash <= 0) {
@@ -4041,6 +5323,18 @@
         const length = Math.hypot(dx, dy) || 1;
         player.moving = Boolean(dx || dy);
         player.animationTime += delta * (player.moving ? 13 : 2.4);
+        if (player.moving && motionTrailTimer <= 0) {
+          motionTrails.push({
+            x: player.x,
+            y: player.y + 16,
+            life: 0.22,
+            color: getWeaponEffectColor()
+          });
+          if (motionTrails.length > 12) motionTrails.shift();
+          motionTrailTimer = 0.045;
+        } else if (!player.moving) {
+          motionTrailTimer = 0;
+        }
         if (dx || dy) {
           player.facingX = dx / length;
           player.facingY = dy / length;
@@ -4060,11 +5354,14 @@
 
     function startWave(number, refillHealth = false) {
       wave = number;
-      sceneTheme = chapter === 2 ? "storm" : chapter === 3 ? "jungle" : "meadow";
+      sceneTheme = chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" :
+        chapter === 3 ? "jungle" : chapter >= 4 ? "heavenly" : "meadow";
       enemies = createWaveEnemies(wave);
       alliedMonkeys = [];
       projectiles = [];
       lightningStrikes = [];
+      punchBarrageEffects = [];
+      player.combatMoveAnimation = 0;
       ultimateStormTime = 0;
       player.x = 480;
       player.y = 391;
@@ -4076,8 +5373,10 @@
       player.hitCooldown = 0;
       isPlaying = true;
       gameEnded = false;
-      setMusicScene(wave === 3 ? "boss" : "wave");
-      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : "story", wave);
+      setMusicScene(wave === 3 || chapter === 5 || chapter === 6 ? "boss" : "wave");
+      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" :
+        chapter === 6 ? "storm-kingdom" :
+        chapter >= 4 ? "heavenly" : "story", wave);
       updateHud();
       gorillaIntroPopup.hidden = !(chapter === 3 && wave === 3);
       if (!gorillaIntroPopup.hidden) isPlaying = false;
@@ -4104,10 +5403,8 @@
         wheelCtx.moveTo(0, 0);
         wheelCtx.arc(0, 0, radius, start, end);
         wheelCtx.closePath();
-        const slice = wheelCtx.createLinearGradient(-radius, -radius, radius, radius);
-        slice.addColorStop(0, colors[0]);
-        slice.addColorStop(1, colors[1]);
-        wheelCtx.fillStyle = slice;
+        wheelCtx.fillStyle = item.rarity === "Common" ? "#858b92" :
+          item.rarity === "Rare" ? "#337fca" : "#8a45ba";
         wheelCtx.fill();
         wheelCtx.shadowBlur = 0;
         wheelCtx.strokeStyle = "#fff9";
@@ -4173,13 +5470,12 @@
         Whip: "A long, cracking lash reaches enemies from far away.",
         Sword: "A quick, curved sword slash hits nearby enemies.",
         "Bow and Arrow": "Shoots a fast arrow straight ahead.",
+        Kunai: "Throws a sharp kunai straight ahead.",
         "Base Scythe": "Sweeps a crescent blade through nearby enemies; its ultimate spins in a circle.",
         "Double-Sided Axe": "Chops forward with both axe blades; its ultimate throws the axe.",
-        "Hero's Sword": `A sword slash deals ${item.damage} damage and launches a heavenly air slash for ${item.airDamage} damage.`,
-        "Lightning Queen's Spear": `A spear hit deals ${item.damage} damage plus ${item.lightningDamage} lightning damage; its ultimate rains lightning bolts.`,
-        "Monkey Horn": `Blow the horn to call monkey allies; its ultimate summons three allies that deal ${item.damage * 0.75} damage per hit.`,
-        Kunai: `Throw a ${item.damage}-damage kunai that returns to you; its ultimate rains kunai on the nearest enemy.`,
-        Fistes: `Punch the air for ${item.damage} damage. Press T for five ${item.damage * 1.25}-damage punches; hold R to grow a giant air punch.`
+        "Hero's Sword": "A sword slash hits close enemies and launches a flying blue air slash through enemies.",
+        "Lightning Queen's Spear": "A spear hit deals 20 damage plus a 20-damage lightning bolt. Its ultimate rains 5-damage lightning bolts.",
+        "Monkey Horn": "Blow the horn to call monkey allies. Its ultimate summons three monkeys to fight beside you."
       };
       return descriptions[item.name];
     }
@@ -4189,7 +5485,7 @@
       weaponRevealRarity.textContent = weapon.rarity;
       weaponRevealRarity.className = `rarity-${weapon.rarity.toLowerCase()}`;
       weaponRevealDamage.textContent = weapon.type === "lightningSpear"
-        ? `Damage: ${weapon.damage} spear + ${weapon.lightningDamage} lightning`
+        ? "Damage: 20 spear + 20 lightning"
         : weapon.type === "heroSword"
           ? `Damage: ${weapon.damage} sword slash + ${weapon.airDamage} air slash`
           : weapon.type === "fistes"
@@ -4291,6 +5587,13 @@
       inventoryPopup.hidden = true;
       mainMenu.hidden = false;
     });
+    document.querySelector("#exitToMenuButton").addEventListener("click", () => {
+      if (hasSavedGame) saveProgress(savedGame.checkpoint, savedGame.wave);
+      isPlaying = false;
+      gameHud.hidden = true;
+      playHelp.hidden = true;
+      showLoadingMenu();
+    });
     musicButton.addEventListener("click", toggleMusic);
     document.addEventListener("pointerdown", () => {
       if (musicEnabled) startMusic();
@@ -4391,16 +5694,38 @@
     });
     restartButton.addEventListener("click", () => {
       gameEndPopup.hidden = true;
-      if (savedGame) loadSavedGame();
+      heavenlyChoicePopup.hidden = true;
+      if (heavenlyGateUnlocked &&
+          ((chapter === 2 && wave === 3) || (chapter === 4 && wave === 3) ||
+            (chapter === 5 && godlikeCombatUnlocked))) {
+        openHeavenlyChoice();
+      } else if (savedGame) loadSavedGame();
       else startWave(wave, true);
+    });
+    enterHeavenlyArenaButton.addEventListener("click", () => enterHeavenlyDestination(4));
+    enterHeavenlyDojoButton.addEventListener("click", () => enterHeavenlyDestination(5));
+    heavenlyMenuButton.addEventListener("click", () => {
+      heavenlyChoicePopup.hidden = true;
+      mainMenu.hidden = false;
+      selectedMapStage = 10;
+      updateWorldMap();
     });
     nameInput.addEventListener("input", () => nameInput.setCustomValidity(""));
     document.addEventListener("keydown", (event) => {
       if (musicEnabled) startMusic();
       const key = event.key.toLowerCase();
+      if (key === "l" && !inventoryPopup.hidden) {
+        event.preventDefault();
+        closeInventoryButton.click();
+        return;
+      }
       if (event.code === "Space" && isPlaying) {
         event.preventDefault();
         if (!event.repeat) attack();
+      }
+      if (key === "q" && isPlaying) {
+        event.preventDefault();
+        useCombatMove();
       }
       if (key === "r" && isPlaying) {
         event.preventDefault();
@@ -4425,22 +5750,8 @@
         heldKeys.add(key);
       }
     });
-    document.addEventListener("keyup", (event) => {
-      const key = event.key.toLowerCase();
-      heldKeys.delete(key);
-      if (key === "r" && player.ultimateCharging) {
-        const holdDuration = player.ultimateHoldDuration;
-        player.ultimateCharging = false;
-        player.ultimateHoldDuration = 0;
-        useUltimate(holdDuration);
-      }
-    });
-    window.addEventListener("blur", () => {
-      heldKeys.clear();
-      player.ultimateCharging = false;
-      player.ultimateHoldDuration = 0;
-      player.ultimateSize = 1;
-    });
+    document.addEventListener("keyup", (event) => heldKeys.delete(event.key.toLowerCase()));
+    window.addEventListener("blur", () => heldKeys.clear());
     const directionKeys = { up: "w", down: "s", left: "a", right: "d" };
     for (const button of document.querySelectorAll("[data-direction]")) {
       const key = directionKeys[button.dataset.direction];
@@ -4453,7 +5764,9 @@
         button.addEventListener(type, () => heldKeys.delete(key));
       }
     }
-    document.querySelector("[data-attack]").addEventListener("click", attack);
+    document.querySelector("[data-shoot]").addEventListener("click", attack);
+    document.querySelector("[data-combat]").addEventListener("click", useCombatMove);
+    mobileUltimateButton.addEventListener("click", useUltimate);
     updateHud();
     updateMusicButton();
     showAccountScreen();
