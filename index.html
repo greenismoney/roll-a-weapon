@@ -112,9 +112,7 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      background: radial-gradient(ellipse at center, #29496e9c 0%, #101a2bd9 100%);
-      backdrop-filter: blur(6px) saturate(1.2);
-      animation: cinematic-fade-in 360ms ease-out both;
+      background: #15364b88;
     }
 
     .game-popup[hidden] { display: none; }
@@ -122,25 +120,10 @@
     .popup-card {
       width: min(440px, 100%);
       padding: 22px;
-      border: 1px solid #ffffffd9;
+      border: 1px solid #ffffff;
       border-radius: 18px;
-      background: linear-gradient(145deg, #fff 0%, #f0f7ff 64%, #dceaff 100%);
-      box-shadow: 0 22px 58px #07152bb3, inset 0 1px 0 #fff;
-      animation: cinematic-card-enter 440ms cubic-bezier(.2, .8, .2, 1) both;
-    }
-
-    @keyframes cinematic-fade-in {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes cinematic-card-enter {
-      from { opacity: 0; transform: translateY(14px) scale(.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .game-popup, .popup-card { animation: none; }
+      background: linear-gradient(145deg, #fff 0%, #f0f7ff 100%);
+      box-shadow: 0 18px 48px #13284766, inset 0 1px 0 #fff;
     }
 
     .popup-card h2 { margin: 0 0 10px; }
@@ -153,36 +136,34 @@
     .rarity-common { color: #70777d !important; }
     .rarity-rare { color: #2672cf !important; }
     .rarity-epic { color: #8744bd !important; }
+    .rarity-legendary { color: #d18422 !important; }
+    .rarity-mythic { color: #c33b68 !important; }
+    .rarity-secret { color: #6a4ac7 !important; }
+    .rarity-godlike { color: #bd6c18 !important; }
     .wheel-wrap {
       position: relative;
       width: min(300px, 100%);
-      margin: 18px auto;
-      padding: 8px;
-      border: 1px solid #ffffffc9;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #f8fcff, #a5b8d2 52%, #f5f8ff);
-      box-shadow: 0 15px 34px #162b4c55, inset 0 2px 4px #fff;
+      margin: 14px auto;
+      filter: drop-shadow(0 10px 16px #173a4f55);
     }
     .wheel-wrap[hidden] { display: none; }
     .wheel-canvas {
-      display: block;
       width: 100%;
       aspect-ratio: 1;
-      border: 3px solid #f8fbff;
+      border: 5px solid #fff9e8;
       border-radius: 50%;
-      box-shadow: 0 3px 12px #173a4f55, inset 0 0 0 2px #172b4655;
+      box-shadow: 0 0 0 2px #34455d, inset 0 0 18px #131a2866;
     }
     .wheel-pointer {
       position: absolute;
       z-index: 1;
-      top: -4px;
+      top: -13px;
       left: calc(50% - 15px);
-      width: 0;
-      height: 0;
-      border-top: 31px solid #ffdb78;
-      border-right: 15px solid transparent;
-      border-left: 15px solid transparent;
-      filter: drop-shadow(0 3px 3px #12254199);
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #fff4bf 0%, #e8ad3d 45%, #9a5c14 100%);
+      clip-path: polygon(50% 100%, 0 0, 100% 0);
+      filter: drop-shadow(0 3px 2px #173a4f88);
     }
 
     canvas {
@@ -735,7 +716,7 @@
           <p><strong>Range:</strong> 150 pixels — far-reaching!</p>
           <p>Its unique hit is a long, cracking lash.</p>
           <p>Evil bunnies have 15 health and take 5 health from you when they hit.</p>
-          <p>Move with WASD or the arrow keys. Press Space to attack. Rare, Epic, and Legendary weapons charge an ultimate after dealing 100 damage; press R to use it. Fistes also has a T barrage, and holding R makes its ultimate punch bigger.</p>
+          <p>Move with WASD or the arrow keys. Press Space to attack. Rare and Epic weapons charge an ultimate after dealing 100 damage; press R to use it.</p>
           <button type="button" id="beginGame">Start playing</button>
         </div>
       </div>
@@ -810,7 +791,8 @@
       <button type="button" data-direction="right" aria-label="Move right">▶</button>
       <button type="button" data-shoot aria-label="Shoot or attack">SHOOT</button>
     </div>
-    <p class="instructions" id="playHelp" hidden>Move with W, A, S, D or the arrow keys. Press Space (or tap Attack) to attack. Press R to use a charged ultimate.</p>
+    <p class="mobile-control-help">Tap the game screen or SHOOT to attack. SHOOT is beside ◀; ULTIMATE is beside ▶.</p>
+    <p class="instructions" id="playHelp" hidden>Move with W, A, S, D or the arrow keys. Tap the game screen or press Space to attack. Tap Ultimate when its charge reaches 100. Godlike Combat uses Q for its first move and R for its ultimate; Fistes charges its ultimate while R is held and uses T for a fist barrage.</p>
   </main>
 
   <script>
@@ -902,7 +884,10 @@
       x: 480, y: 391, name: "", speed: 220, health: 100, maxHealth: 100,
       facingX: 1, facingY: 0, attackCooldown: 0, attackAnimation: 0,
       hitCooldown: 0, ultimateCharge: 0, ultimateAnimation: 0,
-      ultimateName: "", ultimateColor: "#bd71e8", moving: false, animationTime: 0
+      ultimateName: "", ultimateColor: "#bd71e8", ultimateCharging: false,
+      ultimateHoldDuration: 0, ultimateSize: 1, barrageTimer: 0,
+      barrageHitsRemaining: 0, barrageCooldown: 0,
+      moving: false, animationTime: 0, combatMoveAnimation: 0
     };
     const ultimateCinematicDuration = 2.4;
     const saveKey = "roll-a-weapon-story-save";
@@ -916,8 +901,64 @@
       { name: "Double-Sided Axe", rarity: "Rare", damage: 30, range: 78, type: "axe" },
       { name: "Hero's Sword", rarity: "Epic", damage: 10, range: 65, type: "heroSword", airDamage: 30 },
       { name: "Lightning Queen's Spear", rarity: "Epic", damage: 20, lightningDamage: 20, range: 160, type: "lightningSpear" },
-      { name: "Monkey Horn", rarity: "Epic", damage: 20, range: 90, type: "monkeyHorn" }
+      { name: "Monkey Horn", rarity: "Epic", damage: 20, range: 90, type: "monkeyHorn" },
+      { name: "Fistes", rarity: "Legendary", damage: 40, range: 95, type: "fistes" },
+      {
+        name: "Lightning Pole", rarity: "Mythic", damage: 40, range: 440,
+        poisonDamage: 10, abilityDamage: 70, ultimateDamage: 90, type: "stormPole"
+      },
+      { name: "Godlike Combat", rarity: "Mythic", damage: 60, range: 95, firstMoveDamage: 75, ultimateDamage: 85, type: "combat" }
     ];
+    const heavenlyWeaponRecipes = [
+      { source: "Whip", name: "Cloud Whipper" },
+      { source: "Sword", name: "Angelic Sword" },
+      { source: "Bow and Arrow", name: "Heavenly Bow and Arrow" },
+      { source: "Kunai", name: "Halos" },
+      { source: "Base Scythe", name: "Heavenly Scythe" },
+      { source: "Double-Sided Axe", name: "Astral Pendulum" },
+      { source: "Hero's Sword", name: "Heavenly Hero's Sword (HHS)" },
+      { source: "Lightning Queen's Spear", name: "Heavenly Spear" },
+      { source: "Monkey Horn", name: "Heavenly Horn" }
+    ];
+    const rarityOrder = ["Common", "Rare", "Epic", "Legendary", "Mythic", "Secret", "Godlike"];
+    const rarityWeights = { Rare: 1, Epic: 0.5, Legendary: 0.5, Mythic: 0.375, Secret: 0.0625, Godlike: 0.03125 };
+    const rarityColors = {
+      Common: "#70777d",
+      Rare: "#2672cf",
+      Epic: "#8744bd",
+      Legendary: "#d18422",
+      Mythic: "#c33b68",
+      Secret: "#6a4ac7",
+      Godlike: "#bd6c18"
+    };
+    for (const recipe of heavenlyWeaponRecipes) {
+      const source = weapons.find((item) => item.name === recipe.source);
+      const rarity = rarityOrder[Math.min(rarityOrder.length - 1, rarityOrder.indexOf(source.rarity) + 1)];
+      weapons.push({
+        ...source,
+        name: recipe.name,
+        rarity,
+        damage: source.damage * 10,
+        range: source.range * 1.5,
+        ...(source.lightningDamage ? { lightningDamage: source.lightningDamage * 10 } : {}),
+        ...(source.airDamage ? { airDamage: source.airDamage * 10 } : {}),
+        heavenly: true,
+        sourceName: source.name
+      });
+    }
+    const rarityDamageMultipliers = {
+      Common: 1, Rare: 3, Epic: 9, Legendary: 27, Mythic: 81, Secret: 243, Godlike: 729
+    };
+    const damageStats = [
+      "damage", "airDamage", "lightningDamage", "poisonDamage",
+      "abilityDamage", "firstMoveDamage", "ultimateDamage"
+    ];
+    for (const item of weapons) {
+      const multiplier = rarityDamageMultipliers[item.rarity];
+      for (const stat of damageStats) {
+        if (Number.isFinite(item[stat])) item[stat] *= multiplier;
+      }
+    }
     const mapDestinations = [
       {
         stage: 1, chapter: 1, wave: 1, name: "Bunny Meadow",
@@ -1121,31 +1162,35 @@
     function getRollTable() {
       const baseBetterChance = 30 + Number(spearUnlocked) * 10 + Number(monkeyHornUnlocked) * 10;
       const betterChance = Math.min(80, baseBetterChance + weaponLuckUpgrades * 10);
-      const betterChanceScale = betterChance / baseBetterChance;
-      const commonChance = (100 - betterChance) / 3;
-      const options = [
-        { name: "Whip", chance: commonChance },
-        { name: "Sword", chance: commonChance },
-        { name: "Bow and Arrow", chance: commonChance },
-        { name: "Base Scythe", chance: 10 * betterChanceScale },
-        { name: "Double-Sided Axe", chance: 10 * betterChanceScale },
-        { name: "Hero's Sword", chance: 10 * betterChanceScale },
-        { name: "Lightning Queen's Spear", chance: spearUnlocked ? 10 * betterChanceScale : 0 },
-        { name: "Monkey Horn", chance: monkeyHornUnlocked ? 10 * betterChanceScale : 0 }
+      const commonWeapons = weapons.filter((item) =>
+        !item.heavenly && item.rarity === "Common" && item.type !== "combat");
+      const betterWeapons = weapons.filter((item) =>
+        !item.heavenly && item.rarity !== "Common" && item.type !== "combat" &&
+        (item.type !== "lightningSpear" || spearUnlocked) &&
+        (item.type !== "monkeyHorn" || monkeyHornUnlocked) &&
+        (item.type !== "stormPole" || isWeaponUnlocked(item)));
+      betterWeapons.push(...weapons.filter((item) =>
+        (item.heavenly || item.type === "combat") && isWeaponUnlocked(item)));
+      const betterWeightTotal = betterWeapons.reduce((total, item) => total + rarityWeights[item.rarity], 0);
+      return [
+        ...commonWeapons.map((item) => ({ name: item.name, chance: (100 - betterChance) / commonWeapons.length })),
+        ...betterWeapons.map((item) => ({
+          name: item.name,
+          chance: betterChance * rarityWeights[item.rarity] / betterWeightTotal
+        }))
       ];
-      return options;
     }
 
     function createWaveEnemies(number) {
       const spawns = [{ x: 120, y: 435 }, { x: 840, y: 435 }, { x: 700, y: 500 }];
-      let spawnedEnemies;
       if (chapter === 3) {
         if (number === 1) {
-          spawnedEnemies = spawns.map((spawn) => ({
+          return spawns.map((spawn) => ({
             ...spawn, health: 25, maxHealth: 25, type: "monkey", attackDamage: 30
           }));
-        } else if (number === 2) {
-          spawnedEnemies = spawns.map((spawn) => ({
+        }
+        if (number === 2) {
+          return spawns.map((spawn) => ({
             ...spawn, health: 55, maxHealth: 55, type: "gorilla", attackDamage: 35
           }));
         }
@@ -1156,49 +1201,106 @@
           { x: 840, y: 440, health: 75, maxHealth: 75, type: "armoredGorilla", attackDamage: 40 }
         ];
       }
+      if (chapter === 4) {
+        if (number === 1) {
+          return [120, 420, 720].map((x) => ({
+            x, y: 440, health: 30, maxHealth: 30, type: "heavenlyBow", attackTimer: 1.4, attackDamage: 10
+          }));
+        }
+        if (number === 2) {
+          return [{ x: 720, y: 440, health: 40, maxHealth: 40, type: "heavenlyScythe", attackDamage: 15 }];
+        }
+        return [
+          { x: 720, y: 435, health: 65, maxHealth: 65, type: "heavenlyHero", attackTimer: 1.6, attackDamage: 18 },
+          { x: 220, y: 440, health: 30, maxHealth: 30, type: "heavenlyBow", attackTimer: 1.2, attackDamage: 10 },
+          { x: 820, y: 440, health: 30, maxHealth: 30, type: "heavenlyBow", attackTimer: 1.8, attackDamage: 10 }
+        ];
+      }
+      if (chapter === 5) {
+        return [{
+          x: 720, y: 440, health: 110, maxHealth: 110,
+          type: "dojoMaster", attackTimer: 2.2, ultimateTimer: 7, attackDamage: 60
+        }];
+      }
+      if (chapter === 6) {
+        return [
+          { x: 135, y: 435, health: 200, maxHealth: 200, type: "stormElite", attackTimer: 1.5, attackDamage: 50 },
+          { x: 340, y: 500, health: 200, maxHealth: 200, type: "stormElite", attackTimer: 1.8, attackDamage: 50 },
+          { x: 620, y: 500, health: 200, maxHealth: 200, type: "stormElite", attackTimer: 1.2, attackDamage: 50 },
+          { x: 825, y: 435, health: 200, maxHealth: 200, type: "stormElite", attackTimer: 2, attackDamage: 50 },
+          { x: 480, y: 430, health: 190, maxHealth: 190, type: "stormKing", attackTimer: 1.5, attackDamage: 50 }
+        ];
+      }
       if (chapter === 2) {
         if (number === 1) {
-          spawnedEnemies = spawns.map((spawn) => ({
+          return spawns.map((spawn) => ({
             ...spawn, health: 30, maxHealth: 30, type: "fighter", attackTimer: 1.2, attackDamage: 20
           }));
-        } else if (number === 2) {
-          spawnedEnemies = spawns.map((spawn) => ({
-            ...spawn, health: 50, maxHealth: 50, type: "guard", attackDamage: 30
-          }));
-        } else {
-          spawnedEnemies = [{
-            x: 760, y: 440, health: 200, maxHealth: 200,
-            type: "lightningBoss", attackTimer: 1.5, attackDamage: 50
-          }];
         }
-      } else if (number === 3) {
-        spawnedEnemies = [{ x: 760, y: 440, health: 50, maxHealth: 50, type: "boss", attackTimer: 1.4 }];
-      } else {
-        const isBig = number === 2;
-        spawnedEnemies = spawns.map((spawn) => ({
-          ...spawn, health: isBig ? 25 : 15, maxHealth: isBig ? 25 : 15,
-          type: isBig ? "big" : "bunny"
-        }));
+        if (number === 2) {
+          return spawns.map((spawn) => ({
+            ...spawn, health: 50, maxHealth: 50, type: "guard"
+          }));
+        }
+        return [{
+          x: 760, y: 440, health: 200, maxHealth: 200,
+          type: "lightningBoss", attackTimer: 1.5, attackDamage: 50
+        }];
       }
+      if (number === 3) return [{ x: 760, y: 440, health: 50, maxHealth: 50, type: "boss", attackTimer: 1.4 }];
+      const isBig = number === 2;
+      return spawns.map((spawn) => ({
+        ...spawn, health: isBig ? 25 : 15, maxHealth: isBig ? 25 : 15,
+        type: isBig ? "big" : "bunny"
+      }));
+    }
+
+    function scaleWaveEnemies(number, spawnedEnemies) {
+      const bossRanks = {
+        boss: 0,
+        lightningBoss: 1,
+        gorillaEmperor: 2,
+        heavenlyHero: 3,
+        dojoMaster: 4,
+        stormKing: 5
+      };
       const regularWaveMultiplier = 3 ** (number - 1);
-      const bossMultiplier = 4 ** (chapter - 1);
       return spawnedEnemies.map((enemy) => {
-        const isBoss = ["boss", "lightningBoss", "gorillaEmperor"].includes(enemy.type);
-        const multiplier = isBoss ? bossMultiplier : regularWaveMultiplier;
-        const maxHealth = isBoss ? 50 * bossMultiplier : enemy.maxHealth * multiplier;
-        const baseAttackDamage = enemy.attackDamage ?? (enemy.type === "big" ? 10 : 5);
+        const isBoss = Object.hasOwn(bossRanks, enemy.type);
+        const multiplier = isBoss ? 4 ** bossRanks[enemy.type] : regularWaveMultiplier;
+        const maxHealth = enemy.maxHealth * multiplier;
+        const baseAttackDamage = enemy.attackDamage ?? (isBoss ? 20 : enemy.type === "big" ? 10 : 5);
         const scaledEnemy = {
           ...enemy,
           health: maxHealth,
           maxHealth,
-          attackDamage: (isBoss ? 20 : baseAttackDamage) * multiplier
+          attackDamage: baseAttackDamage * multiplier
         };
-        if (enemy.type === "lightningBoss") {
+        if (enemy.type === "boss") {
+          scaledEnemy.ultimateWeapon = "carrotVolley";
+          scaledEnemy.ultimateTimer = 5;
+          scaledEnemy.ultimateDamage = 40 * multiplier;
+        } else if (enemy.type === "lightningBoss") {
           scaledEnemy.ultimateWeapon = "lightningSpear";
           scaledEnemy.ultimateTimer = 5;
         } else if (enemy.type === "gorillaEmperor") {
           scaledEnemy.ultimateWeapon = "monkeyHorn";
           scaledEnemy.ultimateTimer = 5;
+          scaledEnemy.summonHealth = 25 * multiplier;
+        } else if (enemy.type === "heavenlyHero") {
+          scaledEnemy.ultimateWeapon = "heavenlySword";
+          scaledEnemy.ultimateTimer = 5;
+          scaledEnemy.ultimateDamage = 18 * multiplier;
+        } else if (enemy.type === "stormKing") {
+          scaledEnemy.ultimateWeapon = "stormPole";
+          scaledEnemy.ultimateTimer = 5;
+          scaledEnemy.ultimateDamage = 90 * multiplier;
+        }
+        if (enemy.type === "dojoMaster") {
+          scaledEnemy.ultimateDamage = 85 * multiplier;
+          scaledEnemy.projectileDamage = 75 * multiplier;
+          scaledEnemy.ultimateWeapon = "godlikeFist";
+          scaledEnemy.ultimateTimer = 7;
         }
         return scaledEnemy;
       });
@@ -1251,6 +1353,7 @@
 
     function getWeaponEffectColor() {
       return weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
+        weapon.type === "fistes" ? "#f4fcff" :
         ["lightningSpear", "stormPole"].includes(weapon.type) ? "#75eaff" :
           weapon.type === "heroSword" ? "#a4e8ff" :
             weapon.type === "axe" ? "#ffe09a" :
@@ -1409,6 +1512,39 @@
         icon.lineTo(39, -36);
         icon.closePath();
         icon.fill();
+      } else if (item.type === "kunai") {
+        icon.lineWidth = 6;
+        icon.strokeStyle = wood;
+        icon.beginPath();
+        icon.moveTo(-26, 27);
+        icon.lineTo(20, -19);
+        icon.stroke();
+        icon.fillStyle = metal;
+        icon.beginPath();
+        icon.moveTo(14, -25);
+        icon.lineTo(43, -43);
+        icon.lineTo(31, -14);
+        icon.lineTo(18, -13);
+        icon.closePath();
+        icon.fill();
+      } else if (item.type === "combat") {
+        icon.fillStyle = metal;
+        icon.beginPath();
+        icon.arc(-12, 4, 17, 0, Math.PI * 2);
+        icon.arc(12, -6, 17, 0, Math.PI * 2);
+        icon.fill();
+      } else if (item.type === "fistes") {
+        icon.fillStyle = metal;
+        icon.beginPath();
+        icon.roundRect(-41, -18, 35, 38, 12);
+        icon.roundRect(6, -23, 35, 38, 12);
+        icon.fill();
+        icon.strokeStyle = unlocked ? "#fff" : dark;
+        icon.lineWidth = 3;
+        icon.beginPath();
+        icon.arc(-23, -10, 4, 0, Math.PI * 2);
+        icon.arc(24, -15, 4, 0, Math.PI * 2);
+        icon.stroke();
       }
       icon.restore();
     }
@@ -1926,18 +2062,32 @@
       coinsText.textContent = `Coins: ${coins}`;
       shardsText.textContent = `Heavenly Shards: ${heavenlyShards}`;
       weaponText.textContent = `Weapon: ${weapon.name} (${weapon.rarity})`;
-      const hasCombatAbility = weapon.type === "combat" || weapon.type === "stormPole";
+      const hasCombatAbility = ["combat", "stormPole", "fistes"].includes(weapon.type);
       combatAbilityChip.style.opacity = hasCombatAbility ? "1" : "0.45";
       combatAbilityChip.innerHTML = hasCombatAbility
-        ? weapon.type === "stormPole" ? "Q<br><strong>LIGHTNING RAIN</strong>" : "Q<br><strong>PUNCH BARRAGE</strong>"
+        ? weapon.type === "stormPole" ? "Q<br><strong>LIGHTNING RAIN</strong>" :
+          weapon.type === "fistes" ? "T<br><strong>FIST BARRAGE</strong>" : "Q<br><strong>PUNCH BARRAGE</strong>"
         : "Q<br><strong>LOCKED</strong>";
       combatAbilityButton.textContent = weapon.type === "stormPole" ? "RAIN" :
-        weapon.type === "combat" ? "PUNCHES" : "LOCKED";
+        weapon.type === "fistes" ? "BARRAGE" : weapon.type === "combat" ? "PUNCHES" : "LOCKED";
       combatAbilityButton.setAttribute("aria-label", weapon.type === "stormPole" ? "Use Lightning Rain" :
-        weapon.type === "combat" ? "Use Punch Barrage" : "Ability unavailable");
+        weapon.type === "fistes" ? "Use Fist Barrage" :
+          weapon.type === "combat" ? "Use Punch Barrage" : "Ability unavailable");
       ultimateText.textContent = weapon.rarity === "Common"
         ? "Ultimate: unavailable for Common weapons"
-        : `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 damage (R)`;
+        : weapon.type === "fistes"
+          ? `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 charge (hold R) · T barrage`
+          : `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 charge (R)`;
+      const ultimateReady = weapon.rarity !== "Common" && player.ultimateCharge >= 100;
+      if (weapon.type === "stormPole") {
+        ultimateText.textContent = ultimateReady
+          ? `Ultimate: Lightning Beam ready (${weapon.ultimateDamage} damage) (R)`
+          : `Ultimate: ${Math.floor(player.ultimateCharge)} / 100 charge (R)`;
+      }
+      mobileUltimateButton.classList.toggle("ready", ultimateReady);
+      mobileUltimateButton.setAttribute("aria-label", ultimateReady
+        ? "Use ultimate, ready"
+        : "Use ultimate, not ready");
       shopCoins.textContent = `Coins: ${coins}`;
       const healthUpgradeCost = 5 + healthUpgradeCount * 10;
       buyHealthButton.textContent = `Upgrade health (+10) — ${healthUpgradeCost} coins`;
@@ -2005,8 +2155,6 @@
             x: enemy.x, y: enemy.y - 12, life: 0.36, color:
               ["lightningSpear", "stormPole"].includes(weapon.type) ? "#75eaff" :
                 weapon.type === "heroSword" ? "#a4e8ff" :
-                  weapon.type === "fistes" ? "#fff" :
-                    weapon.type === "kunai" ? "#c7e4f2" :
                   weapon.type === "axe" ? "#ffe09a" :
                     weapon.type === "scythe" ? "#d9e1e8" : "#fff3c1"
           });
@@ -2206,6 +2354,14 @@
           }
         }
         applyDamage((enemy) => getEnemyHit(enemy, weapon.range, totalDamage), totalDamage);
+      } else if (weapon.type === "stormPole") {
+        const angle = Math.atan2(player.facingY, player.facingX);
+        projectiles.push({
+          x: player.x, y: player.y - 8,
+          vx: Math.cos(angle) * 560, vy: Math.sin(angle) * 560,
+          damage: weapon.damage, poisonDamage: weapon.poisonDamage,
+          type: "stormBolt", life: weapon.range / 560
+        });
       } else {
         applyDamage((enemy) => getEnemyHit(enemy, weapon.range, weapon.damage), weapon.damage);
         if (weapon.type === "heroSword") {
@@ -2265,7 +2421,6 @@
       cinematicFreeze = 0.55;
       cameraShake = 0.45;
       player.moving = false;
-      player.ultimateCharging = false;
       const ultimateNames = {
         whip: weapon.name === "Cloud Whipper" ? "CLOUD WHIPPER" : "WHIPPING STORM",
         sword: weapon.name === "Angelic Sword" ? "ANGEL WING SLASH" : "SWORDSTORM",
@@ -2275,14 +2430,38 @@
         axe: weapon.name === "Astral Pendulum" ? "HEAVENLY DOWNFALL" : "THUNDERING THROW",
         heroSword: weapon.heavenly ? "HEAVEN'S LADDER" : "HERO'S SKY-CLEAVING SLASH",
         lightningSpear: "TEMPEST OF A THOUSAND BOLTS",
-        monkeyHorn: "MONKEY STAMPEDE"
+        monkeyHorn: "MONKEY STAMPEDE",
+        fistes: "FIST OF THE HEAVENS",
+        combat: "GODLIKE FINISHER",
+        stormPole: "STORM KING'S JUDGMENT"
       };
       player.ultimateName = ultimateNames[weapon.type] || "ULTIMATE STRIKE";
       player.ultimateColor = weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
         ["lightningSpear", "stormPole"].includes(weapon.type) ? "#76edff" :
         weapon.type === "scythe" ? "#d7e0e8" :
           weapon.type === "axe" ? "#ffd070" :
-            weapon.type === "monkeyHorn" ? "#f2c65d" : "#d59bff";
+            weapon.type === "monkeyHorn" ? "#f2c65d" :
+              weapon.type === "fistes" ? "#fff" : "#d59bff";
+      if (weapon.type === "fistes") {
+        const hold = Math.min(1.2, Math.max(0, holdDuration));
+        player.ultimateSize = 1 + hold / 1.2 * 1.5;
+        const damage = Math.round(weapon.damage * (4 + hold * 2));
+        applyDamage((enemy) => getEnemyHit(enemy, 320 * player.ultimateSize, damage, -0.1), damage);
+        updateHud();
+        return;
+      }
+      if (weapon.type === "stormPole") {
+        applyDamage(
+          (enemy) => enemy.health > 0 && !enemy.dying ? weapon.ultimateDamage : 0,
+          weapon.ultimateDamage,
+          (enemy) => {
+            applyLightningEffects(enemy, 5);
+            lightningStrikes.push({ x: enemy.x, y: enemy.y, life: 0.8, beam: true });
+          }
+        );
+        updateHud();
+        return;
+      }
       if (weapon.type === "lightningSpear") {
         ultimateStormTime = 3.2;
         ultimateStormTimer = 0;
@@ -2310,6 +2489,8 @@
         "Heavenly Hero's Sword (HHS)": 75,
         Halos: 40
       };
+      const namedDamage = (name) =>
+        namedUltimateDamage[name] * rarityDamageMultipliers[weapon.rarity];
       if (weapon.type === "combat") {
         applyDamage((enemy) => Math.hypot(enemy.x - player.x, enemy.y - player.y) <= weapon.range * 2
           ? weapon.ultimateDamage : 0, weapon.ultimateDamage);
@@ -2317,14 +2498,14 @@
         return;
       }
       if (weapon.type === "kunai" || weapon.type === "bow") {
-        const damage = namedUltimateDamage[weapon.name] || weapon.damage * 3;
+        const damage = namedUltimateDamage[weapon.name] ? namedDamage(weapon.name) : weapon.damage * 3;
         applyDamage((enemy) => getEnemyHit(enemy, weapon.range * 1.5, damage, 0.1), damage);
         updateHud();
         return;
       }
       if (weapon.name === "Cloud Whipper" || weapon.name === "Angelic Sword" ||
           weapon.name === "Astral Pendulum" || weapon.name === "Heavenly Hero's Sword (HHS)") {
-        const damage = namedUltimateDamage[weapon.name];
+        const damage = namedDamage(weapon.name);
         applyDamage((enemy) => getEnemyHit(enemy, weapon.range * 2, damage, 0.1), damage);
         updateHud();
         return;
@@ -2341,6 +2522,10 @@
     }
 
     function useCombatMove() {
+      if (weapon.type === "fistes") {
+        startFistBarrage();
+        return;
+      }
       if (!isPlaying || !["combat", "stormPole"].includes(weapon.type) || player.attackCooldown > 0) return;
       player.attackCooldown = 0.8;
       player.attackAnimation = 0;
@@ -2708,26 +2893,6 @@
       ctx.moveTo(99, -4); ctx.lineTo(126, -12); ctx.lineTo(111, 10);
       ctx.stroke();
       ctx.restore();
-      if (enemy.ultimateCharging > 0) {
-        const charge = 1 - enemy.ultimateCharging / 0.85;
-        ctx.save();
-        ctx.globalAlpha = 0.45 + Math.sin(sceneTime * 24) * 0.2;
-        ctx.strokeStyle = auraColor;
-        ctx.shadowColor = auraColor;
-        ctx.shadowBlur = 20;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.arc(enemy.x, enemy.y + 3, 38 + charge * 45, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.textAlign = "center";
-        ctx.font = "900 12px system-ui";
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#182033";
-        ctx.strokeText("ULTIMATE", enemy.x, enemy.y - 91);
-        ctx.fillStyle = "#fff";
-        ctx.fillText("ULTIMATE", enemy.x, enemy.y - 91);
-        ctx.restore();
-      }
     }
 
     function drawLightningStrike(x, y, alpha = 1) {
@@ -3069,6 +3234,36 @@
         ctx.closePath();
         ctx.fill();
         ctx.restore();
+      } else if (weapon.type === "kunai") {
+        ctx.strokeStyle = "#795333";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-2, 8); ctx.lineTo(22, -16);
+        ctx.stroke();
+        ctx.fillStyle = weapon.heavenly ? "#ffe58b" : "#cbd8df";
+        ctx.beginPath();
+        ctx.moveTo(18, -13); ctx.lineTo(36, -30); ctx.lineTo(29, -7);
+        ctx.closePath();
+        ctx.fill();
+      } else if (weapon.type === "combat") {
+        ctx.fillStyle = "#f4c65e";
+        ctx.beginPath();
+        ctx.arc(2, 0, 9, 0, Math.PI * 2);
+        ctx.arc(18, -8, 8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (weapon.type === "fistes") {
+        ctx.fillStyle = "#fff";
+        ctx.strokeStyle = "#d6e8f4";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(12, -3, 8, 0, Math.PI * 2);
+        ctx.arc(26, -1, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillRect(6, 2, 14, 8);
+        ctx.fillRect(20, 3, 14, 8);
+        ctx.strokeRect(6, 2, 14, 8);
+        ctx.strokeRect(20, 3, 14, 8);
       }
       ctx.restore();
     }
@@ -3147,49 +3342,13 @@
         ctx.stroke();
         ctx.restore();
         ctx.save();
-        if (isUltimate && weapon.type === "heroSword") {
-          ctx.save();
-          ctx.globalAlpha *= 0.9;
-          ctx.shadowColor = "#fff0a3";
-          ctx.shadowBlur = 30;
-          for (const wing of [-1, 1]) {
-            ctx.strokeStyle = wing < 0 ? "#fff" : "#ffe89a";
-            ctx.lineWidth = wing < 0 ? 13 : 5;
-            ctx.beginPath();
-            ctx.moveTo(34, 8);
-            ctx.bezierCurveTo(105, -32 * wing, 174, -115 * wing, 300, -76 * wing);
-            ctx.bezierCurveTo(244, -18 * wing, 158, 16 * wing, 66, 20 * wing);
-            ctx.stroke();
-            ctx.lineWidth = 2;
-            for (let feather = 0; feather < 4; feather++) {
-              const x = 95 + feather * 38;
-              ctx.beginPath();
-              ctx.moveTo(x, 12 * wing);
-              ctx.lineTo(x + 33, -(26 + feather * 9) * wing);
-              ctx.stroke();
-            }
-          }
-          ctx.strokeStyle = "#fff5c3";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(242, -3, 54 + Math.sin(progress * Math.PI) * 18, -1.05, 1.05);
-          ctx.stroke();
-          ctx.fillStyle = "#fff";
-          for (let star = 0; star < 7; star++) {
-            const x = 90 + star * 34;
-            const y = Math.sin(progress * 13 + star * 1.7) * (22 + star * 5);
-            ctx.beginPath();
-            ctx.arc(x, y, star % 2 ? 2 : 3.5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        } else if (isUltimate) {
+        if (isUltimate) {
           ctx.globalAlpha *= 0.95;
           ctx.strokeStyle = "#fff0a3";
           ctx.lineWidth = 22;
           ctx.beginPath();
           ctx.moveTo(28, 12);
-          ctx.bezierCurveTo(100, -78, 195, -52, 440, -8);
+          ctx.bezierCurveTo(100, -78, 195, -52, isUltimate ? 440 : 265, -8);
           ctx.stroke();
           ctx.strokeStyle = "#fff";
           ctx.lineWidth = 3;
@@ -3304,28 +3463,16 @@
           ctx.globalAlpha *= 0.85;
           for (let bolt = 0; bolt < 5; bolt++) {
             const bx = -190 + bolt * 96;
-            for (const [stroke, width] of [["#61dfff", 12], ["#fff", 3]]) {
-              ctx.strokeStyle = stroke;
-              ctx.lineWidth = width;
-              ctx.beginPath();
-              ctx.moveTo(bx + 10, -175);
-              ctx.lineTo(bx - 3, -125);
-              ctx.lineTo(bx + 11, -94);
-              ctx.lineTo(bx - 12, -34);
-              ctx.lineTo(bx, 28);
-              ctx.stroke();
-            }
-            ctx.fillStyle = "#fff3a1";
+            ctx.strokeStyle = bolt % 2 ? "#79eaff" : "#fff3a1";
+            ctx.lineWidth = 6;
             ctx.beginPath();
-            ctx.arc(bx, 24, 6 + Math.sin(progress * Math.PI) * 4, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(bx + 10, -145);
+            ctx.lineTo(bx - 3, -95);
+            ctx.lineTo(bx + 11, -74);
+            ctx.lineTo(bx - 12, -24);
+            ctx.lineTo(bx, 18);
+            ctx.stroke();
           }
-          ctx.globalAlpha *= 0.45;
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.ellipse(70, 24, 250, 32 + Math.sin(progress * Math.PI) * 25, 0, 0, Math.PI * 2);
-          ctx.stroke();
         }
       } else if (weapon.type === "bow") {
         ctx.rotate(-0.1 * side);
@@ -3361,6 +3508,55 @@
             ctx.fill();
           }
         }
+      } else if (weapon.type === "kunai") {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isUltimate ? 8 : 4;
+        for (let halo = 0; halo < (isUltimate ? 8 : 1); halo++) {
+          ctx.save();
+          ctx.rotate(halo * Math.PI / 4 + progress * 0.5);
+          ctx.beginPath();
+          ctx.arc(30 + halo * 12, 0, 12, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (weapon.type === "combat") {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isUltimate ? 14 : 8;
+        ctx.beginPath();
+        ctx.arc(58 + Math.sin(progress * Math.PI) * 55, -4, isUltimate ? 120 : 42,
+          -0.85, 0.85);
+        ctx.stroke();
+      } else if (weapon.type === "fistes") {
+        const scale = isUltimate ? player.ultimateSize : 1;
+        const travel = isUltimate ? progress * 300 : Math.sin(progress * Math.PI) * 28;
+        ctx.save();
+        ctx.translate(22 + travel, -5 - Math.sin(progress * Math.PI) * 14);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = isUltimate ? "#f8fdff" : "#dceaf2";
+        ctx.lineWidth = isUltimate ? 38 : 17;
+        ctx.beginPath();
+        ctx.moveTo(-30, 2);
+        ctx.lineTo(5, 0);
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.shadowColor = "#fff";
+        ctx.shadowBlur = isUltimate ? 34 : 14;
+        ctx.beginPath();
+        ctx.roundRect(0, -21, isUltimate ? 88 : 37, 42, 16);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#bad4e3";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        if (isUltimate) {
+          ctx.globalAlpha *= 0.6;
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.arc(20, 0, 62 + progress * 100, -0.75, 0.75);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -3619,13 +3815,28 @@
       const actionProgress = Math.max(0, Math.min(1, 1 - actionRemaining / actionDuration));
       const lunge = actionRemaining > 0 ? Math.sin(actionProgress * Math.PI) : 0;
       ctx.save();
+      if (player.ultimateCharging && weapon.type === "fistes") {
+        ctx.save();
+        ctx.globalAlpha = 0.55 + player.ultimateHoldDuration / 2.4;
+        ctx.strokeStyle = "#fff";
+        ctx.shadowColor = "#dff9ff";
+        ctx.shadowBlur = 12 + player.ultimateHoldDuration * 16;
+        ctx.lineWidth = 3 + player.ultimateHoldDuration * 2;
+        ctx.beginPath();
+        ctx.arc(x, y - 8, 24 + player.ultimateHoldDuration * 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.font = "900 12px system-ui";
+        ctx.fillStyle = "#fff";
+        ctx.fillText("CHARGING", x, y - 51);
+        ctx.restore();
+      }
+      drawCombatMoveAnimation();
       if (player.attackAnimation > 0 || player.ultimateAnimation > 0) {
         const isUltimate = player.ultimateAnimation > 0;
         const duration = isUltimate ? ultimateCinematicDuration : 0.24;
         const remaining = isUltimate ? player.ultimateAnimation : player.attackAnimation;
-        const progress = player.ultimateCharging
-          ? Math.min(1, player.ultimateHoldDuration / 1.2)
-          : Math.max(0, Math.min(1, 1 - remaining / duration));
+        const progress = Math.max(0, Math.min(1, 1 - remaining / duration));
         ctx.globalAlpha = isUltimate ? 1 : Math.min(1, 0.35 + Math.sin(progress * Math.PI) * 0.8);
         drawWeaponSwing(isUltimate, progress);
       }
@@ -3645,6 +3856,46 @@
       ctx.beginPath();
       ctx.ellipse(0, 22, 19, 6, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.save();
+      ctx.translate(-facing * 2, 1);
+      const cape = ctx.createLinearGradient(-18, -5, 18, 22);
+      cape.addColorStop(0, weapon.heavenly || weapon.type === "combat" ? "#fff3a1" : "#9b4ec9");
+      cape.addColorStop(1, weapon.heavenly || weapon.type === "combat" ? "#d79a35" : "#4f2b78");
+      ctx.fillStyle = cape;
+      ctx.strokeStyle = "#fff6";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-12, -3);
+      ctx.quadraticCurveTo(-facing * 28, 2 + run * 4, -facing * 22, 22);
+      ctx.quadraticCurveTo(0, 27 + run * 3, 12, 14);
+      ctx.lineTo(10, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      if (weapon.heavenly || weapon.type === "combat") {
+        ctx.save();
+        ctx.translate(0, -6);
+        drawFeatheredWings(sceneTime, 0.72, true);
+        ctx.restore();
+      }
+      if (weapon.heavenly || weapon.type === "combat") {
+        ctx.save();
+        ctx.translate(0, -6);
+        ctx.strokeStyle = "#ffe58b";
+        ctx.shadowColor = "#fff0aa";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, -25, 23 + Math.sin(sceneTime * 3) * 2, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-13, -2); ctx.quadraticCurveTo(-40, -20, -32, 6);
+        ctx.moveTo(13, -2); ctx.quadraticCurveTo(40, -20, 32, 6);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (player.ultimateCharge >= 100 && weapon.rarity !== "Common") {
         const auraColor = ["lightningSpear", "stormPole"].includes(weapon.type) ? "#76edff" :
           weapon.type === "scythe" ? "#d7e0e8" :
@@ -4390,6 +4641,25 @@
         ctx.arc(0, 0, 55 + Math.sin(animation) * 3, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
+        if (enemy.ultimateCharging > 0) {
+          const charge = 1 - enemy.ultimateCharging / 0.85;
+          ctx.save();
+          ctx.globalAlpha = 0.55 + charge * 0.45;
+          ctx.strokeStyle = "#fff6a6";
+          ctx.shadowColor = "#fff1a0";
+          ctx.shadowBlur = 12 + charge * 18;
+          ctx.lineWidth = 3 + charge * 4;
+          ctx.setLineDash([6, 8]);
+          ctx.beginPath();
+          ctx.arc(enemy.x, enemy.y - 8, 48 + charge * 18, -Math.PI / 2, Math.PI * 1.5);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.textAlign = "center";
+          ctx.font = "900 12px system-ui";
+          ctx.fillStyle = "#fff8d2";
+          ctx.fillText("ULTIMATE", enemy.x, enemy.y - (isStormKing ? 112 : 76));
+          ctx.restore();
+        }
       }
       if (enemy.dying) {
         const pit = ctx.createRadialGradient(enemy.x, enemy.y + 16, 2, enemy.x, enemy.y + 16, 44);
@@ -4923,7 +5193,10 @@
           ctx.restore();
           continue;
         }
-        ctx.fillStyle = projectile.type === "arrow" ? "#68452d" :
+        ctx.fillStyle = projectile.type === "stormBolt" ? "#74efff" :
+          projectile.type === "godlikeFist" ? "#ffe58b" :
+          projectile.heavenly || projectile.type === "heavenlyArrow" || projectile.type === "kunai" ? "#ffe58b" :
+          projectile.type === "arrow" ? "#68452d" :
           projectile.type === "lightning" ? "#66ecff" : "#ee8d32";
         if (projectile.type === "godlikeFist") {
           ctx.shadowColor = "#ffd76b";
@@ -5012,28 +5285,71 @@
     }
 
     function unleashBossUltimate(enemy) {
-      if (enemy.ultimateWeapon === "lightningSpear") {
-        const aimAngle = Math.atan2(player.y - enemy.y, player.x - enemy.x);
-        for (const spread of [-0.28, 0, 0.28]) {
+      const aimAngle = Math.atan2(player.y - enemy.y, player.x - enemy.x);
+      if (enemy.ultimateWeapon === "carrotVolley") {
+        for (const spread of [-0.64, -0.32, 0, 0.32, 0.64]) {
+          const angle = aimAngle + spread;
+          projectiles.push({
+            x: enemy.x, y: enemy.y - 15,
+            vx: Math.cos(angle) * 185,
+            vy: Math.sin(angle) * 185,
+            damage: enemy.ultimateDamage,
+            type: "carrot",
+            life: 4
+          });
+        }
+      } else if (enemy.ultimateWeapon === "lightningSpear" || enemy.ultimateWeapon === "stormPole") {
+        const spreads = enemy.ultimateWeapon === "stormPole"
+          ? [-0.5, -0.25, 0, 0.25, 0.5]
+          : [-0.28, 0, 0.28];
+        for (const spread of spreads) {
           const angle = aimAngle + spread;
           projectiles.push({
             x: enemy.x, y: enemy.y - 15,
             vx: Math.cos(angle) * 220,
             vy: Math.sin(angle) * 220,
-            damage: enemy.attackDamage,
+            damage: enemy.ultimateDamage ?? enemy.attackDamage,
             type: "lightning",
             life: 4
           });
         }
+      } else if (enemy.ultimateWeapon === "heavenlySword") {
+        for (const spread of [-0.2, 0, 0.2]) {
+          const angle = aimAngle + spread;
+          projectiles.push({
+            x: enemy.x, y: enemy.y - 15,
+            vx: Math.cos(angle) * 210,
+            vy: Math.sin(angle) * 210,
+            damage: enemy.ultimateDamage ?? enemy.attackDamage,
+            type: "heavenlyArrow",
+            heavenly: true,
+            life: 4
+          });
+        }
+      } else if (enemy.ultimateWeapon === "godlikeFist") {
+        impactEffects.push({ x: enemy.x, y: enemy.y - 18, life: 0.5, color: "#ffe58b" });
+        cameraShake = Math.max(cameraShake, 0.3);
+        if (Math.hypot(player.x - enemy.x, player.y - enemy.y) < 190) {
+          takeHit(enemy.ultimateDamage);
+        } else {
+          projectiles.push({
+            x: enemy.x, y: enemy.y - 15,
+            vx: Math.cos(aimAngle) * 205,
+            vy: Math.sin(aimAngle) * 205,
+            damage: enemy.ultimateDamage,
+            type: "godlikeFist",
+            life: 3
+          });
+        }
       } else if (enemy.ultimateWeapon === "monkeyHorn") {
         const monkeyCount = enemies.filter((item) => item.type === "monkey").length;
-        const bossScale = 4 ** (chapter - 1);
+        const bossMultiplier = 4 ** 2;
         for (let monkey = 0; monkey < Math.min(3, 6 - monkeyCount); monkey++) {
           enemies.push({
             x: enemy.x + (monkey - 1) * 32,
             y: enemy.y + 12,
-            health: 25 * bossScale,
-            maxHealth: 25 * bossScale,
+            health: enemy.summonHealth ?? 25 * bossMultiplier,
+            maxHealth: enemy.summonHealth ?? 25 * bossMultiplier,
             type: "monkey",
             attackDamage: enemy.attackDamage * 0.25
           });
@@ -5048,10 +5364,27 @@
         enemy.animationTime = (enemy.animationTime || 0) +
           delta * (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing"].includes(enemy.type) ? 7 : 10);
         enemy.hitFlash = Math.max(0, (enemy.hitFlash || 0) - delta);
+        enemy.attackPose = Math.max(0, (enemy.attackPose || 0) - delta * 3.2);
+        const stunned = enemy.stunTimer > 0;
         const dx = player.x - enemy.x;
         const dy = player.y - enemy.y;
         const distance = Math.hypot(dx, dy) || 1;
         enemy.facing = dx >= 0 ? 1 : -1;
+        if (enemy.ultimateWeapon) {
+          enemy.ultimateTimer -= delta;
+          if (enemy.ultimateTimer <= 0 && !enemy.ultimateCharging) {
+            enemy.ultimateCharging = 0.85;
+          }
+          if (enemy.ultimateCharging > 0) {
+            enemy.ultimateCharging -= delta;
+            if (enemy.ultimateCharging <= 0) {
+              unleashBossUltimate(enemy);
+              enemy.ultimateTimer = 14;
+              enemy.ultimateCharging = 0;
+              if (gameEnded) return;
+            }
+          }
+        }
         const isRanged = ["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing"].includes(enemy.type);
         const speed = enemy.type === "dojoMaster" ? 42 : isRanged ? 28 : enemy.type === "big" ? 38 :
           enemy.type === "armoredGorilla" || enemy.type === "gorillaEmperor" ? 30 :
@@ -5066,20 +5399,13 @@
         if (stunned) continue;
         if (["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing"].includes(enemy.type)) {
           enemy.attackTimer -= delta;
-          if (enemy.type === "dojoMaster") enemy.ultimateTimer -= delta;
           if (enemy.attackTimer <= 0) {
             enemy.attackPose = 1;
             const aimX = player.x - enemy.x;
             const aimY = player.y - enemy.y;
             const aimLength = Math.hypot(aimX, aimY) || 1;
             if (enemy.type === "dojoMaster") {
-              if (enemy.ultimateTimer <= 0) {
-                if (distance < 190) takeHit(85);
-                impactEffects.push({ x: enemy.x, y: enemy.y - 18, life: 0.36, color: "#ffe58b" });
-                cameraShake = Math.max(cameraShake, 0.3);
-                enemy.ultimateTimer = 8;
-                enemy.attackTimer = 2.8;
-              } else if (distance < 82) {
+              if (distance < 82) {
                 takeHit(enemy.attackDamage);
                 impactEffects.push({ x: player.x, y: player.y - 12, life: 0.36, color: "#ffe58b" });
                 enemy.attackTimer = 1.5;
@@ -5087,7 +5413,7 @@
                 projectiles.push({
                   x: enemy.x, y: enemy.y - 15,
                   vx: aimX / aimLength * 205, vy: aimY / aimLength * 205,
-                  damage: 75, type: "godlikeFist", life: 3
+                  damage: enemy.projectileDamage, type: "godlikeFist", life: 3
                 });
                 enemy.attackTimer = 2.5;
               }
@@ -5097,7 +5423,8 @@
                 x: enemy.x, y: enemy.y - 15,
                 vx: aimX / aimLength * (isLightning ? 155 : enemy.type === "heavenlyBow" ? 190 : 145),
                 vy: aimY / aimLength * (isLightning ? 155 : enemy.type === "heavenlyBow" ? 190 : 145),
-                damage: isLightning || enemy.type === "heavenlyBow" ? enemy.attackDamage : 20,
+                damage: isLightning || enemy.type === "heavenlyBow" || enemy.type === "boss"
+                  ? enemy.attackDamage : 20,
                 type: enemy.type === "heavenlyBow" ? "heavenlyArrow" : isLightning ? "lightning" : "carrot",
                 life: 4
               });
@@ -5114,8 +5441,8 @@
               enemies.push({
                 x: enemy.x + (monkey ? 30 : -30),
                 y: enemy.y + 12,
-                health: 25 * (4 ** (chapter - 1)),
-                maxHealth: 25 * (4 ** (chapter - 1)),
+                health: enemy.summonHealth ?? 25 * (4 ** 2),
+                maxHealth: enemy.summonHealth ?? 25 * (4 ** 2),
                 type: "monkey",
                 attackDamage: enemy.attackDamage * 0.25
               });
@@ -5152,7 +5479,7 @@
           monkey.x += dx / distance * 105 * delta;
           monkey.y = Math.max(391, monkey.y + dy / distance * 105 * delta);
         } else if (monkey.attackTimer <= 0) {
-          defeatEnemy(target, monkey.damage);
+          defeatEnemy(target, monkey.damage ?? 15);
           impactEffects.push({ x: target.x, y: target.y - 12, life: 0.36, color: "#b9ef70" });
           enemies = enemies.filter((enemy) => enemy.health > 0 || enemy.dying);
           monkey.attackTimer = 0.8;
@@ -5170,44 +5497,7 @@
         projectile.x += projectile.vx * delta;
         projectile.y += projectile.vy * delta;
         projectile.life -= delta;
-        if (projectile.type === "kunai") {
-          projectile.age += delta;
-          const target = enemies.find((enemy) => enemy.health > 0 && !enemy.dying &&
-            !projectile.hitEnemies.has(enemy) &&
-            Math.hypot(enemy.x - projectile.x, enemy.y - projectile.y) <
-              (["boss", "lightningBoss", "gorillaEmperor"].includes(enemy.type) ? 48 : 26));
-          if (target) {
-            projectile.hitEnemies.add(target);
-            defeatEnemy(target, projectile.damage);
-            impactEffects.push({ x: target.x, y: target.y - 12, life: 0.36, color: "#c7e4f2" });
-            enemies = enemies.filter((enemy) => enemy.health > 0 || enemy.dying);
-            if (!enemies.length) completeWave();
-            updateHud();
-            if (!isPlaying) return false;
-          }
-          if (projectile.age >= 0.55 || projectile.x < 0 || projectile.x > canvas.width ||
-            projectile.y < 0 || projectile.y > canvas.height) projectile.returning = true;
-          if (projectile.returning) {
-            const dx = player.x - projectile.x;
-            const dy = player.y - projectile.y;
-            const distance = Math.hypot(dx, dy) || 1;
-            if (distance < 20) return false;
-            projectile.vx = dx / distance * 420;
-            projectile.vy = dy / distance * 420;
-          }
-        } else if (projectile.type === "kunaiRain") {
-          const target = projectile.target;
-          if (!target || target.health <= 0 || target.dying) return false;
-          const targetRadius = ["boss", "lightningBoss", "gorillaEmperor"].includes(target.type) ? 48 : 26;
-          if (Math.hypot(target.x - projectile.x, target.y - projectile.y) < targetRadius) {
-            defeatEnemy(target, projectile.damage);
-            impactEffects.push({ x: target.x, y: target.y - 12, life: 0.36, color: "#c7e4f2" });
-            enemies = enemies.filter((enemy) => enemy.health > 0 || enemy.dying);
-            if (!enemies.length) completeWave();
-            updateHud();
-            return false;
-          }
-        } else if (projectile.type === "heroSlash") {
+        if (projectile.type === "heroSlash") {
           projectile.phase += delta * 12;
           const target = enemies.find((enemy) => enemy.health > 0 && !enemy.dying &&
             !projectile.hitEnemies.has(enemy) &&
@@ -5280,6 +5570,16 @@
       player.attackCooldown = Math.max(0, player.attackCooldown - delta);
       player.attackAnimation = Math.max(0, player.attackAnimation - delta);
       player.ultimateAnimation = Math.max(0, player.ultimateAnimation - delta);
+      if (player.ultimateAnimation === 0) player.ultimateSize = 1;
+      if (player.ultimateCharging && weapon.type === "fistes") {
+        player.ultimateHoldDuration = Math.min(1.2, player.ultimateHoldDuration + delta);
+        player.ultimateSize = 1 + player.ultimateHoldDuration / 1.2 * 1.5;
+      }
+      player.combatMoveAnimation = Math.max(0, player.combatMoveAnimation - delta);
+      punchBarrageEffects = punchBarrageEffects.filter((effect) => {
+        effect.life -= delta;
+        return effect.life > 0;
+      });
       player.hitCooldown = Math.max(0, player.hitCooldown - delta);
       cinematicFreeze = Math.max(0, cinematicFreeze - delta);
       updateCutscenes(delta);
@@ -5342,11 +5642,11 @@
         player.x = Math.max(24, Math.min(canvas.width - 24, player.x + dx / length * player.speed * delta));
         player.y = Math.max(391, Math.min(canvas.height - 30, player.y + dy / length * player.speed * delta));
         updateHealthDrop(delta);
+        updateFistBarrage(delta);
         updateEnemies(delta);
         updateAlliedMonkeys(delta);
         updateProjectiles(delta);
         updateUltimateStorm(delta);
-        updateFistBarrage(delta);
       }
       draw(delta);
       requestAnimationFrame(frame);
@@ -5356,19 +5656,21 @@
       wave = number;
       sceneTheme = chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" :
         chapter === 3 ? "jungle" : chapter >= 4 ? "heavenly" : "meadow";
-      enemies = createWaveEnemies(wave);
+      enemies = scaleWaveEnemies(wave, createWaveEnemies(wave));
       alliedMonkeys = [];
       projectiles = [];
       lightningStrikes = [];
       punchBarrageEffects = [];
       player.combatMoveAnimation = 0;
-      ultimateStormTime = 0;
-      player.x = 480;
-      player.y = 391;
-      player.barrageHitsRemaining = 0;
       player.ultimateCharging = false;
       player.ultimateHoldDuration = 0;
       player.ultimateSize = 1;
+      player.barrageHitsRemaining = 0;
+      player.barrageTimer = 0;
+      player.barrageCooldown = 0;
+      ultimateStormTime = 0;
+      player.x = 480;
+      player.y = 391;
       if (refillHealth) player.health = player.maxHealth;
       player.hitCooldown = 0;
       isPlaying = true;
@@ -5385,33 +5687,27 @@
     function drawRollWheel(rotation) {
       const options = getRollTable().filter((item) => item.chance > 0);
       const center = wheelCanvas.width / 2;
-      const radius = center - 13;
+      const radius = center - 5;
       wheelCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
       wheelCtx.save();
       wheelCtx.translate(center, center);
       wheelCtx.rotate(rotation);
-      wheelCtx.shadowColor = "#0e203c88";
-      wheelCtx.shadowBlur = 12;
       let start = -Math.PI / 2;
       for (const option of options) {
         const end = start + option.chance / 100 * Math.PI * 2;
         const item = weapons.find((entry) => entry.name === option.name);
-        const colors = item.rarity === "Common" ? ["#c4ccd5", "#687687"] :
-          item.rarity === "Rare" ? ["#8dd8ff", "#24529b"] :
-            item.rarity === "Legendary" ? ["#fff0a0", "#a94f0b"] : ["#e2a8ff", "#54298f"];
         wheelCtx.beginPath();
         wheelCtx.moveTo(0, 0);
         wheelCtx.arc(0, 0, radius, start, end);
         wheelCtx.closePath();
-        wheelCtx.fillStyle = item.rarity === "Common" ? "#858b92" :
-          item.rarity === "Rare" ? "#337fca" : "#8a45ba";
+        const segment = wheelCtx.createLinearGradient(0, -radius, 0, radius);
+        segment.addColorStop(0, "#ffffff66");
+        segment.addColorStop(0.28, rarityColors[item.rarity]);
+        segment.addColorStop(1, "#10182b88");
+        wheelCtx.fillStyle = segment;
         wheelCtx.fill();
-        wheelCtx.shadowBlur = 0;
-        wheelCtx.strokeStyle = "#fff9";
-        wheelCtx.lineWidth = 2.5;
-        wheelCtx.stroke();
-        wheelCtx.strokeStyle = "#13233c55";
-        wheelCtx.lineWidth = 0.75;
+        wheelCtx.strokeStyle = "#fff";
+        wheelCtx.lineWidth = 2;
         wheelCtx.stroke();
         const middle = (start + end) / 2;
         const label = item.name === "Bow and Arrow" ? "Bow" :
@@ -5419,49 +5715,46 @@
         wheelCtx.save();
         wheelCtx.rotate(middle);
         wheelCtx.translate(radius * 0.58, 0);
-        wheelCtx.shadowColor = "#101b32";
-        wheelCtx.shadowBlur = 3;
         wheelCtx.fillStyle = "#fff";
-        wheelCtx.font = option.chance < 12 ? "800 9px system-ui" : "800 11px system-ui";
+        wheelCtx.font = option.chance < 15 ? "bold 10px system-ui" : "bold 12px system-ui";
         wheelCtx.textAlign = "center";
         wheelCtx.textBaseline = "middle";
-        wheelCtx.fillText(label, 0, 0, radius * 0.64);
-        wheelCtx.shadowBlur = 0;
-        wheelCtx.fillStyle = "#fff";
-        wheelCtx.beginPath();
-        wheelCtx.moveTo(radius * 0.21, 0);
-        wheelCtx.lineTo(radius * 0.25, -3);
-        wheelCtx.lineTo(radius * 0.29, 0);
-        wheelCtx.lineTo(radius * 0.25, 3);
-        wheelCtx.closePath();
-        wheelCtx.fill();
+        wheelCtx.fillText(label, 0, 0, radius * 0.75);
         wheelCtx.restore();
         start = end;
       }
-      wheelCtx.shadowBlur = 0;
       wheelCtx.beginPath();
       wheelCtx.arc(0, 0, radius - 3, 0, Math.PI * 2);
-      wheelCtx.strokeStyle = "#fff9";
-      wheelCtx.lineWidth = 1.5;
+      wheelCtx.strokeStyle = "#fff8df";
+      wheelCtx.lineWidth = 3;
       wheelCtx.stroke();
       wheelCtx.beginPath();
-      wheelCtx.arc(0, 0, 23, 0, Math.PI * 2);
-      const hub = wheelCtx.createRadialGradient(-7, -8, 2, 0, 0, 24);
-      hub.addColorStop(0, "#fff9d8");
-      hub.addColorStop(0.5, "#f5c55e");
-      hub.addColorStop(1, "#93531b");
+      wheelCtx.arc(0, 0, radius - 9, 0, Math.PI * 2);
+      wheelCtx.strokeStyle = "#17233b88";
+      wheelCtx.lineWidth = 2;
+      wheelCtx.stroke();
+      wheelCtx.beginPath();
+      wheelCtx.arc(0, 0, 24, 0, Math.PI * 2);
+      wheelCtx.fillStyle = "#d4942a";
+      wheelCtx.fill();
+      wheelCtx.strokeStyle = "#fff2bf";
+      wheelCtx.lineWidth = 3;
+      wheelCtx.stroke();
+      wheelCtx.beginPath();
+      wheelCtx.arc(0, 0, 18, 0, Math.PI * 2);
+      const hub = wheelCtx.createRadialGradient(-5, -7, 2, 0, 0, 19);
+      hub.addColorStop(0, "#ffffff");
+      hub.addColorStop(0.5, "#e5f4fb");
+      hub.addColorStop(1, "#8da9bb");
       wheelCtx.fillStyle = hub;
       wheelCtx.fill();
-      wheelCtx.strokeStyle = "#fff";
-      wheelCtx.lineWidth = 2.5;
+      wheelCtx.strokeStyle = "#30445a";
+      wheelCtx.lineWidth = 2;
       wheelCtx.stroke();
-      wheelCtx.fillStyle = "#fff";
-      wheelCtx.shadowColor = "#a85d13";
-      wheelCtx.shadowBlur = 4;
-      wheelCtx.font = "900 10px system-ui";
-      wheelCtx.textAlign = "center";
-      wheelCtx.textBaseline = "middle";
-      wheelCtx.fillText("ROLL", 0, 1);
+      wheelCtx.beginPath();
+      wheelCtx.arc(0, 0, 5, 0, Math.PI * 2);
+      wheelCtx.fillStyle = "#d59428";
+      wheelCtx.fill();
       wheelCtx.restore();
     }
 
@@ -5474,23 +5767,29 @@
         "Base Scythe": "Sweeps a crescent blade through nearby enemies; its ultimate spins in a circle.",
         "Double-Sided Axe": "Chops forward with both axe blades; its ultimate throws the axe.",
         "Hero's Sword": "A sword slash hits close enemies and launches a flying blue air slash through enemies.",
-        "Lightning Queen's Spear": "A spear hit deals 20 damage plus a 20-damage lightning bolt. Its ultimate rains 5-damage lightning bolts.",
-        "Monkey Horn": "Blow the horn to call monkey allies. Its ultimate summons three monkeys to fight beside you."
+        "Lightning Queen's Spear": `A spear hit deals ${item.damage} damage plus a ${item.lightningDamage}-damage lightning bolt. Its ultimate rains lightning bolts.`,
+        "Monkey Horn": "Blow the horn to call monkey allies. Its ultimate summons three monkeys to fight beside you.",
+        "Lightning Pole": `M1 fires a ${item.damage}-damage lightning bolt with ${item.poisonDamage} poison damage. Q calls ${item.abilityDamage}-damage lightning beams. R fires a ${item.ultimateDamage}-damage sky beam with stun and poison.`,
+        "Godlike Combat": `M1 strikes for ${item.damage} damage. Q unleashes a barrage of golden punches for ${item.abilityDamage} damage. R delivers the Godlike Finisher for ${item.ultimateDamage} damage.`,
+        Fistes: `M1 punches for ${item.damage} damage. Hold R to charge a heavenly punch up to ${item.damage * 6} damage; T unleashes a five-hit barrage.`
       };
-      return descriptions[item.name];
+      return descriptions[item.name] ||
+        `${item.name} deals ${item.damage} damage per hit and has a ${item.rarity} ultimate.`;
     }
 
     function showWeaponReveal() {
       weaponRevealTitle.textContent = weapon.name;
       weaponRevealRarity.textContent = weapon.rarity;
       weaponRevealRarity.className = `rarity-${weapon.rarity.toLowerCase()}`;
-      weaponRevealDamage.textContent = weapon.type === "lightningSpear"
-        ? "Damage: 20 spear + 20 lightning"
+      weaponRevealDamage.textContent = weapon.type === "stormPole"
+        ? `M1: ${weapon.damage} lightning + ${weapon.poisonDamage} poison · Q: ${weapon.abilityDamage} damage · R: ${weapon.ultimateDamage} beam damage`
+        : weapon.type === "lightningSpear"
+        ? `Damage: ${weapon.damage} spear + ${weapon.lightningDamage} lightning`
         : weapon.type === "heroSword"
           ? `Damage: ${weapon.damage} sword slash + ${weapon.airDamage} air slash`
           : weapon.type === "fistes"
-            ? `Damage: ${weapon.damage} per air punch; ${weapon.damage * 1.25} per barrage punch`
-            : `Damage: ${weapon.damage} per hit`;
+            ? `M1: ${weapon.damage} · R: up to ${weapon.damage * 6} · T: five hits of ${Math.round(weapon.damage * 1.25)}`
+          : `Damage: ${weapon.damage} per hit`;
       weaponRevealEffect.textContent = weaponEffectDescription(weapon);
       weaponRevealContinue.textContent = chapter === 2
         ? `Continue to Storm City wave ${wave + 1}`
@@ -5729,29 +6028,44 @@
       }
       if (key === "r" && isPlaying) {
         event.preventDefault();
-        if (!event.repeat) {
-          if (weapon.type === "fistes") {
-            if (player.ultimateCharge >= 100 && player.attackCooldown <= 0) {
-              player.ultimateCharging = true;
-              player.ultimateHoldDuration = 0;
-              player.ultimateSize = 1;
-            }
-          } else {
-            useUltimate();
+        if (weapon.type === "fistes") {
+          if (!event.repeat && player.ultimateCharge >= 100 && player.attackCooldown <= 0) {
+            player.ultimateCharging = true;
+            player.ultimateHoldDuration = 0;
           }
+        } else if (!event.repeat) {
+          useUltimate();
         }
       }
-      if (key === "t" && isPlaying && !event.repeat) {
+      if (key === "t" && isPlaying && weapon.type === "fistes") {
         event.preventDefault();
-        startFistBarrage();
+        if (!event.repeat) startFistBarrage();
       }
       if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
         event.preventDefault();
         heldKeys.add(key);
       }
     });
-    document.addEventListener("keyup", (event) => heldKeys.delete(event.key.toLowerCase()));
-    window.addEventListener("blur", () => heldKeys.clear());
+    document.addEventListener("keyup", (event) => {
+      const key = event.key.toLowerCase();
+      heldKeys.delete(key);
+      if (key === "r" && player.ultimateCharging) {
+        const holdDuration = player.ultimateHoldDuration;
+        player.ultimateCharging = false;
+        player.ultimateHoldDuration = 0;
+        useUltimate(holdDuration);
+      }
+    });
+    window.addEventListener("blur", () => {
+      heldKeys.clear();
+      player.ultimateCharging = false;
+      player.ultimateHoldDuration = 0;
+      player.ultimateSize = 1;
+    });
+    document.querySelector(".game").addEventListener("click", (event) => {
+      if (event.target.closest("button, input, a")) return;
+      attack();
+    });
     const directionKeys = { up: "w", down: "s", left: "a", right: "d" };
     for (const button of document.querySelectorAll("[data-direction]")) {
       const key = directionKeys[button.dataset.direction];
