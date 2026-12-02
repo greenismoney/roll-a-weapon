@@ -724,6 +724,24 @@
               <button type="button" class="map-node" data-map-stage="14" style="--map-x:94%;--map-y:24%" aria-label="Ice King's Keep">
                 <span class="map-node-number">14</span><span class="map-node-mark"></span>
               </button>
+              <button type="button" class="map-node" data-map-stage="15" style="--map-x:20%;--map-y:58%" aria-label="Ocean, Sunlight Zone">
+                <span class="map-node-number">15</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="16" style="--map-x:34%;--map-y:68%" aria-label="Ocean, Twilight Zone">
+                <span class="map-node-number">16</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="17" style="--map-x:49%;--map-y:72%" aria-label="Ocean, Midnight Zone">
+                <span class="map-node-number">17</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="18" style="--map-x:66%;--map-y:76%" aria-label="Ocean, Abyss">
+                <span class="map-node-number">18</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="19" style="--map-x:82%;--map-y:82%" aria-label="Ocean, Hadal Zone">
+                <span class="map-node-number">19</span><span class="map-node-mark"></span>
+              </button>
+              <button type="button" class="map-node" data-map-stage="20" style="--map-x:76%;--map-y:89%" aria-label="Ocean Floor, Ocean King's Palace">
+                <span class="map-node-number">20</span><span class="map-node-mark"></span>
+              </button>
             </div>
             <aside class="map-destination" aria-live="polite">
               <p class="map-destination-status" id="mapDestinationStatus"></p>
@@ -975,6 +993,7 @@
       x: 480, y: 391, name: "", speed: 220, health: 100, maxHealth: 100,
       facingX: 1, facingY: 0, attackCooldown: 0, attackAnimation: 0,
       hitCooldown: 0, ultimateCharge: 0, ultimateAnimation: 0,
+      combatMoveCooldown: 0, combatCooldownDisplay: 0,
       ultimateName: "", ultimateColor: "#bd71e8", ultimateCharging: false,
       ultimateHoldDuration: 0, ultimateSize: 1, barrageTimer: 0,
       barrageHitsRemaining: 0, barrageCooldown: 0,
@@ -1001,7 +1020,11 @@
         poisonDamage: 10, abilityDamage: 70, ultimateDamage: 90, type: "stormPole"
       },
       { name: "Godlike Combat", rarity: "Mythic", damage: 60, range: 95, firstMoveDamage: 75, ultimateDamage: 85, type: "combat" },
-      { name: "Frozen Combat", rarity: "Mythic", damage: 75, range: 105, firstMoveDamage: 100, ultimateDamage: 120, type: "iceCombat", ice: true, iceUpgradeSource: "Godlike Combat" }
+      { name: "Frozen Combat", rarity: "Mythic", damage: 75, range: 105, firstMoveDamage: 100, ultimateDamage: 120, type: "iceCombat", ice: true, iceUpgradeSource: "Godlike Combat" },
+      {
+        name: "Poseidon's Trident", rarity: "Mythic", damage: 32, range: 180,
+        abilityDamage: 48, ultimateDamage: 100, type: "poseidonTrident", bossDrop: "Ocean King"
+      }
     ];
     const heavenlyWeaponRecipes = [
       { source: "Whip", name: "Cloud Whipper" },
@@ -1140,6 +1163,42 @@
         description: "Face the crowned Ice King in his frozen stronghold.",
         reward: "BOSS RELICS · ICE SHARDS (10%) + FROZEN TRIDENT (10%)",
         requirement: "Clear Ice Region — Wave 2."
+      },
+      {
+        stage: 15, chapter: 8, wave: 1, name: "Ocean · Sunlight Zone",
+        description: "Descend 0–200 m into daylight and challenge the Whale Shark, head guard of the Sunlight Zone.",
+        reward: "CLEAR REWARD · 5 COINS + WEAPON ROLL",
+        requirement: "Defeat the Ice King."
+      },
+      {
+        stage: 16, chapter: 8, wave: 2, name: "Ocean · Twilight Zone",
+        description: "Descend 200–1,000 m into the twilight and confront the Vampire Squid, its zone head guard.",
+        reward: "DEPTH REWARD · 5 COINS + WEAPON ROLL",
+        requirement: "Clear the Ocean — Sunlight Zone."
+      },
+      {
+        stage: 17, chapter: 8, wave: 3, name: "Ocean · Midnight Zone",
+        description: "Descend 1,000–4,000 m into eternal darkness and face the glowing Black Seadevil head guard.",
+        reward: "MIDNIGHT REWARD · 5 COINS + WEAPON ROLL",
+        requirement: "Clear the Ocean — Twilight Zone."
+      },
+      {
+        stage: 18, chapter: 8, wave: 4, name: "Ocean · Abyss",
+        description: "Descend 4,000–6,000 m across the crushing Abyss against the Dumbo Octopus head guard.",
+        reward: "ABYSS REWARD · 5 COINS + WEAPON ROLL",
+        requirement: "Clear the Ocean — Midnight Zone."
+      },
+      {
+        stage: 19, chapter: 8, wave: 5, name: "Ocean · Hadal Zone",
+        description: "Descend 6,000–11,000 m into the Hadal trenches and defeat the Mariana Snailfish head guard.",
+        reward: "CLEAR REWARD · 5 COINS + PALACE ACCESS",
+        requirement: "Clear the Ocean — Abyss."
+      },
+      {
+        stage: 20, chapter: 8, wave: 6, name: "Ocean Floor · Ocean King's Palace",
+        description: "Descend to the ocean floor, defeat every depth-zone head guard again, then challenge the Ocean King.",
+        reward: "MYTHIC REWARD · POSEIDON'S TRIDENT",
+        requirement: "Defeat the Mariana Snailfish in the Hadal Zone."
       }
     ];
     const maxMapStage = mapDestinations.length;
@@ -1229,6 +1288,7 @@
     let enemies = [];
     let iceRewardNotice = "";
     let iceZones = [];
+    let tsunamiEffects = [];
     let iceWhiteout = 0;
     let iceFistEffects = [];
     let snowOffset = 0;
@@ -1248,6 +1308,7 @@
     let rollResultReady = false;
     let sceneTheme = "meadow";
     let cutsceneTimer = 0;
+    let oceanFallTimer = 0;
     let bossDeathActive = false;
     let stormTravelTimer = 0;
     let nextStormFlash = 2;
@@ -1347,6 +1408,45 @@
           type: "dojoMaster", attackTimer: 2.2, ultimateTimer: 7, attackDamage: 60
         }];
       }
+      if (chapter === 8) {
+        const oceanBosses = [
+          { type: "whaleShark", health: 220, damage: 38, ultimateWeapon: "oceanCurrent" },
+          { type: "vampireSquid", health: 260, damage: 42, ultimateWeapon: "inkBlast" },
+          { type: "anglerfish", health: 300, damage: 48, ultimateWeapon: "lureStrike" },
+          { type: "dumboOctopus", health: 340, damage: 52, ultimateWeapon: "abyssPulse" },
+          { type: "marianaSnailfish", health: 420, damage: 58, ultimateWeapon: "pressureBurst" }
+        ];
+        if (number === 6) {
+          const guardPositions = [
+            [115, 430], [285, 490], [455, 430], [625, 490], [790, 430]
+          ];
+          const zoneGuards = oceanBosses.map((guard, index) => ({
+            x: guardPositions[index][0],
+            y: guardPositions[index][1],
+            type: guard.type,
+            health: 180 + index * 25,
+            maxHealth: 180 + index * 25,
+            attackTimer: 2 + index * 0.18,
+            attackDamage: 28 + index * 4,
+            ultimateTimer: 10 + index,
+            ultimateWeapon: guard.ultimateWeapon
+          }));
+          return [
+            ...zoneGuards,
+            {
+              x: 500, y: 400, type: "oceanKing", health: 760, maxHealth: 760,
+              attackTimer: 1.5, attackDamage: 72, ultimateTimer: 7,
+              ultimateWeapon: "kingTsunami"
+            }
+          ];
+        }
+        const boss = oceanBosses[number - 1];
+        return [{
+          x: 500, y: 430, health: boss.health, maxHealth: boss.health,
+          type: boss.type, attackTimer: 1.8, ultimateTimer: 7, attackDamage: boss.damage,
+          ultimateWeapon: boss.ultimateWeapon
+        }];
+      }
       if (chapter === 7) {
         if (number === 1) {
           return [
@@ -1408,12 +1508,18 @@
         heavenlyHero: 3,
         dojoMaster: 4,
         stormKing: 5,
-        iceKing: 6
+        iceKing: 6,
+        whaleShark: 7,
+        vampireSquid: 8,
+        anglerfish: 9,
+        dumboOctopus: 10,
+        marianaSnailfish: 11
       };
       const regularWaveMultiplier = 3 ** (number - 1);
       return spawnedEnemies.map((enemy) => {
         const isBoss = Object.hasOwn(bossRanks, enemy.type);
-        const multiplier = isBoss ? 4 ** bossRanks[enemy.type] : regularWaveMultiplier;
+        const isOceanEnemy = ["whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing"].includes(enemy.type);
+        const multiplier = isOceanEnemy ? 1 : isBoss ? 4 ** bossRanks[enemy.type] : regularWaveMultiplier;
         const maxHealth = enemy.maxHealth * multiplier;
         const baseAttackDamage = enemy.attackDamage ?? (isBoss ? 20 : enemy.type === "big" ? 10 : 5);
         const scaledEnemy = {
@@ -1527,7 +1633,7 @@
     }
 
     function getWeaponEffectColor() {
-      return weapon.ice ? "#aef5ff" : weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
+      return weapon.ice || weapon.type === "poseidonTrident" ? "#aef5ff" : weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
         weapon.type === "fistes" ? "#f4fcff" :
         ["lightningSpear", "stormPole"].includes(weapon.type) ? "#75eaff" :
           weapon.type === "heroSword" ? "#a4e8ff" :
@@ -1942,7 +2048,7 @@
     }
 
     function getCurrentMapStage() {
-      return chapter === 7 ? 11 + wave : chapter === 6 ? 11 : chapter >= 4 ? 10 : Math.max(1, Math.min(9, (chapter - 1) * 3 + wave));
+      return chapter === 8 ? 14 + wave : chapter === 7 ? 11 + wave : chapter === 6 ? 11 : chapter >= 4 ? 10 : Math.max(1, Math.min(9, (chapter - 1) * 3 + wave));
     }
 
     function unlockMapStage(stage) {
@@ -2002,7 +2108,7 @@
       chapter = destination.chapter;
       wave = destination.wave;
       if (chapter === 7) iceRewardNotice = "";
-      sceneTheme = chapter === 7 ? "ice" : chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" : "meadow";
+      sceneTheme = chapter === 8 ? "ocean" : chapter === 7 ? "ice" : chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" : "meadow";
       mainMenu.hidden = true;
       gameHud.hidden = false;
       playHelp.hidden = false;
@@ -2075,9 +2181,13 @@
       player.ultimateCharge = 0;
       player.hitCooldown = 0;
       player.attackCooldown = 0;
+      player.combatMoveCooldown = 0;
+      player.combatCooldownDisplay = 0;
+      oceanFallTimer = 0;
       enemies = [];
       iceRewardNotice = "";
       iceZones = [];
+      tsunamiEffects = [];
       iceWhiteout = 0;
       iceFistEffects = [];
       alliedMonkeys = [];
@@ -2117,7 +2227,7 @@
 
     function loadSavedGame() {
       if (!savedGame) return;
-      chapter = savedGame.chapter === 7 ? 7 : savedGame.chapter === 6 ? 6 : savedGame.chapter === 5 ? 5 : savedGame.chapter === 4 ? 4 :
+      chapter = savedGame.chapter === 8 ? 8 : savedGame.chapter === 7 ? 7 : savedGame.chapter === 6 ? 6 : savedGame.chapter === 5 ? 5 : savedGame.chapter === 4 ? 4 :
         savedGame.chapter === 3 ? 3 : savedGame.chapter === 2 ? 2 : 1;
       coins = Number.isFinite(savedGame.coins) ? savedGame.coins : coins;
       player.maxHealth = Number.isFinite(savedGame.maxHealth) ? savedGame.maxHealth : player.maxHealth;
@@ -2156,8 +2266,10 @@
         unlockedWeaponNames.has("Monkey Horn");
       if (monkeyHornUnlocked) unlockedWeaponNames.add("Monkey Horn");
       if (godlikeCombatUnlocked) unlockedWeaponNames.add("Godlike Combat");
-      const savedWave = [1, 2, 3].includes(savedGame.wave) ? savedGame.wave : 1;
-      const legacyHighestMapStage = chapter === 7 ? 11 + savedWave : chapter === 6 ? 11 : heavenlyGateUnlocked ? 10 :
+      const savedWave = chapter === 8
+        ? Number.isInteger(savedGame.wave) && savedGame.wave >= 1 && savedGame.wave <= 6 ? savedGame.wave : 1
+        : [1, 2, 3].includes(savedGame.wave) ? savedGame.wave : 1;
+      const legacyHighestMapStage = chapter === 8 ? 14 + savedWave : chapter === 7 ? 11 + savedWave : chapter === 6 ? 11 : heavenlyGateUnlocked ? 10 :
         Math.max(1, Math.min(9, (chapter - 1) * 3 + savedWave));
       highestUnlockedMapStage = Number.isInteger(savedGame.highestMapStage)
         ? Math.max(legacyHighestMapStage, Math.max(1, Math.min(maxMapStage, savedGame.highestMapStage)))
@@ -2173,11 +2285,18 @@
         if (savedWave >= 2) unlockMapStage(13);
         if (savedWave >= 3) unlockMapStage(14);
       }
+      if (chapter === 8) {
+        unlockMapStage(15);
+        for (let stage = 16; stage <= 14 + savedWave; stage++) unlockMapStage(stage);
+      }
       if (savedGame.checkpoint === "airship") unlockMapStage(4);
       healthUpgradeCount = Number.isInteger(savedGame.healthUpgradeCount)
         ? Math.max(0, Math.min(1000000, savedGame.healthUpgradeCount))
         : Math.max(0, Math.floor((player.maxHealth - 100) / 10));
       player.ultimateCharge = 0;
+      player.combatMoveCooldown = 0;
+      player.combatCooldownDisplay = 0;
+      oceanFallTimer = 0;
       showLoadingMenu();
     }
 
@@ -2197,7 +2316,7 @@
         startAirshipCutscene();
         return;
       }
-      sceneTheme = chapter === 7 ? "ice" : chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" :
+      sceneTheme = chapter === 8 ? "ocean" : chapter === 7 ? "ice" : chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" : chapter === 3 ? "jungle" :
         chapter >= 4 ? "heavenly" : "meadow";
       mainMenu.hidden = true;
       gameHud.hidden = false;
@@ -2270,7 +2389,7 @@
         monkeyHornUnlocked = savedGame?.monkeyHornUnlocked === true ||
           (Array.isArray(savedGame?.unlockedWeaponNames) && savedGame.unlockedWeaponNames.includes("Monkey Horn"));
         weapon = weapons.find((item) => item.name === savedGame?.weaponName) || weapons[0];
-        chapter = savedGame?.chapter === 7 ? 7 : savedGame?.chapter === 6 ? 6 : savedGame?.chapter === 5 ? 5 : savedGame?.chapter === 4 ? 4 :
+        chapter = savedGame?.chapter === 8 ? 8 : savedGame?.chapter === 7 ? 7 : savedGame?.chapter === 6 ? 6 : savedGame?.chapter === 5 ? 5 : savedGame?.chapter === 4 ? 4 :
           savedGame?.chapter === 3 ? 3 : savedGame?.chapter === 2 ? 2 : 1;
         wave = [1, 2, 3].includes(savedGame?.wave) ? savedGame.wave : 1;
         player.ultimateCharge = 0;
@@ -2316,6 +2435,21 @@
       setMusicScene("dialogue");
     }
 
+    function startOceanArrival(rewards = []) {
+      chapter = 8;
+      wave = 1;
+      sceneTheme = "ocean";
+      stormTravelTimer = 3.2;
+      oceanFallTimer = 3.2;
+      stormPopupTitle.textContent = "The Ice Melts — Into the Ocean!";
+      stormPopupMessage.textContent = rewards.length
+        ? `The Ice King falls. His frozen keep melts beneath you, and you plunge through the Sunlight Zone into the sea. You found ${rewards.join(" and ")}.`
+        : "The Ice King falls. His frozen keep melts beneath you, and you plunge through the Sunlight Zone into the sea. Five depth-zone head guards stand between you and the Ocean King's Palace.";
+      stormPopup.hidden = false;
+      cutsceneTimer = 0;
+      setMusicScene("dialogue");
+    }
+
     function updateHud() {
       healthText.textContent = `Health: ${player.health} / ${player.maxHealth}`;
       healthFill.style.width = `${player.health / player.maxHealth * 100}%`;
@@ -2325,29 +2459,47 @@
       healthTrack.setAttribute("aria-valuenow", String(player.health));
       const chapterName = chapter === 2 ? "Storm City" : chapter === 3 ? "Gorilla Jungle" :
         chapter === 4 ? "Heavenly Arena" : chapter === 5 ? "Heavenly Dojo" :
-          chapter === 6 ? "Storm Kingdom" : chapter === 7 ? "Ice Region" : "Story";
+          chapter === 6 ? "Storm Kingdom" : chapter === 7 ? "Ice Region" : chapter === 8 ? "Ocean Depths" : "Story";
       waveText.textContent = chapter === 5 ? `${chapterName} — Dojo Master` :
         chapter === 6 ? `${chapterName} — Storm King Battle` :
-          chapter === 7 && wave === 3 ? `${chapterName} — Ice King Battle` : `${chapterName} — Wave: ${wave} / 3`;
-      bunnyCount.textContent = `${chapter === 6 ? "Elite Guards and King" : chapter === 7 ? "Frozen enemies" : chapter >= 4 ? "Heavenly fighters" :
+          chapter === 7 && wave === 3 ? `${chapterName} — Ice King Battle` :
+            chapter === 8 ? wave === 6 ? "Ocean Floor — Ocean King's Palace" : `${chapterName} — Depth Zone: ${wave} / 5` : `${chapterName} — Wave: ${wave} / 3`;
+      bunnyCount.textContent = `${chapter === 8 ? wave === 6 ? "Zone Guards and Ocean King" : "Ocean Zone Head Guard" : chapter === 6 ? "Elite Guards and King" : chapter === 7 ? "Frozen enemies" : chapter >= 4 ? "Heavenly fighters" :
         chapter === 3 ? "Jungle enemies" : chapter === 2 ? "Enemies" : "Evil bunnies"}: ${enemies.length}`;
       coinsText.textContent = `Coins: ${coins}`;
       shardsText.textContent = `Heavenly Shards: ${heavenlyShards}`;
       iceShardsText.textContent = `Ice Shards: ${iceShards}`;
       weaponText.textContent = `Weapon: ${weapon.name} (${weapon.rarity})`;
-      const hasCombatAbility = ["combat", "stormPole", "fistes", "iceCombat", "icyHorn"].includes(weapon.type);
+      const hasCombatAbility = ["combat", "stormPole", "fistes", "iceCombat", "icyHorn", "poseidonTrident"].includes(weapon.type);
+      const hasQAbility = ["combat", "stormPole", "iceCombat", "icyHorn", "poseidonTrident"].includes(weapon.type);
+      const cooldownSeconds = Math.ceil(player.combatMoveCooldown);
+      const combatAbilityName = weapon.type === "poseidonTrident" ? "WAVES" :
+        weapon.type === "stormPole" ? "LIGHTNING RAIN" :
+          weapon.type === "iceCombat" ? "FROST NOVA" :
+            weapon.type === "icyHorn" ? "GLACIAL HORN" : "PUNCH BARRAGE";
       combatAbilityChip.style.opacity = hasCombatAbility ? "1" : "0.45";
       combatAbilityChip.innerHTML = hasCombatAbility
-        ? weapon.type === "stormPole" ? "Q<br><strong>LIGHTNING RAIN</strong>" :
+        ? hasQAbility && cooldownSeconds > 0 ? `Q<br><strong>${combatAbilityName} · ${cooldownSeconds}s</strong>` :
+          weapon.type === "poseidonTrident" ? "Q<br><strong>SUMMON WAVES</strong>" :
+          weapon.type === "stormPole" ? "Q<br><strong>LIGHTNING RAIN</strong>" :
           weapon.type === "fistes" ? "T<br><strong>FIST BARRAGE</strong>" :
             weapon.type === "iceCombat" ? "Q<br><strong>FROST NOVA</strong>" :
               weapon.type === "icyHorn" ? "Q<br><strong>GLACIAL HORN</strong>" : "Q<br><strong>PUNCH BARRAGE</strong>"
         : "Q<br><strong>LOCKED</strong>";
-      combatAbilityButton.textContent = weapon.type === "stormPole" ? "RAIN" :
+      const combatButtonName = weapon.type === "poseidonTrident" ? "WAVES" :
+        weapon.type === "stormPole" ? "RAIN" : weapon.type === "iceCombat" ? "FROST" :
+          weapon.type === "icyHorn" ? "HORN" : "PUNCHES";
+      combatAbilityButton.textContent = hasQAbility && cooldownSeconds > 0 ? `${combatButtonName} ${cooldownSeconds}s` :
+        weapon.type === "stormPole" ? "RAIN" :
+        weapon.type === "poseidonTrident" ? "WAVES" :
         weapon.type === "fistes" ? "BARRAGE" :
           weapon.type === "iceCombat" ? "FROST" :
             weapon.type === "icyHorn" ? "HORN" : weapon.type === "combat" ? "PUNCHES" : "LOCKED";
-      combatAbilityButton.setAttribute("aria-label", weapon.type === "stormPole" ? "Use Lightning Rain" :
+      combatAbilityButton.disabled = hasQAbility && player.combatMoveCooldown > 0;
+      combatAbilityButton.setAttribute("aria-label", hasQAbility && cooldownSeconds > 0
+        ? `Ability cooldown: ${cooldownSeconds} seconds`
+        : weapon.type === "poseidonTrident" ? "Summon waves" :
+        weapon.type === "stormPole" ? "Use Lightning Rain" :
         weapon.type === "fistes" ? "Use Fist Barrage" :
           weapon.type === "iceCombat" ? "Use Frost Nova" :
             weapon.type === "icyHorn" ? "Use Glacial Horn" :
@@ -2402,6 +2554,8 @@
         ((chapter === 2 && wave === 3) || (chapter === 4 && wave === 3) ||
           (chapter === 5 && godlikeCombatUnlocked))
         ? "Choose a heavenly path"
+        : chapter === 8 && unlockedWeaponNames.has("Poseidon's Trident")
+          ? "Test Poseidon's Trident"
         : "Keep Playing";
       gameEndPopup.hidden = false;
       heldKeys.clear();
@@ -2485,6 +2639,7 @@
       heldKeys.clear();
       if (wave < 3 && chapter <= 3) unlockMapStage((chapter - 1) * 3 + wave + 1);
       if (chapter === 7 && wave < 3) unlockMapStage(12 + wave);
+      if (chapter === 8 && wave < 6) unlockMapStage(15 + wave);
       coins += 5;
       if (chapter === 3 && wave === 3) {
         unlockMapStage(9);
@@ -2556,12 +2711,25 @@
           foundIceShard ? "1 Ice Shard" : "",
           foundFrozenTrident ? "the Frozen Trident relic" : ""
         ].filter(Boolean);
-        saveProgress("ice", 3);
+        unlockMapStage(15);
+        chapter = 8;
+        wave = 1;
+        saveProgress("ocean", 1);
         updateHud();
-        finishGame(`The Ice King fell!${iceRewardNotice ? ` ${iceRewardNotice}` : ""}${rewards.length
-          ? ` You found ${rewards.join(" and ")}.`
-          : " No relics dropped this time (each has a 10% chance)."}`);
+        startOceanArrival(rewards);
         return;
+      }
+      if (chapter === 8) {
+        if (wave === 6) {
+          unlockedObjectNames.delete("Frozen Trident");
+          unlockedWeaponNames.add("Poseidon's Trident");
+          weapon = weapons.find((item) => item.name === "Poseidon's Trident") || weapon;
+          player.ultimateCharge = 0;
+          saveProgress("ocean", 6);
+          updateHud();
+          finishGame("The Ocean King is defeated! The frozen trident melts and reforges into Poseidon's Trident, a Mythic weapon. It is now unlocked and equipped.");
+          return;
+        }
       }
       if (chapter === 2 && wave === 3) {
         unlockMapStage(6);
@@ -2580,13 +2748,19 @@
           : "The Lightning Queen fell! You found 50 coins, and the way to the Heavenly Realm is open.");
         return;
       }
-      const checkpoint = chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
+      const checkpoint = chapter === 8 ? "ocean" : chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
         chapter >= 4 ? "heavenly" : "story";
-      saveProgress(checkpoint, Math.min(3, wave + 1));
-      waveMessage.textContent = `Wave ${wave} cleared!`;
-      waveReward.textContent = `You earned 5 coins. ${chapter === 2 ? "Storm City wave cleared!" :
+      saveProgress(checkpoint, chapter === 8 ? Math.min(6, wave + 1) : Math.min(3, wave + 1));
+      waveMessage.textContent = chapter === 8 ? `Ocean zone ${wave} cleared!` : `Wave ${wave} cleared!`;
+      waveReward.textContent = `You earned 5 coins. ${chapter === 8
+        ? wave === 5 ? "The Hadal floor opens beneath you. Descend to the Ocean King's Palace."
+          : "The descent continues toward the next depth zone."
+        : chapter === 2 ? "Storm City wave cleared!" :
         chapter === 3 ? "Gorilla Jungle wave cleared!" : chapter === 4 ? "Heavenly Arena wave cleared!" :
           chapter === 7 ? `Ice Region wave cleared.${iceRewardNotice}` : ""}`;
+      keepWeaponButton.textContent = chapter === 8 && wave === 5
+        ? "Descend to the Ocean King's Palace"
+        : chapter === 8 ? "Continue to the next ocean zone" : "Keep weapon";
       rolledWeaponText.textContent = "";
       rolledWeaponText.className = "";
       wheelWrap.hidden = true;
@@ -2598,7 +2772,7 @@
       isRolling = false;
       rollResultReady = false;
       wavePopup.hidden = false;
-      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
+      saveProgress(chapter === 8 ? "ocean" : chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
         chapter >= 4 ? "heavenly" : "story", wave);
       updateHud();
     }
@@ -2630,12 +2804,13 @@
       if (!stormPopup.hidden) {
         cutsceneTimer += delta;
         stormTravelTimer -= delta;
+        if (chapter === 8) oceanFallTimer = Math.max(0, oceanFallTimer - delta);
         if (stormTravelTimer <= 0) {
           stormPopup.hidden = true;
           gameHud.hidden = false;
           playHelp.hidden = false;
           startWave(1, true);
-          saveProgress(chapter === 7 ? "ice" : chapter === 6 ? "storm-kingdom" : "lightning", 1);
+          saveProgress(chapter === 8 ? "ocean" : chapter === 7 ? "ice" : chapter === 6 ? "storm-kingdom" : "lightning", 1);
         }
       }
     }
@@ -2758,10 +2933,12 @@
         combat: "GODLIKE FINISHER",
         stormPole: "STORM KING'S JUDGMENT",
         icyHorn: "GLACIER SHARD TEMPEST",
-        iceCombat: "FROZEN TITAN'S FIST"
+        iceCombat: "FROZEN TITAN'S FIST",
+        poseidonTrident: "POSEIDON'S TSUNAMI"
       };
       player.ultimateName = ultimateNames[weapon.type] || "ULTIMATE STRIKE";
       player.ultimateColor = weapon.ice ? "#b6f6ff" :
+        weapon.type === "poseidonTrident" ? "#6deaff" :
         weapon.heavenly || weapon.type === "combat" ? "#ffe58b" :
         ["lightningSpear", "stormPole"].includes(weapon.type) ? "#76edff" :
         weapon.type === "scythe" ? "#d7e0e8" :
@@ -2831,6 +3008,17 @@
         updateHud();
         return;
       }
+      if (weapon.type === "poseidonTrident") {
+        tsunamiEffects.push({ life: 1.8, maxLife: 1.8 });
+        cameraShake = Math.max(cameraShake, 0.8);
+        applyDamage(
+          (enemy) => enemy.health > 0 && !enemy.dying ? weapon.ultimateDamage : 0,
+          weapon.ultimateDamage,
+          (enemy) => { enemy.stunTimer = Math.max(enemy.stunTimer || 0, 1.2); }
+        );
+        updateHud();
+        return;
+      }
       const namedUltimateDamage = {
         "Cloud Whipper": 40,
         "Angelic Sword": 45,
@@ -2875,10 +3063,32 @@
         startFistBarrage();
         return;
       }
-      if (!isPlaying || !["combat", "stormPole", "iceCombat", "icyHorn"].includes(weapon.type) || player.attackCooldown > 0) return;
+      if (!isPlaying || !["combat", "stormPole", "iceCombat", "icyHorn", "poseidonTrident"].includes(weapon.type) ||
+          player.attackCooldown > 0 || player.combatMoveCooldown > 0) return;
+      player.combatMoveCooldown = 20;
+      player.combatCooldownDisplay = 20;
       player.attackCooldown = 0.8;
       player.attackAnimation = 0;
-      player.combatMoveAnimation = ["combat", "iceCombat", "icyHorn"].includes(weapon.type) ? 0.72 : 0;
+      player.combatMoveAnimation = ["combat", "iceCombat", "icyHorn", "poseidonTrident"].includes(weapon.type) ? 0.72 : 0;
+      updateHud();
+      if (weapon.type === "poseidonTrident") {
+        player.ultimateName = "SUMMONING TIDAL WAVES";
+        player.ultimateColor = "#8ff5ff";
+        for (const waveOffset of [-12, 12]) {
+          projectiles.push({
+            x: player.x + player.facingX * 28,
+            y: player.y - 9 + waveOffset,
+            vx: player.facingX * 430,
+            vy: player.facingY * 430,
+            damage: weapon.abilityDamage,
+            type: "oceanWave",
+            life: 1.8,
+            friendly: true,
+            hitEnemies: new Set()
+          });
+        }
+        return;
+      }
       if (weapon.type === "stormPole") {
         player.ultimateName = "LIGHTNING RAIN";
         player.ultimateColor = "#76edff";
@@ -2946,7 +3156,63 @@
     }
 
     function drawBackdrop(stormy, delta) {
-      if (sceneTheme === "ice") {
+      if (sceneTheme === "ocean") {
+        const depth = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        const zoneColors = [
+          ["#58b9c9", "#dff8e7"],
+          ["#1a7388", "#69bac0"],
+          ["#10263e", "#315d75"],
+          ["#091729", "#173653"],
+          ["#050812", "#10243b"],
+          ["#030711", "#0b172b"]
+        ];
+        const palette = zoneColors[Math.max(0, Math.min(5, wave - 1))];
+        depth.addColorStop(0, palette[0]);
+        depth.addColorStop(1, palette[1]);
+        ctx.fillStyle = depth;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = "#d9ffff";
+        for (let i = 0; i < 22; i++) {
+          const bx = (i * 79 + sceneTime * (8 + i % 4)) % canvas.width;
+          const by = (i * 53 - sceneTime * (5 + i % 3) + canvas.height) % canvas.height;
+          ctx.beginPath();
+          ctx.arc(bx, by, 2 + i % 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = wave <= 2 ? "#2b7d79" : "#10273a";
+        ctx.beginPath();
+        ctx.moveTo(0, 382);
+        for (let x = 0; x <= canvas.width; x += 80) {
+          ctx.quadraticCurveTo(x + 40, 365 + (x % 160) * 0.03, x + 80, 382);
+        }
+        ctx.lineTo(canvas.width, canvas.height);
+        ctx.lineTo(0, canvas.height);
+        ctx.closePath();
+        ctx.fill();
+        if (wave === 6) {
+          ctx.fillStyle = "#132b47";
+          ctx.fillRect(220, 245, 520, 135);
+          ctx.fillStyle = "#244365";
+          ctx.beginPath();
+          ctx.moveTo(185, 250); ctx.lineTo(480, 125); ctx.lineTo(775, 250); ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#3e6687";
+          for (const pillarX of [260, 360, 600, 700]) {
+            ctx.fillRect(pillarX, 260, 34, 120);
+            ctx.fillRect(pillarX - 8, 255, 50, 12);
+            ctx.fillRect(pillarX - 8, 372, 50, 12);
+          }
+          ctx.fillStyle = "#7deaff";
+          ctx.shadowColor = "#6fe8ff";
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.arc(480, 240, 13 + Math.sin(sceneTime * 2) * 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      } else if (sceneTheme === "ice") {
         const aurora = ctx.createLinearGradient(0, 0, canvas.width, 185);
         aurora.addColorStop(0, "#72dfe255");
         aurora.addColorStop(0.52, "#b0a5ff44");
@@ -3502,7 +3768,7 @@
       ctx.translate(x + (player.facingX >= 0 ? 10 : -10), y + 3);
       ctx.scale(player.facingX >= 0 ? 1 : -1, 1);
       ctx.lineCap = "round";
-      if (weapon.ice || weapon.heavenly || weapon.type === "combat") {
+      if (weapon.ice || weapon.heavenly || ["combat", "poseidonTrident"].includes(weapon.type)) {
         ctx.shadowColor = weapon.ice ? "#7deaff" : "#ffe58b";
         ctx.shadowBlur = 12;
       }
@@ -3631,6 +3897,26 @@
         ctx.strokeStyle = "#fff";
         ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(21, -2); ctx.quadraticCurveTo(27, -13, 34, -13); ctx.stroke();
+        ctx.restore();
+      } else if (weapon.type === "poseidonTrident") {
+        ctx.save();
+        ctx.rotate(-0.4);
+        const shaft = ctx.createLinearGradient(-8, 8, 36, -10);
+        shaft.addColorStop(0, "#183d65");
+        shaft.addColorStop(0.5, "#63ddf2");
+        shaft.addColorStop(1, "#e5ffff");
+        ctx.strokeStyle = shaft;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-14, 14); ctx.lineTo(36, -12);
+        ctx.stroke();
+        ctx.strokeStyle = "#bafaff";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(31, -10); ctx.lineTo(29, -32);
+        ctx.moveTo(36, -12); ctx.lineTo(41, -38);
+        ctx.moveTo(41, -15); ctx.lineTo(53, -33);
+        ctx.stroke();
         ctx.restore();
       } else if (weapon.type === "lightningSpear" || weapon.type === "stormPole") {
         ctx.save();
@@ -5316,13 +5602,14 @@
       const isStormKing = enemy.type === "stormKing";
       const isIceKing = enemy.type === "iceKing";
       const isGorillaBoss = enemy.type === "gorillaEmperor";
+      const isOceanBoss = ["whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing"].includes(enemy.type);
       const isHeavenlyEnemy = ["heavenlyBow", "heavenlyScythe", "heavenlyHero", "dojoMaster"].includes(enemy.type);
       const isHeavenlyBoss = enemy.type === "heavenlyHero" || enemy.type === "dojoMaster";
-      const isBoss = isBunnyBoss || isLightningBoss || isGorillaBoss || isHeavenlyBoss || isStormKing || isIceKing;
+      const isBoss = isBunnyBoss || isLightningBoss || isGorillaBoss || isHeavenlyBoss || isStormKing || isIceKing || isOceanBoss;
       const isLightningEnemy = ["fighter", "guard", "lightningBoss", "stormElite", "stormKing"].includes(enemy.type);
       const isGorillaEnemy = ["monkey", "gorilla", "armoredGorilla", "gorillaEmperor"].includes(enemy.type);
       const isIceEnemy = ["evilSnowman", "polarBear", "polarBearTrainer", "iceKing"].includes(enemy.type);
-      const scale = isIceKing ? 2.15 : isStormKing ? 1.75 : isBoss ? 2 :
+      const scale = isIceKing ? 2.15 : enemy.type === "oceanKing" ? 2.5 : isStormKing ? 1.75 : isBoss ? 2 :
         ["guard", "stormElite", "armoredGorilla", "polarBear", "polarBearTrainer"].includes(enemy.type) ? 1.35 :
         enemy.type === "big" ? 1.45 : enemy.type === "gorilla" ? 1.2 : 1;
       const animation = enemy.animationTime || 0;
@@ -5330,7 +5617,7 @@
       const hop = enemy.dying ? 0 : Math.abs(Math.sin(animation * 0.55)) * (isBoss ? 3 : 2);
       const sink = enemy.dying ? Math.max(0, Math.min(1, (enemy.deathTimer - 1) / 2.8)) : 0;
       if (isBoss && !enemy.dying) {
-        const auraColor = isIceKing ? "#a5f4ff" : isHeavenlyBoss ? "#ffe58b" :
+        const auraColor = isIceKing || isOceanBoss ? "#71eaff" : isHeavenlyBoss ? "#ffe58b" :
           isLightningBoss || isStormKing ? "#77eaff" : isGorillaBoss ? "#d5b44e" : "#e5a5ff";
         const auraRadius = 70 + Math.sin(animation * 0.7) * 7;
         const aura = ctx.createRadialGradient(enemy.x, enemy.y - 7, 5, enemy.x, enemy.y - 7, auraRadius);
@@ -5406,7 +5693,79 @@
         : 0;
       ctx.translate(enemy.x + shake, enemy.y + sink * 30 - hop);
       ctx.scale(scale * facing, scale * (1 + Math.sin(animation * 0.55) * 0.025));
-      if (isStormKing) {
+      const isOceanEnemy = ["whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing"].includes(enemy.type);
+      if (isOceanEnemy) {
+        const oceanColors = {
+          whaleShark: ["#89c5d8", "#4d819a"],
+          vampireSquid: ["#6c315d", "#2d1638"],
+          anglerfish: ["#263744", "#5d7782"],
+          dumboOctopus: ["#d49ad2", "#8d5aa0"],
+          marianaSnailfish: ["#d4e7de", "#7fa5a2"],
+          oceanKing: ["#d7bb72", "#345c78"]
+        };
+        const [lightColor, darkColor] = oceanColors[enemy.type];
+        ctx.save();
+        ctx.shadowColor = enemy.type === "anglerfish" ? "#aefcff" : lightColor;
+        ctx.shadowBlur = enemy.type === "marianaSnailfish" ? 8 : 18;
+        ctx.fillStyle = lightColor;
+        ctx.beginPath();
+        ctx.ellipse(0, -2, enemy.type === "whaleShark" ? 32 : 20, enemy.type === "whaleShark" ? 15 : 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = darkColor;
+        ctx.beginPath();
+        ctx.moveTo(enemy.type === "whaleShark" ? -28 : -16, -2);
+        ctx.lineTo(enemy.type === "whaleShark" ? -48 : -31, -18);
+        ctx.lineTo(enemy.type === "whaleShark" ? -43 : -27, 13);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#eaffff";
+        ctx.beginPath();
+        ctx.arc(enemy.type === "whaleShark" ? 13 : 8, -7, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        if (enemy.type === "oceanKing") {
+          ctx.fillStyle = "#f4d875";
+          ctx.strokeStyle = "#fff2ad";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-14, -17); ctx.lineTo(-12, -32); ctx.lineTo(-4, -23);
+          ctx.lineTo(1, -38); ctx.lineTo(7, -23); ctx.lineTo(15, -33);
+          ctx.lineTo(14, -15); ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#67eaff";
+          ctx.beginPath();
+          ctx.arc(0, -5, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (enemy.type === "vampireSquid") {
+          ctx.strokeStyle = "#9c6d97";
+          ctx.lineWidth = 5;
+          for (let arm = -2; arm <= 2; arm++) {
+            ctx.beginPath();
+            ctx.moveTo(arm * 7, 10);
+            ctx.quadraticCurveTo(arm * 11 + Math.sin(animation + arm) * 5, 30, arm * 9, 39);
+            ctx.stroke();
+          }
+        } else if (enemy.type === "anglerfish") {
+          ctx.strokeStyle = "#b8faff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(10, -14);
+          ctx.quadraticCurveTo(28, -42, 38 + Math.sin(animation * 2) * 4, -31);
+          ctx.stroke();
+          ctx.fillStyle = "#dfffff";
+          ctx.shadowBlur = 22;
+          ctx.beginPath();
+          ctx.arc(38 + Math.sin(animation * 2) * 4, -31, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (enemy.type === "dumboOctopus") {
+          ctx.fillStyle = lightColor;
+          ctx.beginPath();
+          ctx.moveTo(-12, -13); ctx.quadraticCurveTo(-28, -32, -35, -9); ctx.closePath();
+          ctx.moveTo(12, -13); ctx.quadraticCurveTo(28, -32, 35, -9); ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (isStormKing) {
         drawStormKingFigure(enemy, animation);
       } else if (isIceEnemy) {
         drawIceEnemyFigure(enemy, animation);
@@ -5716,9 +6075,18 @@
         }
       }
       if (isBoss) {
+        const oceanGuardNames = {
+          whaleShark: "Sunlight Zone Head Guard · Whale Shark",
+          vampireSquid: "Twilight Zone Head Guard · Vampire Squid",
+          anglerfish: "Midnight Zone Head Guard · Black Seadevil",
+          dumboOctopus: "Abyss Head Guard · Dumbo Octopus",
+          marianaSnailfish: "Hadal Zone Head Guard · Mariana Snailfish",
+          oceanKing: "Ocean King"
+        };
         const label = isHeavenlyBoss
           ? enemy.type === "dojoMaster" ? "Heavenly Dojo Master" : "Heavenly Hero"
-          : isIceKing ? "Ice King" : isStormKing ? "Storm King" : isLightningBoss ? "Lightning Queen" :
+          : isOceanBoss ? oceanGuardNames[enemy.type] :
+            isIceKing ? "Ice King" : isStormKing ? "Storm King" : isLightningBoss ? "Lightning Queen" :
             isGorillaBoss ? "Gorilla Emperor" : "Bunny Boss";
         ctx.textAlign = "center";
         ctx.font = "bold 16px system-ui";
@@ -5798,6 +6166,7 @@
     function draw(delta) {
       const stormy = sceneTheme === "storm" || sceneTheme === "stormKingdom";
       const icy = sceneTheme === "ice";
+      const oceanic = sceneTheme === "ocean";
       ctx.save();
       if (cameraShake > 0) {
         const shake = cameraShake * 14;
@@ -5805,10 +6174,10 @@
       }
       const heavenly = sceneTheme === "heavenly";
       const sky = ctx.createLinearGradient(0, 0, 0, 540);
-      sky.addColorStop(0, stormy ? "#202b4a" : icy ? "#426c91" : heavenly ? "#76cfff" : "#68c5f3");
-      sky.addColorStop(0.65, stormy ? "#65718c" : icy ? "#b9e8f4" : heavenly ? "#fff2c7" : "#b8e9ff");
-      sky.addColorStop(0.651, stormy ? "#53646b" : icy ? "#d4edf2" : heavenly ? "#f5d875" : "#82cf63");
-      sky.addColorStop(1, stormy ? "#334e42" : icy ? "#8fc0ce" : heavenly ? "#d2a848" : "#55a942");
+      sky.addColorStop(0, stormy ? "#202b4a" : oceanic ? "#58b9c9" : icy ? "#426c91" : heavenly ? "#76cfff" : "#68c5f3");
+      sky.addColorStop(0.65, stormy ? "#65718c" : oceanic ? "#1a7388" : icy ? "#b9e8f4" : heavenly ? "#fff2c7" : "#b8e9ff");
+      sky.addColorStop(0.651, stormy ? "#53646b" : oceanic ? "#10263e" : icy ? "#d4edf2" : heavenly ? "#f5d875" : "#82cf63");
+      sky.addColorStop(1, stormy ? "#334e42" : oceanic ? "#091729" : icy ? "#8fc0ce" : heavenly ? "#d2a848" : "#55a942");
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (stormy && stormFlashTimer > 0) {
@@ -5856,6 +6225,17 @@
         ctx.moveTo(0, 396); ctx.quadraticCurveTo(250, 374, 475, 399);
         ctx.quadraticCurveTo(690, 422, 960, 390); ctx.lineTo(960, 560); ctx.lineTo(0, 560);
         ctx.closePath(); ctx.fill();
+      } else if (oceanic) {
+        const oceanFloor = ctx.createLinearGradient(0, 377, 0, canvas.height);
+        oceanFloor.addColorStop(0, wave === 6 ? "#183a53" : "#357c83");
+        oceanFloor.addColorStop(1, wave === 6 ? "#071424" : "#102f45");
+        ctx.fillStyle = oceanFloor;
+        ctx.beginPath();
+        ctx.moveTo(0, 396);
+        ctx.quadraticCurveTo(250, 374, 475, 399);
+        ctx.quadraticCurveTo(690, 422, 960, 390);
+        ctx.lineTo(960, 560); ctx.lineTo(0, 560); ctx.closePath();
+        ctx.fill();
       } else {
         ctx.fillStyle = stormy ? "#405a48" : heavenly ? "#e5c15d" : "#6dbd50";
         for (let x = 20; x < canvas.width; x += 38) {
@@ -5871,6 +6251,70 @@
           ctx.quadraticCurveTo(x + 4 - sway * 0.3, y + 3, x + 3 - sway, y);
           ctx.stroke();
         }
+      }
+      if (oceanFallTimer > 0) {
+        const progress = 1 - oceanFallTimer / 3.2;
+        const fallX = canvas.width * 0.22 + Math.sin(progress * 7) * 18;
+        const fallY = 100 + progress * 330;
+        ctx.save();
+        ctx.translate(fallX, fallY);
+        ctx.rotate(progress * 0.7);
+        ctx.fillStyle = "#29465b";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 13, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#e7b08a";
+        ctx.beginPath();
+        ctx.arc(0, -22, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#d9faff";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-5, 14); ctx.lineTo(-12, 30);
+        ctx.moveTo(5, 14); ctx.lineTo(12, 30);
+        ctx.moveTo(-10, -5); ctx.lineTo(-22, 4);
+        ctx.moveTo(10, -5); ctx.lineTo(22, 4);
+        ctx.stroke();
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = 1 - progress * 0.55;
+        ctx.fillStyle = "#d9faff";
+        ctx.strokeStyle = "#79dff2";
+        ctx.lineWidth = 2;
+        for (let shard = 0; shard < 5; shard++) {
+          const x = fallX - 40 + shard * 20 + Math.sin(sceneTime * 2 + shard) * 8;
+          const y = 285 + ((sceneTime * 65 + shard * 37) % 70);
+          ctx.beginPath();
+          ctx.moveTo(x, y - 11); ctx.lineTo(x + 10, y + 7);
+          ctx.lineTo(x - 9, y + 5); ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      for (const effect of tsunamiEffects) {
+        const progress = 1 - effect.life / effect.maxLife;
+        const waveFront = -180 + (canvas.width + 360) * progress;
+        ctx.save();
+        ctx.globalAlpha = Math.sin(progress * Math.PI) * 0.78;
+        const tsunami = ctx.createLinearGradient(waveFront - 150, 0, waveFront + 90, 0);
+        tsunami.addColorStop(0, "#1a82b0");
+        tsunami.addColorStop(0.7, "#6beaff");
+        tsunami.addColorStop(1, "#e5ffff");
+        ctx.fillStyle = tsunami;
+        ctx.shadowColor = "#8ff5ff";
+        ctx.shadowBlur = 28;
+        ctx.beginPath();
+        ctx.moveTo(waveFront - 170, 560);
+        ctx.lineTo(waveFront - 170, 396);
+        ctx.quadraticCurveTo(waveFront - 115, 332, waveFront - 72, 278);
+        ctx.quadraticCurveTo(waveFront - 25, 318, waveFront + 5, 270);
+        ctx.quadraticCurveTo(waveFront + 38, 315, waveFront + 72, 352);
+        ctx.lineTo(waveFront + 72, 560);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
       }
       if (icy) {
         for (const zone of iceZones) {
@@ -5898,6 +6342,26 @@
       }
       for (const projectile of projectiles) {
         ctx.save();
+        if (projectile.type === "oceanWave") {
+          ctx.translate(projectile.x, projectile.y);
+          ctx.rotate(Math.atan2(projectile.vy, projectile.vx));
+          ctx.globalAlpha = Math.min(1, projectile.life);
+          ctx.fillStyle = "#56dff5";
+          ctx.strokeStyle = "#e3ffff";
+          ctx.lineWidth = 2;
+          ctx.shadowColor = "#6feaff";
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(-26, 10);
+          ctx.quadraticCurveTo(-8, -8, 2, -22);
+          ctx.quadraticCurveTo(8, -4, 25, -10);
+          ctx.quadraticCurveTo(18, 8, 26, 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          continue;
+        }
         if (projectile.type === "iceSpike") {
           ctx.globalAlpha = Math.min(1, (0.72 - projectile.life) * 2.4);
           ctx.strokeStyle = "#b8f5ff";
@@ -6124,7 +6588,8 @@
       cameraShake = Math.max(cameraShake, 0.18);
       updateHud();
       if (!player.health) {
-        finishGame(chapter === 7 ? "The Ice King and his frozen army defeated you!" :
+        finishGame(chapter === 8 ? "The Ocean King and the depth-zone head guards defeated you!" :
+          chapter === 7 ? "The Ice King and his frozen army defeated you!" :
           chapter === 6 ? "The Storm King and his elite guards defeated you!" :
           chapter === 2 ? "The lightning fighters defeated you!" :
           chapter === 3 ? "The Gorilla Emperor's army defeated you!" :
@@ -6213,6 +6678,18 @@
             attackDamage: enemy.attackDamage * 0.25
           });
         }
+      } else if (["oceanCurrent", "inkBlast", "lureStrike", "abyssPulse", "pressureBurst", "kingTsunami"].includes(enemy.ultimateWeapon)) {
+        for (const spread of [-0.38, -0.19, 0, 0.19, 0.38]) {
+          const angle = aimAngle + spread;
+          projectiles.push({
+            x: enemy.x, y: enemy.y - 12,
+            vx: Math.cos(angle) * 175,
+            vy: Math.sin(angle) * 175,
+            damage: enemy.ultimateDamage ?? enemy.attackDamage,
+            type: "oceanBolt",
+            life: 4
+          });
+        }
       }
     }
 
@@ -6244,12 +6721,14 @@
             }
           }
         }
-        const isRanged = ["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing", "iceKing", "polarBearTrainer"].includes(enemy.type);
+        const oceanEnemies = ["whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing"];
+        const isOceanEnemy = oceanEnemies.includes(enemy.type);
+        const isRanged = ["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing", "iceKing", "polarBearTrainer", ...oceanEnemies].includes(enemy.type);
         const speed = enemy.type === "dojoMaster" ? 42 : isRanged ? 28 : enemy.type === "big" ? 38 :
           enemy.type === "armoredGorilla" || enemy.type === "gorillaEmperor" ? 30 :
             enemy.type === "gorilla" ? 36 : 48;
         const keepDistance = enemy.type === "dojoMaster" ? 48 :
-          ["stormElite", "stormKing", "iceKing"].includes(enemy.type) ? 140 :
+          ["stormElite", "stormKing", "iceKing", "oceanKing"].includes(enemy.type) ? 140 :
             enemy.type === "polarBearTrainer" ? 95 : 28;
         enemy.moving = !stunned && distance > keepDistance;
         if (enemy.moving) {
@@ -6257,7 +6736,7 @@
           enemy.y = Math.max(391, enemy.y + dy / distance * speed * delta);
         }
         if (stunned) continue;
-        if (["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing", "iceKing", "polarBearTrainer"].includes(enemy.type)) {
+        if (isRanged) {
           enemy.attackTimer -= delta;
           if (enemy.attackTimer <= 0) {
             enemy.attackPose = 1;
@@ -6305,6 +6784,16 @@
               }
             } else {
               const isLightning = ["fighter", "lightningBoss", "stormElite", "stormKing"].includes(enemy.type);
+              if (isOceanEnemy) {
+                const angle = Math.atan2(aimY, aimX);
+                projectiles.push({
+                  x: enemy.x, y: enemy.y - 15,
+                  vx: Math.cos(angle) * 145, vy: Math.sin(angle) * 145,
+                  damage: enemy.attackDamage, type: "oceanBolt", life: 4
+                });
+                enemy.attackTimer = 2.2;
+                continue;
+              }
               projectiles.push({
                 x: enemy.x, y: enemy.y - 15,
                 vx: aimX / aimLength * (isLightning ? 155 : enemy.type === "heavenlyBow" ? 190 : 145),
@@ -6380,6 +6869,25 @@
 
     function updateProjectiles(delta) {
       projectiles = projectiles.filter((projectile) => {
+        if (projectile.type === "oceanWave" && projectile.friendly) {
+          projectile.x += projectile.vx * delta;
+          projectile.y += projectile.vy * delta;
+          projectile.life -= delta;
+          const target = enemies.find((enemy) => enemy.health > 0 && !enemy.dying &&
+            !projectile.hitEnemies.has(enemy) &&
+            Math.hypot(enemy.x - projectile.x, enemy.y - projectile.y) < (enemy.type === "oceanKing" ? 62 : 44));
+          if (target) {
+            projectile.hitEnemies.add(target);
+            defeatEnemy(target, projectile.damage);
+            impactEffects.push({ x: target.x, y: target.y - 12, life: 0.45, color: "#78eaff" });
+            enemies = enemies.filter((enemy) => enemy.health > 0 || enemy.dying);
+            if (!enemies.length) completeWave();
+            updateHud();
+            if (!isPlaying) return false;
+          }
+          return projectile.life > 0 && projectile.x >= 0 && projectile.x <= canvas.width &&
+            projectile.y >= 0 && projectile.y <= canvas.height;
+        }
         if (projectile.type === "iceSpike") {
           projectile.life -= delta;
           if (projectile.life <= 0) {
@@ -6476,6 +6984,12 @@
       sceneTime += delta;
       cameraShake = Math.max(0, cameraShake - delta * 1.7);
       player.attackCooldown = Math.max(0, player.attackCooldown - delta);
+      player.combatMoveCooldown = Math.max(0, player.combatMoveCooldown - delta);
+      const combatCooldownDisplay = Math.ceil(player.combatMoveCooldown);
+      if (combatCooldownDisplay !== player.combatCooldownDisplay) {
+        player.combatCooldownDisplay = combatCooldownDisplay;
+        updateHud();
+      }
       player.attackAnimation = Math.max(0, player.attackAnimation - delta);
       player.ultimateAnimation = Math.max(0, player.ultimateAnimation - delta);
       if (player.ultimateAnimation === 0) player.ultimateSize = 1;
@@ -6495,6 +7009,10 @@
       iceZones = iceZones.filter((zone) => {
         zone.life -= delta;
         return zone.life > 0;
+      });
+      tsunamiEffects = tsunamiEffects.filter((effect) => {
+        effect.life -= delta;
+        return effect.life > 0;
       });
       iceWhiteout = Math.max(0, iceWhiteout - delta);
       player.hitCooldown = Math.max(0, player.hitCooldown - delta);
@@ -6573,7 +7091,7 @@
 
     function startWave(number, refillHealth = false) {
       wave = number;
-      sceneTheme = chapter === 7 ? "ice" : chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" :
+      sceneTheme = chapter === 8 ? "ocean" : chapter === 7 ? "ice" : chapter === 6 ? "stormKingdom" : chapter === 2 ? "storm" :
         chapter === 3 ? "jungle" : chapter >= 4 ? "heavenly" : "meadow";
       enemies = scaleWaveEnemies(wave, createWaveEnemies(wave));
       alliedMonkeys = [];
@@ -6598,8 +7116,9 @@
       player.hitCooldown = 0;
       isPlaying = true;
       gameEnded = false;
-      setMusicScene(wave === 3 || chapter === 5 || chapter === 6 || (chapter === 7 && wave === 3) ? "boss" : "wave");
-      saveProgress(chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
+      setMusicScene(wave === 3 || chapter === 5 || chapter === 6 ||
+        (chapter === 7 && wave === 3) || (chapter === 8 && wave === 6) ? "boss" : "wave");
+      saveProgress(chapter === 8 ? "ocean" : chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
         chapter === 6 ? "storm-kingdom" :
         chapter >= 4 ? "heavenly" : "story", wave);
       updateHud();
@@ -6694,6 +7213,7 @@
         "Monkey Horn": "Blow the horn to call monkey allies. Its ultimate summons three monkeys to fight beside you.",
         "Lightning Pole": `M1 fires a ${item.damage}-damage lightning bolt with ${item.poisonDamage} poison damage. Q calls ${item.abilityDamage}-damage lightning beams. R fires a ${item.ultimateDamage}-damage sky beam with stun and poison.`,
         "Godlike Combat": `M1 strikes for ${item.damage} damage. Q unleashes a barrage of golden punches for ${item.abilityDamage} damage. R delivers the Godlike Finisher for ${item.ultimateDamage} damage.`,
+        "Poseidon's Trident": `M1 strikes for ${item.damage} damage. Q summons two tidal waves for ${item.abilityDamage} damage each. R unleashes a screen-wide tsunami for ${item.ultimateDamage} damage.`,
         Fistes: `M1 punches for ${item.damage} damage. Hold R to charge a heavenly punch up to ${item.damage * 6} damage; T unleashes a five-hit barrage.`
       };
       return descriptions[item.name] ||
@@ -6704,7 +7224,9 @@
       weaponRevealTitle.textContent = weapon.name;
       weaponRevealRarity.textContent = weapon.rarity;
       weaponRevealRarity.className = `rarity-${weapon.rarity.toLowerCase()}`;
-      weaponRevealDamage.textContent = weapon.type === "stormPole"
+      weaponRevealDamage.textContent = weapon.type === "poseidonTrident"
+        ? `M1: ${weapon.damage} damage · Q: ${weapon.abilityDamage} tidal waves · R: ${weapon.ultimateDamage} tsunami damage`
+        : weapon.type === "stormPole"
         ? `M1: ${weapon.damage} lightning + ${weapon.poisonDamage} poison · Q: ${weapon.abilityDamage} damage · R: ${weapon.ultimateDamage} beam damage`
         : weapon.type === "lightningSpear"
         ? `Damage: ${weapon.damage} spear + ${weapon.lightningDamage} lightning`
@@ -6775,7 +7297,7 @@
     function continueAfterWave() {
       wavePopup.hidden = true;
       weaponRevealPopup.hidden = true;
-      if (wave === 3) {
+      if (wave === 3 && chapter <= 3) {
         finishGame(chapter === 2
           ? "You defeated the Lightning Queen and cleared Storm City!"
           : chapter === 3
