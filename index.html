@@ -197,12 +197,12 @@
     .name-card p { margin: 0 0 16px; color: #526979; }
     label { display: block; margin-bottom: 6px; font-weight: 700; }
     .menu-screen {
-      position: absolute;
-      z-index: 3;
+      position: fixed;
+      z-index: 20;
       inset: 0;
       display: grid;
       place-items: center;
-      padding: 16px;
+      padding: 18px;
       background: #15364b77;
     }
     .menu-screen[hidden] { display: none; }
@@ -232,10 +232,10 @@
     .menu-card button { display: block; width: 100%; margin-top: 10px; }
     .menu-card .secondary-button { background: linear-gradient(135deg, #617b9d, #405574); }
     .world-map-card {
-      width: min(920px, 100%);
-      max-height: 100%;
+      width: min(1500px, 100%);
+      max-height: calc(100vh - 36px);
       overflow-y: auto;
-      padding: 14px;
+      padding: 18px;
       border: 1px solid #fff;
       border-radius: 20px;
       background: linear-gradient(145deg, #fff 0%, #edf5ff 100%);
@@ -262,14 +262,15 @@
     }
     .world-map-layout {
       display: grid;
-      grid-template-columns: minmax(0, 1.65fr) minmax(210px, 0.8fr);
-      gap: 12px;
+      grid-template-columns: minmax(0, 2.2fr) minmax(250px, 0.8fr);
+      gap: 16px;
       align-items: stretch;
     }
     .world-map {
       position: relative;
       min-width: 0;
-      min-height: 275px;
+      aspect-ratio: 16 / 9;
+      min-height: 215px;
       overflow: hidden;
       border: 2px solid #fff;
       border-radius: 16px;
@@ -296,6 +297,15 @@
       stroke-width: 3;
       stroke-dasharray: 6 8;
       stroke-linecap: round;
+    }
+    .map-route.map-ocean-route {
+      stroke: #e4fbff;
+      stroke-dasharray: 14 12;
+      opacity: 0.88;
+    }
+    .map-route-center.map-ocean-route {
+      stroke: #55c5df;
+      stroke-dasharray: 3 10;
     }
     .map-node {
       position: absolute;
@@ -379,10 +389,10 @@
       .world-map-heading { align-items: flex-start; }
       .world-map-heading p { max-width: 360px; }
       .world-map-layout { grid-template-columns: 1fr; }
-      .world-map { min-height: 215px; }
       .map-destination { min-height: 185px; }
       .map-footer { align-items: flex-start; flex-direction: column; }
       .map-footer-actions { justify-content: flex-start; }
+      .map-node[data-map-stage="20"] { top: 84%; }
     }
     .shop-upgrade { display: block; width: 100%; margin-top: 16px; }
     .inventory-card {
@@ -559,7 +569,7 @@
           </div>
           <div class="world-map-layout">
             <div class="world-map" aria-label="World map. Select a destination to see its rewards and unlock requirements.">
-              <svg class="world-map-art" viewBox="0 0 640 360" role="img" aria-label="Terrain map showing the Storm King citadel in the eastern Storm Kingdom">
+              <svg class="world-map-art" viewBox="0 0 960 540" preserveAspectRatio="none" role="img" aria-label="Large terrain map with inland kingdoms, a northern ice realm, and ocean depth zones to the southeast">
                 <defs>
                   <linearGradient id="worldWater" x1="0" y1="0" x2="0.8" y2="1">
                     <stop offset="0" stop-color="#a8d7e5"/>
@@ -598,13 +608,13 @@
                   <path d="M454 48 C500 27 557 58 616 39"/>
                   <path d="M15 102 C81 82 130 117 188 101"/>
                 </g>
-                <path d="M-12 221 C31 195 73 184 112 199 S172 207 201 185 S246 175 269 145 Q291 130 316 153 Q337 178 360 197 C379 212 401 215 421 230 L405 360H-10Z"
+                <path d="M-12 221 C31 195 73 184 112 199 S172 207 201 185 S246 175 269 145 Q291 130 316 153 Q337 178 360 197 C379 212 401 215 421 230 L405 540H-10Z"
                   fill="url(#worldLand)" stroke="#eff4dc" stroke-width="4"/>
-                <path d="M-12 221 C31 195 73 184 112 199 S172 207 201 185 S246 175 269 145 Q291 130 316 153 Q337 178 360 197 C379 212 401 215 421 230 L405 360H-10Z"
+                <path d="M-12 221 C31 195 73 184 112 199 S172 207 201 185 S246 175 269 145 Q291 130 316 153 Q337 178 360 197 C379 212 401 215 421 230 L405 540H-10Z"
                   fill="url(#topoContours)" opacity=".75"/>
-                <path d="M0 270 C57 238 108 249 150 273 S247 298 309 272 S371 264 419 286 L417 360H0Z"
+                <path d="M0 270 C57 238 108 249 150 273 S247 298 309 272 S371 264 419 286 L417 540H0Z"
                   fill="#3f7b55" opacity=".9"/>
-                <path d="M0 297 C72 260 121 275 168 301 S260 322 327 292 S380 283 413 301 L413 360H0Z"
+                <path d="M0 297 C72 260 121 275 168 301 S260 322 327 292 S380 283 413 301 L413 540H0Z"
                   fill="#326847" opacity=".76"/>
                 <path d="M91 240 C127 257 141 279 156 314 C182 320 209 315 228 301"
                   fill="none" stroke="#83c5ce" stroke-width="7" stroke-linecap="round" opacity=".85"/>
@@ -636,16 +646,18 @@
                   fill="#597d5d" opacity=".72"/>
                 <path d="M468 211 C489 196 515 199 537 212 S579 230 605 213" fill="none" stroke="#8ad1e0" stroke-width="8" opacity=".75"/>
                 <path d="M468 211 C489 196 515 199 537 212 S579 230 605 213" fill="none" stroke="#e4f3e7" stroke-width="2" stroke-dasharray="4 7"/>
-                <path d="M77 252 C112 236 157 223 192 216 S247 171 282 144 C345 170 405 228 461 245 S510 208 531 184 S561 147 576 122" class="map-route"/>
-                <path d="M77 252 C112 236 157 223 192 216 S247 171 282 144 C345 170 405 228 461 245 S510 208 531 184 S561 147 576 122" class="map-route-center"/>
-                <path d="M282 144 C263 194 228 239 174 278 S252 309 301 300 S365 284 405 274" class="map-route"/>
-                <path d="M282 144 C263 194 228 239 174 278 S252 309 301 300 S365 284 405 274" class="map-route-center"/>
-                <path d="M384 65 C428 83 447 136 482 186 S554 255 588 295" fill="none" stroke="#fff4cc" stroke-width="8" stroke-linecap="round" opacity=".84"/>
-                <path d="M384 65 C428 83 447 136 482 186 S554 255 588 295" fill="none" stroke="#966b3c" stroke-width="2.5" stroke-dasharray="5 8" stroke-linecap="round"/>
-                <path d="M588 295 C635 254 676 219 710 191 S735 169 749 154" fill="none" stroke="#f7ffff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
-                <path d="M588 295 C635 254 676 219 710 191 S735 169 749 154" fill="none" stroke="#77b8cb" stroke-width="2.5" stroke-dasharray="4 8" stroke-linecap="round"/>
-                <path d="M749 154 C780 122 803 83 845 55 L902 132" fill="none" stroke="#f7ffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-                <path d="M749 154 C780 122 803 83 845 55 L902 132" fill="none" stroke="#77b8cb" stroke-width="2.5" stroke-dasharray="4 8" stroke-linecap="round"/>
+                <path d="M80 300 C140 276 220 260 300 220 S405 185 490 220 S550 170 600 220" class="map-route"/>
+                <path d="M80 300 C140 276 220 260 300 220 S405 185 490 220 S550 170 600 220" class="map-route-center"/>
+                <path d="M300 220 C275 285 190 320 110 400 S160 465 220 465 S280 420 330 420" class="map-route"/>
+                <path d="M300 220 C275 285 190 320 110 400 S160 465 220 465 S280 420 330 420" class="map-route-center"/>
+                <path d="M600 220 C555 150 490 95 390 60" fill="none" stroke="#fff4cc" stroke-width="8" stroke-linecap="round" opacity=".84"/>
+                <path d="M600 220 C555 150 490 95 390 60" fill="none" stroke="#966b3c" stroke-width="2.5" stroke-dasharray="5 8" stroke-linecap="round"/>
+                <path d="M390 60 C425 145 480 225 542 265" fill="none" stroke="#fff4cc" stroke-width="8" stroke-linecap="round" opacity=".84"/>
+                <path d="M390 60 C425 145 480 225 542 265" fill="none" stroke="#966b3c" stroke-width="2.5" stroke-dasharray="5 8" stroke-linecap="round"/>
+                <path d="M542 265 C625 282 650 215 720 180 S760 130 780 115 S825 87 840 70 S880 93 900 130" fill="none" stroke="#f7ffff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+                <path d="M542 265 C625 282 650 215 720 180 S760 130 780 115 S825 87 840 70 S880 93 900 130" fill="none" stroke="#77b8cb" stroke-width="2.5" stroke-dasharray="4 8" stroke-linecap="round"/>
+                <path d="M900 130 C866 190 782 211 715 245 S774 280 815 290 S882 305 875 345 S812 380 765 405 S800 450 875 460 S840 493 785 500" class="map-route map-ocean-route"/>
+                <path d="M900 130 C866 190 782 211 715 245 S774 280 815 290 S882 305 875 345 S812 380 765 405 S800 450 875 460 S840 493 785 500" class="map-route-center map-ocean-route"/>
                 <g fill="#316c4b" stroke="#b4d38b" stroke-width="1.5">
                   <path d="M45 171l12-24 12 24h-8l8 13H45l8-13z M82 183l10-20 10 20h-7l7 11H82l7-11z M127 174l12-25 12 25h-8l8 14h-24l8-14z"/>
                   <path d="M181 287l11-22 11 22h-7l7 12h-22l7-12z M233 256l10-20 10 20h-7l7 11h-20l7-11z M319 288l12-24 12 24h-8l8 13h-24l8-13z M358 278l10-20 10 20h-7l7 11h-20l7-11z"/>
@@ -675,71 +687,93 @@
                   <path d="M118 87c0-9 7-16 16-16 6 0 11 3 14 8 2-1 4-2 7-2 8 0 14 6 14 14h-51z"/>
                   <path d="M246 64c0-7 6-13 13-13 5 0 9 2 11 6 2-1 4-2 6-2 7 0 12 5 12 12h-42z"/>
                 </g>
+                <path d="M653 211 C711 196 756 222 791 258 S874 295 961 263 L960 540H639 C692 506 703 462 681 415 S635 317 653 211Z"
+                  fill="#174a6d" opacity=".32"/>
+                <ellipse cx="820" cy="414" rx="151" ry="92" fill="#082943" opacity=".25"/>
+                <g fill="none" stroke="#d7f5ff" stroke-opacity=".28" stroke-width="2">
+                  <path d="M665 236 C721 216 759 237 799 274 S884 310 958 286"/>
+                  <path d="M655 267 C722 246 758 263 797 298 S875 332 954 310"/>
+                  <path d="M659 304 C723 281 759 295 793 327 S866 355 940 339"/>
+                  <path d="M675 344 C729 321 758 333 789 360 S852 386 923 374"/>
+                  <path d="M693 390 C741 367 770 377 797 399 S843 420 901 416"/>
+                </g>
+                <g fill="none" stroke="#84d6ed" stroke-opacity=".45" stroke-width="2">
+                  <ellipse cx="820" cy="414" rx="124" ry="69"/>
+                  <ellipse cx="820" cy="414" rx="91" ry="51"/>
+                  <ellipse cx="820" cy="414" rx="54" ry="31"/>
+                </g>
+                <text x="684" y="283" fill="#effdff" font-size="12" font-weight="900" letter-spacing="2">OPEN OCEAN</text>
+                <text x="660" y="226" fill="#effdff" font-size="10" font-weight="900" letter-spacing="1.5">SUNLIGHT SHELF</text>
+                <text x="749" y="270" fill="#e5faff" font-size="10" font-weight="900" letter-spacing="1.2">TWILIGHT SLOPE</text>
+                <text x="807" y="333" fill="#d9f6ff" font-size="10" font-weight="900" letter-spacing="1.2">MIDNIGHT PLAIN</text>
+                <text x="678" y="389" fill="#d2f3ff" font-size="10" font-weight="900" letter-spacing="1.2">ABYSSAL PLAIN</text>
+                <text x="842" y="435" fill="#c6efff" font-size="10" font-weight="900" letter-spacing="1.2">HADAL TRENCH</text>
+                <text x="812" y="520" fill="#d2f6ff" font-size="9" font-weight="900" letter-spacing="1">OCEAN KING'S PALACE</text>
                 <text x="64" y="326" fill="#345f42" font-size="12" font-weight="800" letter-spacing="2">BUNNY MEADOWS</text>
                 <text x="487" y="247" fill="#31485a" font-size="12" font-weight="800" letter-spacing="2">STORM CITY</text>
-                <text x="175" y="349" fill="#fff" font-size="12" font-weight="800" letter-spacing="2">GORILLA JUNGLE</text>
+                <text x="110" y="518" fill="#fff" font-size="12" font-weight="800" letter-spacing="2">GORILLA JUNGLE</text>
                 <text x="437" y="349" fill="#f6f0dc" font-size="11" font-weight="800" letter-spacing="1.5">STORM KINGDOM</text>
                 <text x="674" y="18" fill="#31556a" font-size="12" font-weight="900" letter-spacing="2">ICE REGION</text>
                 <text x="818" y="175" fill="#31556a" font-size="9" font-weight="800" letter-spacing="1">ICE KING'S KEEP</text>
               </svg>
-              <button type="button" class="map-node" data-map-stage="1" style="--map-x:12%;--map-y:70%" aria-label="Bunny Meadow, Wave 1">
+              <button type="button" class="map-node" data-map-stage="1" style="--map-x:8.3%;--map-y:55.6%" aria-label="Bunny Meadow, Wave 1">
                 <span class="map-node-number">01</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="2" style="--map-x:30%;--map-y:60%" aria-label="Bunny Meadow, Wave 2">
+              <button type="button" class="map-node" data-map-stage="2" style="--map-x:19.8%;--map-y:48.1%" aria-label="Bunny Meadow, Wave 2">
                 <span class="map-node-number">02</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="3" style="--map-x:44%;--map-y:40%" aria-label="Bunny Boss's Meadow">
+              <button type="button" class="map-node" data-map-stage="3" style="--map-x:31.3%;--map-y:40.7%" aria-label="Bunny Boss's Meadow">
                 <span class="map-node-number">03</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="4" style="--map-x:72%;--map-y:68%" aria-label="Storm City, Wave 1">
+              <button type="button" class="map-node" data-map-stage="4" style="--map-x:51%;--map-y:40.7%" aria-label="Storm City, Wave 1">
                 <span class="map-node-number">04</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="5" style="--map-x:83%;--map-y:51%" aria-label="Storm City, Wave 2">
+              <button type="button" class="map-node" data-map-stage="5" style="--map-x:56.3%;--map-y:33.3%" aria-label="Storm City, Wave 2">
                 <span class="map-node-number">05</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="6" style="--map-x:90%;--map-y:34%" aria-label="Storm City, Lightning Queen">
+              <button type="button" class="map-node" data-map-stage="6" style="--map-x:62.5%;--map-y:40.7%" aria-label="Storm City, Lightning Queen">
                 <span class="map-node-number">06</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="7" style="--map-x:27%;--map-y:75%" aria-label="Gorilla Jungle, Wave 1">
+              <button type="button" class="map-node" data-map-stage="7" style="--map-x:11.5%;--map-y:74%" aria-label="Gorilla Jungle, Wave 1">
                 <span class="map-node-number">07</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="8" style="--map-x:47%;--map-y:82%" aria-label="Gorilla Jungle, Wave 2">
+              <button type="button" class="map-node" data-map-stage="8" style="--map-x:23%;--map-y:86%" aria-label="Gorilla Jungle, Wave 2">
                 <span class="map-node-number">08</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="9" style="--map-x:63%;--map-y:76%" aria-label="Gorilla Jungle, Gorilla Emperor">
+              <button type="button" class="map-node" data-map-stage="9" style="--map-x:34.4%;--map-y:77.8%" aria-label="Gorilla Jungle, Gorilla Emperor">
                 <span class="map-node-number">09</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="10" style="--map-x:60%;--map-y:18%" aria-label="Heavenly Gate">
+              <button type="button" class="map-node" data-map-stage="10" style="--map-x:40.6%;--map-y:11.1%" aria-label="Heavenly Gate">
                 <span class="map-node-number">10</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="11" style="--map-x:92%;--map-y:82%" aria-label="Storm Kingdom, Storm King">
+              <button type="button" class="map-node" data-map-stage="11" style="--map-x:56.5%;--map-y:49%" aria-label="Storm Kingdom, Storm King">
                 <span class="map-node-number">11</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="12" style="--map-x:78%;--map-y:28%" aria-label="Ice Region, Wave 1">
+              <button type="button" class="map-node" data-map-stage="12" style="--map-x:81.3%;--map-y:21.3%" aria-label="Ice Region, Wave 1">
                 <span class="map-node-number">12</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="13" style="--map-x:88%;--map-y:10%" aria-label="Ice Region, Wave 2">
+              <button type="button" class="map-node" data-map-stage="13" style="--map-x:87.5%;--map-y:13%" aria-label="Ice Region, Wave 2">
                 <span class="map-node-number">13</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="14" style="--map-x:94%;--map-y:24%" aria-label="Ice King's Keep">
+              <button type="button" class="map-node" data-map-stage="14" style="--map-x:93.8%;--map-y:24%" aria-label="Ice King's Keep">
                 <span class="map-node-number">14</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="15" style="--map-x:20%;--map-y:58%" aria-label="Ocean, Sunlight Zone">
+              <button type="button" class="map-node" data-map-stage="15" style="--map-x:74.5%;--map-y:45.4%" aria-label="Ocean, Sunlight Zone, Whale Shark Head Guard">
                 <span class="map-node-number">15</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="16" style="--map-x:34%;--map-y:68%" aria-label="Ocean, Twilight Zone">
+              <button type="button" class="map-node" data-map-stage="16" style="--map-x:84.9%;--map-y:53.7%" aria-label="Ocean, Twilight Zone, Vampire Squid Head Guard">
                 <span class="map-node-number">16</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="17" style="--map-x:49%;--map-y:72%" aria-label="Ocean, Midnight Zone">
+              <button type="button" class="map-node" data-map-stage="17" style="--map-x:91.1%;--map-y:64%" aria-label="Ocean, Midnight Zone, Black Seadevil Head Guard">
                 <span class="map-node-number">17</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="18" style="--map-x:66%;--map-y:76%" aria-label="Ocean, Abyss">
+              <button type="button" class="map-node" data-map-stage="18" style="--map-x:79.7%;--map-y:75%" aria-label="Ocean, Abyss, Dumbo Octopus Head Guard">
                 <span class="map-node-number">18</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="19" style="--map-x:82%;--map-y:82%" aria-label="Ocean, Hadal Zone">
+              <button type="button" class="map-node" data-map-stage="19" style="--map-x:91.1%;--map-y:85%" aria-label="Ocean, Hadal Zone, Mariana Snailfish Head Guard">
                 <span class="map-node-number">19</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="20" style="--map-x:76%;--map-y:89%" aria-label="Ocean Floor, Ocean King's Palace">
+              <button type="button" class="map-node" data-map-stage="20" style="--map-x:81.8%;--map-y:92.6%" aria-label="Ocean Floor, Ocean King's Palace">
                 <span class="map-node-number">20</span><span class="map-node-mark"></span>
               </button>
             </div>
