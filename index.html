@@ -1054,7 +1054,7 @@
         poisonDamage: 10, abilityDamage: 70, ultimateDamage: 90, type: "stormPole"
       },
       { name: "Godlike Combat", rarity: "Mythic", damage: 60, range: 95, firstMoveDamage: 75, ultimateDamage: 85, type: "combat" },
-      { name: "Frozen Combat", rarity: "Mythic", damage: 75, range: 105, firstMoveDamage: 100, ultimateDamage: 120, type: "iceCombat", ice: true, iceUpgradeSource: "Godlike Combat" },
+      { name: "Frozen Combat", rarity: "Secret", damage: 75, range: 105, firstMoveDamage: 100, ultimateDamage: 120, type: "iceCombat", ice: true, iceUpgradeSource: "Godlike Combat" },
       {
         name: "Poseidon's Trident", rarity: "Mythic", damage: 32, range: 180,
         abilityDamage: 48, ultimateDamage: 100, type: "poseidonTrident", bossDrop: "Ocean King"
@@ -1554,14 +1554,14 @@
       return spawnedEnemies.map((enemy) => {
         const isBoss = Object.hasOwn(bossRanks, enemy.type);
         const isOceanEnemy = ["whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing"].includes(enemy.type);
-        const multiplier = isOceanEnemy ? 1 : isBoss ? 4 ** bossRanks[enemy.type] : regularWaveMultiplier;
+        const multiplier = isOceanEnemy ? 1 : isBoss ? 1.5 ** bossRanks[enemy.type] : regularWaveMultiplier;
         const maxHealth = enemy.maxHealth * multiplier;
         const baseAttackDamage = enemy.attackDamage ?? (isBoss ? 20 : enemy.type === "big" ? 10 : 5);
         const scaledEnemy = {
           ...enemy,
           health: maxHealth,
           maxHealth,
-          attackDamage: baseAttackDamage * multiplier
+          attackDamage: isBoss ? Math.min(100, baseAttackDamage * multiplier) : baseAttackDamage * multiplier
         };
         if (enemy.type === "boss") {
           scaledEnemy.ultimateWeapon = "carrotVolley";
@@ -1585,13 +1585,18 @@
         } else if (enemy.type === "iceKing") {
           scaledEnemy.ultimateWeapon = "snowFist";
           scaledEnemy.ultimateTimer = 7;
-          scaledEnemy.ultimateDamage = 125 * multiplier;
+          scaledEnemy.ultimateDamage = 100;
         }
         if (enemy.type === "dojoMaster") {
           scaledEnemy.ultimateDamage = 85 * multiplier;
           scaledEnemy.projectileDamage = 75 * multiplier;
           scaledEnemy.ultimateWeapon = "godlikeFist";
           scaledEnemy.ultimateTimer = 7;
+        }
+        if (isBoss) {
+          for (const stat of ["ultimateDamage", "projectileDamage"]) {
+            if (Number.isFinite(scaledEnemy[stat])) scaledEnemy[stat] = Math.min(100, scaledEnemy[stat]);
+          }
         }
         return scaledEnemy;
       });
@@ -6781,7 +6786,7 @@
             if (enemy.type === "iceKing") {
               enemy.iceMoveCount = (enemy.iceMoveCount || 0) + 1;
               if (enemy.iceMoveCount % 3 === 0) {
-                iceWhiteout = 3.5;
+                iceWhiteout = 0.8;
                 for (const zone of [
                   { x: player.x, y: player.y + 4 },
                   { x: player.x - 100, y: player.y + 8 },
