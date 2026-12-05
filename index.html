@@ -126,6 +126,104 @@
       box-shadow: 0 18px 48px #13284766, inset 0 1px 0 #fff;
     }
 
+    .cinematic-popup {
+      background: radial-gradient(ellipse at 50% 46%, #172c3c99, #081321dd);
+      backdrop-filter: blur(3px);
+    }
+    .cinematic-popup .popup-card {
+      overflow: hidden;
+      border-color: #e8f4ff;
+      background: linear-gradient(155deg, #fff 0%, #edf5fb 72%, #d7e8ef 100%);
+      box-shadow: 0 24px 70px #06111fbb, 0 0 0 1px #ffffff55, inset 0 1px 0 #fff;
+      animation: cinematic-card-enter 560ms cubic-bezier(.2,.8,.2,1) both;
+    }
+    .cutscene-art {
+      position: relative;
+      height: 132px;
+      margin: -22px -22px 18px;
+      overflow: hidden;
+      border-bottom: 1px solid #fff9;
+      background:
+        radial-gradient(ellipse at 72% 27%, #fff8ccbb 0 3%, transparent 20%),
+        linear-gradient(180deg, #4a7894 0%, #afced1 65%, #536f68 66%, #1d3841 100%);
+      isolation: isolate;
+    }
+    .cutscene-art::before,
+    .cutscene-art::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+    }
+    .cutscene-art::before {
+      opacity: .8;
+      background:
+        linear-gradient(110deg, transparent 35%, #ffffff44 36%, transparent 37%),
+        repeating-linear-gradient(105deg, transparent 0 54px, #ffffff1a 56px 58px, transparent 60px 112px);
+      animation: cinematic-light-sweep 4s ease-in-out infinite alternate;
+    }
+    .cutscene-art::after {
+      top: auto;
+      height: 55%;
+      background: linear-gradient(180deg, #496576, #172c3a);
+      clip-path: polygon(0 61%, 11% 30%, 18% 63%, 31% 15%, 43% 62%, 54% 36%, 65% 69%, 76% 21%, 88% 65%, 100% 30%, 100% 100%, 0 100%);
+      opacity: .9;
+    }
+    .cutscene-art[data-scene="jungle"] {
+      background:
+        radial-gradient(ellipse at 75% 23%, #ffe6a877 0 4%, transparent 25%),
+        linear-gradient(180deg, #75aeb2, #c0d48f 60%, #416b45 61%, #1c3e32);
+    }
+    .cutscene-art[data-scene="bunny"] {
+      background:
+        radial-gradient(ellipse at 75% 23%, #fff1beaa 0 4%, transparent 24%),
+        linear-gradient(180deg, #79b9d1, #d6e5c4 62%, #91b877 63%, #405b3b);
+    }
+    .cutscene-art[data-scene="airship"] {
+      background:
+        radial-gradient(ellipse at 50% 60%, #f5ce8066 0 10%, transparent 38%),
+        linear-gradient(180deg, #344d76, #c48668 65%, #473e4a);
+    }
+    .cutscene-art[data-scene="stormcity"],
+    .cutscene-art[data-scene="stormkingdom"] {
+      background:
+        linear-gradient(140deg, transparent 43%, #d6f7ffcc 44% 45%, transparent 46%),
+        radial-gradient(ellipse at 72% 22%, #dff9ff88, transparent 28%),
+        linear-gradient(180deg, #233453, #74889a 65%, #354a45 66%, #182b30);
+    }
+    .cutscene-art[data-scene="ice"] {
+      background:
+        radial-gradient(ellipse at 74% 21%, #e8fcffcc 0 4%, transparent 23%),
+        linear-gradient(180deg, #294a6b, #9dc9d5 62%, #f2ffff 63%, #668b9a);
+    }
+    .cutscene-art[data-scene="ocean"] {
+      background:
+        radial-gradient(ellipse at 72% 20%, #8df1ffbb 0 3%, transparent 19%),
+        repeating-linear-gradient(173deg, transparent 0 28px, #c7ffff33 30px 32px, transparent 34px 58px),
+        linear-gradient(180deg, #1d718d, #145167 60%, #0c2e49 61%, #071728);
+    }
+    .cutscene-art[data-scene="victory"] {
+      background:
+        radial-gradient(ellipse at 50% 23%, #fff8dccc 0 4%, transparent 29%),
+        linear-gradient(180deg, #344b77, #f0bf74 63%, #94704e 64%, #293345);
+    }
+    .cutscene-art[data-scene="defeat"] {
+      background:
+        radial-gradient(ellipse at 50% 75%, #a6384c88, transparent 33%),
+        linear-gradient(180deg, #151d39, #59465f 63%, #302438 64%, #111724);
+    }
+    @keyframes cinematic-card-enter {
+      from { opacity: 0; transform: translateY(14px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes cinematic-light-sweep {
+      from { transform: translateX(-8%); opacity: .45; }
+      to { transform: translateX(8%); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cinematic-popup .popup-card { animation: none; }
+      .cutscene-art::before { animation: none; }
+    }
     .popup-card h2 { margin: 0 0 10px; }
     .popup-card p { margin: 7px 0; color: #42637a; }
     .popup-card button { margin-top: 12px; }
@@ -885,28 +983,32 @@
           </div>
         </div>
       </div>
-      <div class="game-popup" id="gameEndPopup" hidden>
+      <div class="game-popup cinematic-popup" id="gameEndPopup" hidden>
         <div class="popup-card">
+          <div class="cutscene-art" data-scene="victory" aria-hidden="true"></div>
           <h2 id="gameEndMessage"></h2>
           <p id="gameEndDialogue" hidden></p>
           <button type="button" id="restartGame">Play again</button>
         </div>
       </div>
-      <div class="game-popup" id="gorillaIntroPopup" hidden>
+      <div class="game-popup cinematic-popup" id="gorillaIntroPopup" hidden>
         <div class="popup-card">
+          <div class="cutscene-art" data-scene="jungle" aria-hidden="true"></div>
           <h2>Gorilla Emperor</h2>
           <p>"bunny told me you kicked his but so ima kick yours"</p>
           <button type="button" id="gorillaIntroContinue">Bring it on!</button>
         </div>
       </div>
-      <div class="game-popup" id="bossDeathPopup" hidden>
+      <div class="game-popup cinematic-popup" id="bossDeathPopup" hidden>
         <div class="popup-card">
+          <div class="cutscene-art" data-scene="bunny" aria-hidden="true"></div>
           <h2>Bunny Boss</h2>
           <p id="bossDeathMessage">You beat me! I will come back to get my revenge!</p>
         </div>
       </div>
-      <div class="game-popup" id="airshipPopup" hidden>
+      <div class="game-popup cinematic-popup" id="airshipPopup" hidden>
         <div class="popup-card">
+          <div class="cutscene-art" data-scene="airship" aria-hidden="true"></div>
           <h2>Choose Your Path</h2>
           <p id="airshipMessage">The airship can take you to Storm City, or you can stay and explore Gorilla Jungle beside Bunny Meadow.</p>
           <div class="popup-actions">
@@ -915,8 +1017,9 @@
           </div>
         </div>
       </div>
-      <div class="game-popup" id="stormPopup" hidden>
+      <div class="game-popup cinematic-popup" id="stormPopup" hidden>
         <div class="popup-card">
+          <div class="cutscene-art" data-scene="stormcity" aria-hidden="true"></div>
           <h2 id="stormPopupTitle">Level 2 Storm City!</h2>
           <p id="stormPopupMessage">The airship flies into a storm above Storm City...</p>
         </div>
@@ -1007,6 +1110,8 @@
     const stormPopup = document.querySelector("#stormPopup");
     const stormPopupTitle = document.querySelector("#stormPopupTitle");
     const stormPopupMessage = document.querySelector("#stormPopupMessage");
+    const stormCutsceneArt = stormPopup.querySelector(".cutscene-art");
+    const gameEndCutsceneArt = gameEndPopup.querySelector(".cutscene-art");
     const gameHud = document.querySelector("#gameHud");
     const healthText = document.querySelector("#healthText");
     const healthFill = document.querySelector("#healthFill");
@@ -1345,6 +1450,8 @@
     let cutsceneTimer = 0;
     let oceanFallTimer = 0;
     let bossDeathActive = false;
+    let bossIntroTimer = 0;
+    let bossIntroName = "";
     let stormTravelTimer = 0;
     let nextStormFlash = 2;
     let stormFlashTimer = 0;
@@ -2233,6 +2340,7 @@
       alliedMonkeys = [];
       projectiles = [];
       bossDeathActive = false;
+      bossIntroTimer = 0;
       gameEnded = false;
       isPlaying = false;
       sceneTheme = "meadow";
@@ -2257,6 +2365,7 @@
       wave = 3;
       sceneTheme = "meadow";
       cutsceneTimer = 0;
+      bossIntroTimer = 0;
       setMusicScene("dialogue");
       mainMenu.hidden = true;
       gameHud.hidden = true;
@@ -2454,6 +2563,7 @@
       wave = 1;
       sceneTheme = destinationChapter === 6 ? "stormKingdom" : "storm";
       stormTravelTimer = 2.2;
+      stormCutsceneArt.dataset.scene = destinationChapter === 6 ? "stormkingdom" : "stormcity";
       stormPopupTitle.textContent = destinationChapter === 6 ? "Storm Kingdom!" : "Level 2 Storm City!";
       stormPopupMessage.textContent = destinationChapter === 6
         ? "You fall from the Heavenly Dojo onto the mainland, right in the Storm Kingdom."
@@ -2468,6 +2578,7 @@
       wave = 1;
       sceneTheme = "ice";
       stormTravelTimer = 3.2;
+      stormCutsceneArt.dataset.scene = "ice";
       stormPopupTitle.textContent = "The Ice Realm!";
       stormPopupMessage.textContent = "The Storm King falls. Storm Kingdom is free—but the storm gives way beneath you, dropping you into the frozen north as snow closes over the old battlefield.";
       stormPopup.hidden = false;
@@ -2481,6 +2592,7 @@
       sceneTheme = "ocean";
       stormTravelTimer = 3.2;
       oceanFallTimer = 3.2;
+      stormCutsceneArt.dataset.scene = "ocean";
       stormPopupTitle.textContent = "The Ice Melts — Into the Ocean!";
       stormPopupMessage.textContent = rewards.length
         ? `The Ice King falls. His frozen keep melts beneath you, and you plunge through the Sunlight Zone into the sea. You found ${rewards.join(" and ")}.`
@@ -2586,6 +2698,8 @@
       if (gameEnded) return;
       gameEnded = true;
       isPlaying = false;
+      bossIntroTimer = 0;
+      gameEndCutsceneArt.dataset.scene = ending === "lose" ? "defeat" : "victory";
       setMusicScene(ending);
       gameEndMessage.textContent = message;
       gameEndDialogue.textContent = dialogue;
@@ -2833,7 +2947,30 @@
       startAirshipCutscene();
     }
 
+    function bossIntroTitle(enemy) {
+      const titles = {
+        boss: "BUNNY BOSS",
+        lightningBoss: "LIGHTNING QUEEN",
+        gorillaEmperor: "GORILLA EMPEROR",
+        heavenlyHero: "HEAVENLY HERO",
+        dojoMaster: "DOJO MASTER",
+        stormKing: "STORM KING",
+        iceKing: "ICE KING",
+        whaleShark: "WHALE SHARK",
+        vampireSquid: "VAMPIRE SQUID",
+        anglerfish: "BLACK SEADEVIL",
+        dumboOctopus: "DUMBO OCTOPUS",
+        marianaSnailfish: "MARIANA SNAILFISH",
+        oceanKing: "OCEAN KING"
+      };
+      return titles[enemy.type] || "CHAMPION";
+    }
+
     function updateCutscenes(delta) {
+      if (bossIntroTimer > 0) {
+        bossIntroTimer = Math.max(0, bossIntroTimer - delta);
+        if (bossIntroTimer === 0 && !gameEnded && gorillaIntroPopup.hidden) isPlaying = true;
+      }
       if (bossDeathActive) {
         const boss = enemies.find((enemy) => enemy.dying);
         if (boss) boss.deathTimer += delta;
@@ -4320,25 +4457,8 @@
           ctx.restore();
         }
       } else if (weapon.type === "iceCombat") {
-        const size = isUltimate ? 2.4 : 1.2;
         const travel = isUltimate ? progress * 290 : Math.sin(progress * Math.PI) * 52;
-        ctx.save();
-        ctx.translate(34 + travel, -16);
-        ctx.scale(size, size);
-        ctx.fillStyle = "#e9fcff";
-        ctx.strokeStyle = "#65c8de";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        for (let finger = -1; finger <= 2; finger++) {
-          ctx.beginPath();
-          ctx.roundRect(finger * 11 - 7, -27, 13, 23, 7);
-          ctx.fill();
-          ctx.stroke();
-        }
-        ctx.restore();
+        drawCombatFist(34 + travel, -16, isUltimate ? 1.55 : 1.05, "#b6f6ff", "ice");
         ctx.strokeStyle = "#b7f7ff";
         ctx.lineWidth = isUltimate ? 7 : 3;
         ctx.globalAlpha *= isUltimate ? 0.8 : 0.55;
@@ -4356,12 +4476,58 @@
           ctx.stroke();
           ctx.restore();
         }
-      } else if (weapon.type === "combat") {
-        ctx.strokeStyle = color;
-        ctx.lineWidth = isUltimate ? 14 : 8;
+      } else if (weapon.type === "poseidonTrident") {
+        const thrust = Math.sin(progress * Math.PI);
+        ctx.translate(16 + thrust * (isUltimate ? 210 : 68), -thrust * 16);
+        ctx.rotate(-0.12 * side);
+        ctx.strokeStyle = "#5f4027";
+        ctx.lineWidth = 13;
         ctx.beginPath();
-        ctx.arc(58 + Math.sin(progress * Math.PI) * 55, -4, isUltimate ? 120 : 42,
-          -0.85, 0.85);
+        ctx.moveTo(-92, 8);
+        ctx.lineTo(22, -4);
+        ctx.stroke();
+        ctx.strokeStyle = "#d5a74d";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-87, 5);
+        ctx.lineTo(18, -5);
+        ctx.stroke();
+        ctx.strokeStyle = "#bdf7ff";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(20, -5);
+        ctx.lineTo(35, -25);
+        ctx.moveTo(20, -5);
+        ctx.lineTo(42, -7);
+        ctx.moveTo(20, -5);
+        ctx.lineTo(28, 17);
+        ctx.stroke();
+        ctx.fillStyle = "#efffff";
+        ctx.beginPath();
+        ctx.arc(20, -5, 5, 0, Math.PI * 2);
+        ctx.fill();
+        if (isUltimate) {
+          ctx.globalAlpha *= 0.7;
+          ctx.strokeStyle = "#7deaff";
+          ctx.lineWidth = 11;
+          ctx.beginPath();
+          ctx.arc(55, -4, 80 + progress * 170, -0.55, 0.55);
+          ctx.stroke();
+        }
+      } else if (weapon.type === "combat") {
+        const punch = Math.sin(progress * Math.PI);
+        drawCombatFist(
+          18 + punch * (isUltimate ? 230 : 56),
+          -10 - punch * 13,
+          isUltimate ? 1.45 : 1,
+          color
+        );
+        ctx.globalAlpha *= isUltimate ? 0.85 : 0.5;
+        ctx.strokeStyle = isUltimate ? "#fff3ad" : color;
+        ctx.lineWidth = isUltimate ? 9 : 4;
+        ctx.beginPath();
+        ctx.arc(28 + punch * (isUltimate ? 230 : 56), -10 - punch * 13,
+          isUltimate ? 75 + progress * 60 : 27, -0.7, 0.7);
         ctx.stroke();
       } else if (weapon.type === "fistes") {
         const scale = isUltimate ? player.ultimateSize : 1;
@@ -4369,22 +4535,7 @@
         ctx.save();
         ctx.translate(22 + travel, -5 - Math.sin(progress * Math.PI) * 14);
         ctx.scale(scale, scale);
-        ctx.strokeStyle = isUltimate ? "#f8fdff" : "#dceaf2";
-        ctx.lineWidth = isUltimate ? 38 : 17;
-        ctx.beginPath();
-        ctx.moveTo(-30, 2);
-        ctx.lineTo(5, 0);
-        ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.shadowColor = "#fff";
-        ctx.shadowBlur = isUltimate ? 34 : 14;
-        ctx.beginPath();
-        ctx.roundRect(0, -21, isUltimate ? 88 : 37, 42, 16);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = "#bad4e3";
-        ctx.lineWidth = 3;
-        ctx.stroke();
+        drawCombatFist(0, 0, 1, isUltimate ? "#ffffff" : "#dceaf2", "white");
         if (isUltimate) {
           ctx.globalAlpha *= 0.6;
           ctx.strokeStyle = "#fff";
@@ -4460,18 +4611,57 @@
       ctx.restore();
     }
 
+    function drawBossIntroOverlay() {
+      if (bossIntroTimer <= 0) return;
+      const progress = 1 - bossIntroTimer / 2.4;
+      const fade = Math.min(1, (progress + 0.12) * 2.4, bossIntroTimer * 1.8);
+      const boss = enemies.find((enemy) => bossIntroTitle(enemy) === bossIntroName);
+      const focusX = boss?.x ?? canvas.width / 2;
+      const focusY = boss?.y ?? canvas.height / 2;
+      const focus = ctx.createRadialGradient(focusX, focusY - 16, 22, focusX, focusY - 16, 360);
+      focus.addColorStop(0, `rgba(6, 12, 24, ${0.08 * fade})`);
+      focus.addColorStop(1, `rgba(6, 12, 24, ${0.74 * fade})`);
+      ctx.fillStyle = focus;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const barHeight = 34 + Math.sin(progress * Math.PI) * 10;
+      ctx.fillStyle = `rgba(5, 9, 20, ${0.88 * fade})`;
+      ctx.fillRect(0, 0, canvas.width, barHeight);
+      ctx.fillRect(0, canvas.height - barHeight, canvas.width, barHeight);
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.textAlign = "center";
+      ctx.fillStyle = chapter === 7 || chapter === 8 ? "#aef5ff" : "#ffe58b";
+      ctx.font = "900 11px system-ui";
+      ctx.fillText("A NEW CHALLENGER", canvas.width / 2, canvas.height / 2 - 28);
+      ctx.font = "1000 36px system-ui";
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#101827";
+      ctx.shadowColor = chapter === 7 || chapter === 8 ? "#72eaff" : "#ffd76b";
+      ctx.shadowBlur = 22;
+      ctx.strokeText(bossIntroName, canvas.width / 2, canvas.height / 2 + 14);
+      ctx.fillStyle = "#fff";
+      ctx.fillText(bossIntroName, canvas.width / 2, canvas.height / 2 + 14);
+      ctx.restore();
+    }
+
     function drawImpactEffects() {
       for (const impact of impactEffects) {
-        const progress = 1 - impact.life / 0.36;
-        const radius = 8 + progress * 28;
+        const duration = impact.maxLife || Math.max(0.36, impact.life);
+        const progress = Math.max(0, Math.min(1, 1 - impact.life / duration));
+        const radius = 7 + progress * 34;
         ctx.save();
         ctx.globalAlpha = 1 - progress;
         ctx.strokeStyle = impact.color;
-        ctx.lineWidth = 4 * (1 - progress) + 1;
+        ctx.lineWidth = 5 * (1 - progress) + 1;
         ctx.shadowColor = impact.color;
-        ctx.shadowBlur = 16;
+        ctx.shadowBlur = 20;
         ctx.beginPath();
         ctx.arc(impact.x, impact.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha *= 0.65;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(impact.x, impact.y, radius * 1.3, radius * 0.55, -0.2, 0, Math.PI * 2);
         ctx.stroke();
         for (let i = 0; i < 6; i++) {
           const angle = i * Math.PI / 3 + progress;
@@ -4537,31 +4727,98 @@
         const punchProgress = progress * 4 - punch;
         if (punchProgress > 0.82) continue;
         const reach = 58 - punchProgress * 38;
-        const startX = effect.x - effect.direction * reach;
-        const startY = effect.y - 20 + Math.sin(punchProgress * Math.PI) * 7;
         const alpha = Math.sin(punchProgress / 0.82 * Math.PI) * (1 - progress * 0.25);
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.strokeStyle = "#ffd34f";
-        ctx.lineWidth = 12;
-        ctx.lineCap = "round";
+        ctx.translate(effect.x - effect.direction * Math.max(0, reach - 18), effect.y - 16);
+        ctx.scale(effect.direction, 1);
         ctx.shadowColor = "#ffdc70";
         ctx.shadowBlur = 18;
-        ctx.beginPath();
-        ctx.moveTo(startX, startY);
-        ctx.lineTo(effect.x - effect.direction * 9, effect.y - 16);
-        ctx.stroke();
-        ctx.fillStyle = "#fff5b4";
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y - 16, 11, 0, Math.PI * 2);
-        ctx.fill();
+        drawCombatFist(0, Math.sin(punchProgress * Math.PI) * 5, 0.82, "#ffe58b");
         ctx.strokeStyle = "#fff3bc";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(effect.x, effect.y - 16, 17 + punchProgress * 9, -0.75, 0.75);
+        ctx.arc(5, 0, 17 + punchProgress * 9, -0.75, 0.75);
         ctx.stroke();
         ctx.restore();
       }
+    }
+
+    function drawCombatFist(x, y, scale, color, style = "gold") {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      const icy = style === "ice";
+      const white = style === "white";
+      const arm = ctx.createLinearGradient(-54, 0, -12, 0);
+      arm.addColorStop(0, icy ? "#5d9db3" : white ? "#71889a" : "#9d5a28");
+      arm.addColorStop(0.55, icy ? "#a8e8f4" : white ? "#c9e2ef" : "#e4ae55");
+      arm.addColorStop(1, icy ? "#f1ffff" : white ? "#f8fdff" : "#ffe08a");
+      ctx.fillStyle = arm;
+      ctx.strokeStyle = icy ? "#49899e" : white ? "#8eaebe" : "#70421f";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-53, -8);
+      ctx.quadraticCurveTo(-35, -13, -17, -11);
+      ctx.lineTo(-11, 10);
+      ctx.quadraticCurveTo(-34, 13, -53, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = icy ? "#dffaff" : white ? "#effaff" : "#fff0a1";
+      ctx.strokeStyle = icy ? "#69b9cb" : white ? "#a6c4d2" : "#9c681e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-22, -13, 12, 26, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      const fist = ctx.createLinearGradient(-12, -16, 23, 12);
+      fist.addColorStop(0, "#fff9d6");
+      fist.addColorStop(0.5, "#ffd875");
+      fist.addColorStop(1, "#d99532");
+      ctx.fillStyle = fist;
+      ctx.strokeStyle = "#8c5a20";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-12, -11);
+      ctx.quadraticCurveTo(-7, -17, 1, -14);
+      ctx.lineTo(13, -12);
+      ctx.quadraticCurveTo(23, -10, 22, -2);
+      ctx.lineTo(20, 10);
+      ctx.quadraticCurveTo(19, 16, 11, 15);
+      ctx.lineTo(-7, 12);
+      ctx.quadraticCurveTo(-15, 8, -12, 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = icy ? "#f4ffff" : white ? "#ffffff" : "#fff5c3";
+      ctx.strokeStyle = icy ? "#9de4f2" : white ? "#c4deea" : "#bc812e";
+      ctx.lineWidth = 1.5;
+      for (let knuckle = 0; knuckle < 3; knuckle++) {
+        ctx.beginPath();
+        ctx.ellipse(7 + knuckle * 4, -8 + knuckle * 5, 5, 4, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-7, 2);
+      ctx.quadraticCurveTo(1, -1, 7, 6);
+      ctx.quadraticCurveTo(8, 11, 2, 12);
+      ctx.stroke();
+
+      ctx.globalAlpha *= 0.75;
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-49, -5);
+      ctx.quadraticCurveTo(-31, -10, -20, -8);
+      ctx.stroke();
+      ctx.restore();
     }
 
     function drawCombatMoveAnimation() {
@@ -4573,17 +4830,14 @@
         ctx.save();
         ctx.globalAlpha = Math.sin(progress * Math.PI);
         ctx.translate(player.x + facing * reach, player.y - 24);
-        ctx.fillStyle = "#e9fcff";
-        ctx.strokeStyle = "#65c8de";
+        ctx.scale(facing, 1);
         ctx.shadowColor = "#8aefff";
         ctx.shadowBlur = 18;
+        drawCombatFist(0, 0, 1.05, "#b6f6ff", "ice");
+        ctx.strokeStyle = "#bdf7ff";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(0, 0, 12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, 25 + progress * 42, -0.8, 0.8);
+        ctx.arc(4, 0, 25 + progress * 42, -0.8, 0.8);
         ctx.stroke();
         ctx.restore();
         return;
@@ -4618,19 +4872,11 @@
       const fistY = player.y - 24 - punchProgress * 7;
       ctx.save();
       ctx.globalAlpha = Math.sin(punchProgress / 0.82 * Math.PI);
-      ctx.strokeStyle = "#ffd34f";
-      ctx.lineWidth = 10;
-      ctx.lineCap = "round";
+      ctx.translate(fistX - facing * 10, fistY);
+      ctx.scale(facing, 1);
       ctx.shadowColor = "#ffdc70";
       ctx.shadowBlur = 16;
-      ctx.beginPath();
-      ctx.moveTo(player.x + facing * 10, player.y - 25);
-      ctx.lineTo(fistX - facing * 7, fistY);
-      ctx.stroke();
-      ctx.fillStyle = "#fff5b4";
-      ctx.beginPath();
-      ctx.arc(fistX, fistY, 8, 0, Math.PI * 2);
-      ctx.fill();
+      drawCombatFist(0, 0, 0.9, "#ffe58b");
       ctx.restore();
     }
 
@@ -6375,7 +6621,8 @@
       }
       drawMotionTrails();
       if (!airshipPopup.hidden) drawAirship();
-      if (isPlaying || gameEnded || wavePopup.hidden === false || bossDeathActive) {
+      if (isPlaying || gameEnded || wavePopup.hidden === false || bossDeathActive ||
+          bossIntroTimer > 0 || !gorillaIntroPopup.hidden) {
         for (const enemy of enemies) drawEnemy(enemy);
         for (const monkey of alliedMonkeys) drawAlliedMonkey(monkey);
         drawPlayer();
@@ -6427,21 +6674,10 @@
           ctx.globalAlpha = Math.min(1, (1.3 - projectile.life) * 2);
           ctx.translate(projectile.x, projectile.y);
           const fistSize = 22 + Math.max(0, 1.3 - projectile.life) * 22;
-          ctx.fillStyle = "#e9fbff";
-          ctx.strokeStyle = "#6fb5c9";
-          ctx.lineWidth = 3;
           ctx.shadowColor = "#9ceeff";
           ctx.shadowBlur = 20;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, fistSize, fistSize * 0.78, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          for (let finger = -1; finger <= 2; finger++) {
-            ctx.beginPath();
-            ctx.roundRect(finger * 11 - 8, -fistSize * 0.85, 13, fistSize * 0.85, 7);
-            ctx.fill();
-            ctx.stroke();
-          }
+          ctx.rotate(Math.PI / 2);
+          drawCombatFist(0, 0, fistSize / 38, "#b6f6ff", "ice");
           ctx.restore();
           continue;
         }
@@ -6593,22 +6829,15 @@
         ctx.save();
         ctx.globalAlpha = Math.min(1, fist.life * 2);
         ctx.translate(fist.x, fist.y + progress * 55);
-        ctx.scale(1 + progress * 1.4, 1 + progress * 1.4);
-        ctx.fillStyle = "#e7fbff";
-        ctx.strokeStyle = "#62cfe3";
-        ctx.lineWidth = 4;
+        ctx.scale(1 + progress * 0.8, 1 + progress * 0.8);
         ctx.shadowColor = "#82efff";
         ctx.shadowBlur = 22;
+        drawCombatFist(0, 0, 1.05, "#b6f6ff", "ice");
+        ctx.strokeStyle = "#d9fbff";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(0, 0, 28, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(0, 0, 38 + progress * 18, -0.8, 0.8);
         ctx.stroke();
-        for (let finger = -1; finger <= 2; finger++) {
-          ctx.beginPath();
-          ctx.roundRect(finger * 12 - 8, -35, 14, 26, 7);
-          ctx.fill();
-          ctx.stroke();
-        }
         ctx.restore();
       }
       if (icy && iceWhiteout > 0) {
@@ -6619,6 +6848,7 @@
       drawAtmosphere(stormy);
       ctx.restore();
       drawCinematicOverlay();
+      drawBossIntroOverlay();
     }
 
     function takeHit(damage) {
@@ -6792,7 +7022,7 @@
                   { x: player.x - 100, y: player.y + 8 },
                   { x: player.x + 100, y: player.y - 8 },
                   { x: enemy.x, y: enemy.y + 10 }
-                ]) iceZones.push({ ...zone, radius: 86, life: 3.5 });
+                ]) iceZones.push({ ...zone, radius: 86, life: 2 });
                 enemy.attackTimer = 4;
               } else {
                 projectiles.push({
@@ -7063,6 +7293,7 @@
         return strike.life > 0;
       });
       impactEffects = impactEffects.filter((impact) => {
+        impact.maxLife ??= impact.life;
         impact.life -= delta;
         return impact.life > 0;
       });
@@ -7087,8 +7318,9 @@
           nextStormFlash = 2.5 + Math.random() * 3.5;
         }
       }
-      if (!isPlaying || cinematicFreeze > 0) player.moving = false;
-      if (isPlaying && cinematicFreeze <= 0) {
+      const canMove = isPlaying || bossIntroTimer > 0;
+      if (!canMove || cinematicFreeze > 0) player.moving = false;
+      if (canMove && cinematicFreeze <= 0) {
         let dx = 0;
         let dy = 0;
         if (heldKeys.has("w") || heldKeys.has("arrowup")) dy -= 1;
@@ -7115,15 +7347,17 @@
           player.facingY = dy / length;
         }
         const inIceZone = sceneTheme === "ice" && iceZones.some((zone) => Math.hypot(player.x - zone.x, player.y - zone.y) < zone.radius);
-        const movementSpeed = player.speed * (inIceZone ? 0.55 : 1);
+        const movementSpeed = player.speed * (inIceZone ? 0.8 : 1);
         player.x = Math.max(24, Math.min(canvas.width - 24, player.x + dx / length * movementSpeed * delta));
         player.y = Math.max(391, Math.min(canvas.height - 30, player.y + dy / length * movementSpeed * delta));
-        updateHealthDrop(delta);
-        updateFistBarrage(delta);
-        updateEnemies(delta);
-        updateAlliedMonkeys(delta);
-        updateProjectiles(delta);
-        updateUltimateStorm(delta);
+        if (isPlaying) {
+          updateHealthDrop(delta);
+          updateFistBarrage(delta);
+          updateEnemies(delta);
+          updateAlliedMonkeys(delta);
+          updateProjectiles(delta);
+          updateUltimateStorm(delta);
+        }
       }
       draw(delta);
       requestAnimationFrame(frame);
@@ -7154,8 +7388,14 @@
       player.y = 391;
       if (refillHealth) player.health = player.maxHealth;
       player.hitCooldown = 0;
-      isPlaying = true;
       gameEnded = false;
+      const boss = enemies.find((enemy) => [
+        "boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing", "iceKing",
+        "whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing"
+      ].includes(enemy.type));
+      bossIntroName = boss ? bossIntroTitle(boss) : "";
+      bossIntroTimer = boss && !(chapter === 3 && wave === 3) ? 2.4 : 0;
+      isPlaying = bossIntroTimer === 0;
       setMusicScene(wave === 3 || chapter === 5 || chapter === 6 ||
         (chapter === 7 && wave === 3) || (chapter === 8 && wave === 6) ? "boss" : "wave");
       saveProgress(chapter === 8 ? "ocean" : chapter === 2 ? "lightning" : chapter === 3 ? "gorilla" : chapter === 7 ? "ice" :
