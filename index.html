@@ -1214,12 +1214,12 @@
         <div class="pvp-card">
           <h2>WELCOME TO PVP</h2>
           <p>Build a lobby with friends. Up to three adventurers can join each room.</p>
-          <label for="pvpServerAddress">Multiplayer server address</label>
+          <label for="pvpServerAddress">Multiplayer server address (save once on this device)</label>
           <div class="pvp-server-row">
             <input id="pvpServerAddress" type="url" autocomplete="url" placeholder="wss://your-server.onrender.com/pvp" aria-describedby="pvpServerHelp">
-            <button type="button" id="savePvpServerButton">Save</button>
+            <button type="button" id="savePvpServerButton">Save server</button>
           </div>
-          <p id="pvpServerHelp">Create or join a lobby after the WebSocket server has been deployed.</p>
+          <p id="pvpServerHelp">Enter the server address once per device. Friends also need to save that address once; after that, share the five-digit party code.</p>
           <p class="pvp-status" id="pvpStatus" role="status" aria-live="polite"></p>
           <section class="pvp-panels" id="pvpHomePanel">
             <div class="pvp-choice-grid">
@@ -1286,8 +1286,8 @@
           </section>
           <section class="pvp-panels" id="pvpJoinPanel" hidden>
             <h3>Join a lobby</h3>
-            <label for="pvpJoinCode">Six-character lobby code</label>
-            <input id="pvpJoinCode" maxlength="6" autocomplete="off" placeholder="ABC234" autocapitalize="characters">
+            <label for="pvpJoinCode">Five-digit party code</label>
+            <input id="pvpJoinCode" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="one-time-code" placeholder="12345">
             <div class="pvp-actions">
               <button type="button" id="joinPvpButton">Join lobby</button>
               <button type="button" class="secondary-button" data-pvp-home>Back</button>
@@ -2983,14 +2983,18 @@
     }
 
     function savePvpServerAddress() {
-      const value = pvpServerAddress.value.trim();
-      if (!value) {
-        pvpStatus.textContent = "Enter the server's secure WebSocket address first.";
+      let url;
+      try {
+        url = getPvpServerUrl();
+      } catch (error) {
+        pvpStatus.textContent = error.message;
+        pvpServerAddress.focus();
         return false;
       }
       try {
-        localStorage.setItem(pvpServerKey, value);
-        pvpStatus.textContent = "Server address saved on this device.";
+        localStorage.setItem(pvpServerKey, url);
+        pvpServerAddress.value = url;
+        pvpStatus.textContent = "Server address saved on this device. You only need to do this once.";
         return true;
       } catch (error) {
         console.error("Could not save the PvP server address.", error);
@@ -10005,16 +10009,16 @@
       pvpHealthValue.value = pvpHealthChoice.value;
     });
     document.querySelector("#joinPvpButton").addEventListener("click", () => {
-      const code = pvpJoinCode.value.trim().toUpperCase();
-      if (!/^[A-Z0-9]{6}$/.test(code)) {
-        pvpStatus.textContent = "Enter the six-character code shared by the lobby host.";
+      const code = pvpJoinCode.value.trim();
+      if (!/^\d{5}$/.test(code)) {
+        pvpStatus.textContent = "Enter the five-digit party code shared by the lobby host.";
         pvpJoinCode.focus();
         return;
       }
       connectToPvp({ type: "join", code, name: getPvpName() });
     });
     pvpJoinCode.addEventListener("input", () => {
-      pvpJoinCode.value = pvpJoinCode.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+      pvpJoinCode.value = pvpJoinCode.value.replace(/\D/g, "").slice(0, 5);
     });
     pvpJoinCode.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {

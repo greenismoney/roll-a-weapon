@@ -8,7 +8,7 @@ Open `index.html` in a browser, sign in or create a local browser account, then 
 
 ## Online PvP
 
-PvP uses a small Node.js WebSocket server; the static itch.io game page cannot host multiplayer rooms by itself. Each lobby accepts up to three players. Normal mode is three rounds with a new weapon roll each round. Custom mode lets the host choose player health, a weapon pool, and either a duel or a co-op boss fight.
+PvP uses a small Node.js WebSocket server; the static itch.io game page cannot host multiplayer rooms by itself. Each lobby accepts up to three players and gets a random five-digit party code. Save the server address once on each device; after that, players can share and enter only the party code. Normal mode is three rounds with a new weapon roll each round. Custom mode lets the host choose player health, a weapon pool, and either a duel or a co-op boss fight.
 
 ### Run the server locally
 
@@ -27,4 +27,4 @@ The free Render plan is suitable for testing, not reliable always-on play: free 
 
 ## Checks
 
-Run `npm test` to exercise lobby capacity, normal-round setup, custom boss settings, and the server health endpoint.
+Run `npm test` to exercise lobby capacity and codes, normal-round setup, custom boss settings, and the server health endpoint.

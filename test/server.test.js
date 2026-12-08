@@ -87,6 +87,7 @@ test("normal lobbies enforce three players and start a three-round match", async
   const created = await host.waitFor((message) => message.type === "room");
   assert.equal(created.room.status, "waiting");
   assert.equal(created.room.players.length, 1);
+  assert.match(created.room.code, /^\d{5}$/);
 
   second.send({ type: "join", code: created.room.code, name: "Second" });
   await host.waitFor((message) => message.type === "room" && message.room.players.length === 2);
@@ -107,6 +108,17 @@ test("normal lobbies enforce three players and start a three-round match", async
   host.send({ type: "start" });
   const restartError = await host.waitFor((message) => message.type === "error");
   assert.match(restartError.message, /already started/);
+});
+
+test("lobbies reject party codes that are not five digits", async (t) => {
+  const [host, guest] = await Promise.all([TestClient.connect(), TestClient.connect()]);
+  t.after(() => Promise.all([host.close(), guest.close()]));
+
+  host.send({ type: "create", mode: "normal", name: "Host" });
+  await host.waitFor((message) => message.type === "room");
+  guest.send({ type: "join", code: "12A45", name: "Guest" });
+  const error = await guest.waitFor((message) => message.type === "error");
+  assert.match(error.message, /five-digit lobby code/);
 });
 
 test("custom lobbies safely default malformed configuration", async (t) => {
@@ -193,4 +205,10 @@ test("custom weapon pool offers only the server-supported weapons", () => {
   const options = [...choices[1].matchAll(/name="pvpWeapon" value="([^"]+)"/g)]
     .map((match) => match[1]);
   assert.deepEqual(options, Object.keys(WEAPONS));
+});
+
+test("join lobby UI accepts exactly five numeric digits", () => {
+  const page = readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.match(page, /id="pvpJoinCode"[^>]*inputmode="numeric"[^>]*pattern="\[0-9\]\{5\}"[^>]*maxlength="5"/);
+  assert.match(page, /replace\(\/\\D\/g, ""\)\.slice\(0, 5\)/);
 });

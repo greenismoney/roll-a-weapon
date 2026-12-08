@@ -38,8 +38,6 @@ const BOSSES = {
   "Head of Hell": { health: 1300, damage: 72, speed: 74, radius: 50, attackRadius: 145, attackStyle: "abyss" }
 };
 const RANDOM_WEAPONS = Object.keys(WEAPONS);
-const CODE_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
 function cleanName(value) {
   return typeof value === "string"
     ? value.replace(/[^\p{L}\p{N} _'-]/gu, "").trim().slice(0, 16) || "Adventurer"
@@ -121,10 +119,7 @@ function createGameServer({ allowedOrigins } = {}) {
 
   function generateCode() {
     for (let attempt = 0; attempt < 20; attempt++) {
-      let code = "";
-      for (let index = 0; index < 6; index++) {
-        code += CODE_CHARACTERS[randomInt(CODE_CHARACTERS.length)];
-      }
+      const code = String(randomInt(100_000)).padStart(5, "0");
       if (!rooms.has(code)) return code;
     }
     throw new Error("Could not allocate a unique lobby code.");
@@ -488,7 +483,11 @@ function createGameServer({ allowedOrigins } = {}) {
       }
 
       if (message.type === "join") {
-        const code = typeof message.code === "string" ? message.code.toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
+        const code = typeof message.code === "string" ? message.code.trim() : "";
+        if (!/^\d{5}$/.test(code)) {
+          sendError(webSocket, "Enter the five-digit lobby code shared by the host.");
+          return;
+        }
         const room = rooms.get(code);
         if (!room || room.status !== "waiting") {
           sendError(webSocket, "That lobby code is invalid or the match has already started.");
