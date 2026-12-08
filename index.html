@@ -656,6 +656,77 @@
     }
     .map-footer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
     .map-footer-actions button { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+    .map-footer-actions #openPvpButton {
+      border: 1px solid #f6dd91;
+      color: #382342;
+      background: linear-gradient(135deg, #ffe58a, #f3a34b);
+    }
+    .pvp-card {
+      width: min(680px, 100%);
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      padding: clamp(18px, 4vw, 30px);
+      border: 1px solid #fff;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #fff 0%, #edf5ff 100%);
+      box-shadow: 0 18px 48px #13284777, inset 0 1px 0 #fff;
+    }
+    .pvp-card h2 { margin: 0 0 7px; color: #23375f; }
+    .pvp-card p { color: #526979; }
+    .pvp-card label { margin: 12px 0 5px; }
+    .pvp-server-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .pvp-server-row input { min-width: 0; margin: 0; }
+    .pvp-status { min-height: 1.5em; margin: 9px 0; color: #315774; font-weight: 700; }
+    .pvp-panels { margin-top: 16px; }
+    .pvp-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .pvp-choice-grid button { min-height: 64px; }
+    .pvp-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .pvp-form-grid input[type="range"], .pvp-form-grid select { width: 100%; }
+    .pvp-weapon-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 14px; }
+    .pvp-weapon-choice { display: flex; align-items: center; gap: 8px; margin: 0 !important; padding: 8px 10px; border: 1px solid #d5e5f1; border-radius: 9px; background: #f7fbff; }
+    .pvp-weapon-choice input { width: auto; margin: 0; }
+    .pvp-lobby-code {
+      display: inline-block;
+      padding: 7px 12px;
+      border: 1px dashed #829db5;
+      border-radius: 10px;
+      color: #24385c;
+      background: #e8f5ff;
+      font: 900 1.5rem ui-monospace, monospace;
+      letter-spacing: .16em;
+    }
+    .pvp-player-list { padding-left: 22px; color: #315774; }
+    .pvp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pvp-actions button { margin: 0; }
+    .pvp-battle-hud {
+      position: absolute;
+      z-index: 1;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .pvp-battle-hud[hidden] { display: none; }
+    .pvp-battle-hud > * {
+      padding: 9px 12px;
+      border: 1px solid #ffffff55;
+      border-radius: 10px;
+      color: #fff;
+      background: #15243de8;
+      box-shadow: 0 6px 20px #13203855;
+      font-weight: 800;
+    }
+    .pvp-battle-hud button { pointer-events: auto; }
+    @media (max-width: 600px) {
+      .pvp-choice-grid { grid-template-columns: 1fr; }
+      .pvp-form-grid { grid-template-columns: 1fr; }
+      .pvp-battle-hud { top: 6px; left: 6px; right: 6px; font-size: 11px; }
+      .pvp-battle-hud > * { padding: 6px 8px; }
+    }
     @media (max-width: 680px) {
       .world-map-heading { align-items: flex-start; }
       .world-map-heading p { max-width: 360px; }
@@ -796,9 +867,14 @@
     <p class="instructions">Make your character, defeat the evil bunnies, and stay in the grass.</p>
     <section class="game" aria-label="2D game">
       <canvas id="scene" width="960" height="540" aria-label="Blue sky, clouds, and a grassy field"></canvas>
+      <div class="pvp-battle-hud" id="pvpBattleHud" hidden>
+        <span id="pvpBattleInfo" aria-live="polite"></span>
+        <button type="button" id="pvpBattleLeave">Leave match</button>
+      </div>
       <div class="game-hud" id="gameHud" hidden>
         <div class="game-hud-actions">
           <button type="button" id="exitToMenuButton">BACK TO MENU</button>
+          <button type="button" id="pauseGameButton" aria-label="Pause game">PAUSE</button>
         </div>
         <span id="healthText">Health: 100 / 100</span>
         <div class="health-track" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
@@ -817,6 +893,16 @@
           <span class="ability-chip">SPACE<br><strong>ATTACK</strong></span>
           <span class="ability-chip" id="combatAbilityChip">Q<br><strong>ABILITY</strong></span>
           <span class="ability-chip">R<br><strong>ULTIMATE</strong></span>
+        </div>
+      </div>
+      <div class="game-popup" id="pausePopup" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+        <div class="popup-card">
+          <h2 id="pauseTitle">Game paused</h2>
+          <p>Your adventure is safe. Take a breather, then jump back in.</p>
+          <div class="popup-actions">
+            <button type="button" id="resumeGameButton">Resume</button>
+            <button type="button" class="secondary-button" id="pausedMenuButton">Back to menu</button>
+          </div>
         </div>
       </div>
       <div class="game-popup" id="heavenlyChoicePopup" hidden>
@@ -1118,8 +1204,110 @@
               <button type="button" class="secondary-button" id="openInventoryButton">Inventory</button>
               <button type="button" class="secondary-button" id="switchAccountButton">Switch account</button>
               <button type="button" class="secondary-button" id="openShopButton">Shop</button>
+              <button type="button" id="openPvpButton">PVP ARENA</button>
               <button type="button" class="secondary-button" id="musicButton" aria-pressed="true">Music: On</button>
             </div>
+          </div>
+        </div>
+      </div>
+      <div class="menu-screen" id="pvpScreen" hidden>
+        <div class="pvp-card">
+          <h2>WELCOME TO PVP</h2>
+          <p>Build a lobby with friends. Up to three adventurers can join each room.</p>
+          <label for="pvpServerAddress">Multiplayer server address</label>
+          <div class="pvp-server-row">
+            <input id="pvpServerAddress" type="url" autocomplete="url" placeholder="wss://your-server.onrender.com/pvp" aria-describedby="pvpServerHelp">
+            <button type="button" id="savePvpServerButton">Save</button>
+          </div>
+          <p id="pvpServerHelp">Create or join a lobby after the WebSocket server has been deployed.</p>
+          <p class="pvp-status" id="pvpStatus" role="status" aria-live="polite"></p>
+          <section class="pvp-panels" id="pvpHomePanel">
+            <div class="pvp-choice-grid">
+              <button type="button" id="chooseCustomPvpButton">CUSTOM ROUND</button>
+              <button type="button" id="createNormalPvpButton">NORMAL ROUND</button>
+              <button type="button" class="secondary-button" id="chooseJoinPvpButton">JOIN LOBBY</button>
+            </div>
+          </section>
+          <section class="pvp-panels" id="pvpCustomPanel" hidden>
+            <h3>Build your custom round</h3>
+            <form id="pvpCustomForm">
+              <div class="pvp-form-grid">
+                <div>
+                  <label for="pvpBattleType">Battle type</label>
+                  <select id="pvpBattleType">
+                    <option value="duel">Player vs. player duel</option>
+                    <option value="boss">Co-op vs. an empowered boss</option>
+                  </select>
+                </div>
+                <div id="pvpBossField" hidden>
+                  <label for="pvpBossChoice">Boss</label>
+                  <select id="pvpBossChoice">
+                    <option>Bunny Boss</option>
+                    <option>Lightning Queen</option>
+                    <option>Gorilla Emperor</option>
+                    <option>Heavenly Hero</option>
+                    <option>Dojo Master</option>
+                    <option>Storm King</option>
+                    <option>Ice King</option>
+                    <option>Whale Shark</option>
+                    <option>Vampire Squid</option>
+                    <option>Black Seadevil</option>
+                    <option>Dumbo Octopus</option>
+                    <option>Mariana Snailfish</option>
+                    <option>Ocean King</option>
+                    <option>Hollow Swordsman</option>
+                    <option>Forest Warden</option>
+                    <option>Prison Guard</option>
+                    <option>Headmaster Julie</option>
+                    <option>Head of Heaven</option>
+                    <option>Head of Hell</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="pvpHealthChoice">Player health: <output id="pvpHealthValue">100</output></label>
+                  <input id="pvpHealthChoice" type="range" min="50" max="500" step="25" value="100">
+                </div>
+              </div>
+              <label>Weapon pool (everyone rolls from these)</label>
+              <div class="pvp-weapon-choices" id="pvpWeaponChoices">
+                <label class="pvp-weapon-choice"><input type="checkbox" name="pvpWeapon" value="Whip" checked> Whip</label>
+                <label class="pvp-weapon-choice"><input type="checkbox" name="pvpWeapon" value="Sword" checked> Sword</label>
+                <label class="pvp-weapon-choice"><input type="checkbox" name="pvpWeapon" value="Bow and Arrow"> Bow and Arrow</label>
+                <label class="pvp-weapon-choice"><input type="checkbox" name="pvpWeapon" value="Kunai"> Kunai</label>
+                <label class="pvp-weapon-choice"><input type="checkbox" name="pvpWeapon" value="Fistes"> Fistes</label>
+                <label class="pvp-weapon-choice"><input type="checkbox" name="pvpWeapon" value="Godlike Combat"> Godlike Combat</label>
+                <label class="pvp-weapon-choice"><input type="checkbox" name="pvpWeapon" value="Hellish Trident"> Hellish Trident</label>
+              </div>
+              <div class="pvp-actions">
+                <button type="submit">Create custom lobby</button>
+                <button type="button" class="secondary-button" data-pvp-home>Back</button>
+              </div>
+            </form>
+          </section>
+          <section class="pvp-panels" id="pvpJoinPanel" hidden>
+            <h3>Join a lobby</h3>
+            <label for="pvpJoinCode">Six-character lobby code</label>
+            <input id="pvpJoinCode" maxlength="6" autocomplete="off" placeholder="ABC234" autocapitalize="characters">
+            <div class="pvp-actions">
+              <button type="button" id="joinPvpButton">Join lobby</button>
+              <button type="button" class="secondary-button" data-pvp-home>Back</button>
+            </div>
+          </section>
+          <section class="pvp-panels" id="pvpLobbyPanel" hidden>
+            <h3 id="pvpLobbyTitle">Lobby</h3>
+            <p>Share this code with your friends:</p>
+            <p class="pvp-lobby-code" id="pvpLobbyCode">------</p>
+            <button type="button" class="secondary-button" id="copyPvpCodeButton">Copy code</button>
+            <p id="pvpLobbySettings"></p>
+            <ol class="pvp-player-list" id="pvpPlayerList"></ol>
+            <p id="pvpLobbyHint"></p>
+            <div class="pvp-actions">
+              <button type="button" id="startPvpButton" disabled>Play</button>
+              <button type="button" class="secondary-button" id="leavePvpLobbyButton">Leave lobby</button>
+            </div>
+          </section>
+          <div class="pvp-actions">
+            <button type="button" class="secondary-button" id="closePvpButton">Back to world map</button>
           </div>
         </div>
       </div>
@@ -1272,7 +1460,7 @@
       <button type="button" data-shoot aria-label="Shoot or attack">SHOOT</button>
     </div>
     <p class="mobile-control-help">Tap the game screen or SHOOT to attack. SHOOT is beside ◀; ULTIMATE is beside ▶.</p>
-    <p class="instructions" id="playHelp" hidden>Move with W, A, S, D or the arrow keys. Tap the game screen or press Space to attack. Tap Ultimate when its charge reaches 100. Hold R to charge Fistes or Hollow Katanas; Hollow Katanas release an air slash after five seconds. Godly Fist, Forbidden Staff, and Hellish Trident use Q for their special moves.</p>
+    <p class="instructions" id="playHelp" hidden>Move with W, A, S, D or the arrow keys. Tap the game screen or press Space to attack. Tap Ultimate when its charge reaches 100. Hold R to charge Fistes or Hollow Katanas; Hollow Katanas release an air slash after five seconds. Godly Fist, Forbidden Staff, and Hellish Trident use Q for their special moves. Press P or Escape to pause.</p>
   </main>
 
   <script>
@@ -1282,6 +1470,27 @@
     const nameInput = document.querySelector("#characterName");
     const nameScreen = document.querySelector("#nameScreen");
     const mainMenu = document.querySelector("#mainMenu");
+    const pvpScreen = document.querySelector("#pvpScreen");
+    const pvpServerAddress = document.querySelector("#pvpServerAddress");
+    const pvpStatus = document.querySelector("#pvpStatus");
+    const pvpHomePanel = document.querySelector("#pvpHomePanel");
+    const pvpCustomPanel = document.querySelector("#pvpCustomPanel");
+    const pvpJoinPanel = document.querySelector("#pvpJoinPanel");
+    const pvpLobbyPanel = document.querySelector("#pvpLobbyPanel");
+    const pvpBattleType = document.querySelector("#pvpBattleType");
+    const pvpBossField = document.querySelector("#pvpBossField");
+    const pvpBossChoice = document.querySelector("#pvpBossChoice");
+    const pvpHealthChoice = document.querySelector("#pvpHealthChoice");
+    const pvpHealthValue = document.querySelector("#pvpHealthValue");
+    const pvpJoinCode = document.querySelector("#pvpJoinCode");
+    const pvpLobbyCode = document.querySelector("#pvpLobbyCode");
+    const pvpLobbySettings = document.querySelector("#pvpLobbySettings");
+    const pvpPlayerList = document.querySelector("#pvpPlayerList");
+    const pvpLobbyTitle = document.querySelector("#pvpLobbyTitle");
+    const pvpLobbyHint = document.querySelector("#pvpLobbyHint");
+    const startPvpButton = document.querySelector("#startPvpButton");
+    const pvpBattleHud = document.querySelector("#pvpBattleHud");
+    const pvpBattleInfo = document.querySelector("#pvpBattleInfo");
     const mapNodes = [...document.querySelectorAll("[data-map-stage]")];
     const mapProgressText = document.querySelector("#mapProgressText");
     const mapDestinationStatus = document.querySelector("#mapDestinationStatus");
@@ -1368,6 +1577,7 @@
     const heldKeys = new Set();
     const player = {
       x: 480, y: 391, name: "", speed: 220, health: 100, maxHealth: 100,
+      velocityX: 0, velocityY: 0,
       facingX: 1, facingY: 0, attackCooldown: 0, attackAnimation: 0,
       hitCooldown: 0, ultimateCharge: 0, ultimateAnimation: 0,
       combatMoveCooldown: 0, combatCooldownDisplay: 0,
@@ -1376,7 +1586,19 @@
       barrageHitsRemaining: 0, barrageCooldown: 0,
       moving: false, animationTime: 0, combatMoveAnimation: 0
     };
+    const pvp = {
+      socket: null, url: "", playerId: "", room: null, pending: null,
+      active: false, inputTimer: 0, visualTime: 0
+    };
+    const pvpServerKey = "roll-a-weapon-pvp-server";
+    const pvpWeaponNames = [
+      "Whip", "Sword", "Bow and Arrow", "Kunai", "Fistes", "Godlike Combat", "Hellish Trident"
+    ];
     const ultimateCinematicDuration = 2.4;
+    const pausePopup = document.querySelector("#pausePopup");
+    const pauseGameButton = document.querySelector("#pauseGameButton");
+    const resumeGameButton = document.querySelector("#resumeGameButton");
+    const pausedMenuButton = document.querySelector("#pausedMenuButton");
     const saveKey = "roll-a-weapon-story-save";
     const accountsKey = "roll-a-weapon-accounts";
     const weapons = [
@@ -1846,6 +2068,8 @@
     let lastFrame = 0;
     let sceneTime = 0;
     let isPlaying = false;
+    let isPaused = false;
+    let wasPlayingBeforePause = false;
     let gameEnded = false;
     let shopReturnsToWave = false;
     let isRolling = false;
@@ -2712,6 +2936,10 @@
     function showLoadingMenu() {
       accountScreen.hidden = true;
       inventoryPopup.hidden = true;
+      pausePopup.hidden = true;
+      pvpScreen.hidden = true;
+      isPaused = false;
+      wasPlayingBeforePause = false;
       keepPlayingButton.hidden = false;
       menuDescription.textContent = "Choose an unlocked destination to fast-travel. Locked places show their rewards.";
       gameHud.hidden = true;
@@ -2728,6 +2956,524 @@
       selectedMapStage = Math.min(getCurrentMapStage(), highestUnlockedMapStage);
       updateWorldMap();
       setMusicScene("menu");
+    }
+
+    function showPvpPanel(panelName) {
+      pvpHomePanel.hidden = panelName !== "home";
+      pvpCustomPanel.hidden = panelName !== "custom";
+      pvpJoinPanel.hidden = panelName !== "join";
+      pvpLobbyPanel.hidden = panelName !== "lobby";
+    }
+
+    function openPvpScreen() {
+      mainMenu.hidden = true;
+      pvpScreen.hidden = false;
+      showPvpPanel(pvp.room ? "lobby" : "home");
+      if (!pvpServerAddress.value) {
+        try {
+          pvpServerAddress.value = localStorage.getItem(pvpServerKey) || "";
+        } catch (error) {
+          console.error("Could not read the saved PvP server address.", error);
+          pvpStatus.textContent = "Could not load your saved PvP server address.";
+        }
+      }
+      if (!pvp.room && !pvpStatus.textContent) {
+        pvpStatus.textContent = "Connect to the multiplayer server to create or join a room.";
+      }
+    }
+
+    function savePvpServerAddress() {
+      const value = pvpServerAddress.value.trim();
+      if (!value) {
+        pvpStatus.textContent = "Enter the server's secure WebSocket address first.";
+        return false;
+      }
+      try {
+        localStorage.setItem(pvpServerKey, value);
+        pvpStatus.textContent = "Server address saved on this device.";
+        return true;
+      } catch (error) {
+        console.error("Could not save the PvP server address.", error);
+        pvpStatus.textContent = "Could not save this address in your browser.";
+        return false;
+      }
+    }
+
+    function getPvpServerUrl() {
+      let url;
+      try {
+        url = new URL(pvpServerAddress.value.trim());
+      } catch {
+        throw new Error("Enter a valid server address, such as wss://your-server.onrender.com/pvp.");
+      }
+      if (!["ws:", "wss:"].includes(url.protocol)) {
+        throw new Error("The server address must start with ws:// or wss://.");
+      }
+      if (location.protocol === "https:" && url.protocol !== "wss:") {
+        throw new Error("This game is running on HTTPS, so the server address must use wss://.");
+      }
+      if (url.pathname === "/") url.pathname = "/pvp";
+      if (url.pathname !== "/pvp") {
+        throw new Error("The multiplayer server address must end in /pvp.");
+      }
+      return url.toString();
+    }
+
+    function getPvpName() {
+      return (player.name || activeUsername || "Adventurer").trim().slice(0, 16) || "Adventurer";
+    }
+
+    function connectToPvp(action) {
+      let url;
+      try {
+        url = getPvpServerUrl();
+      } catch (error) {
+        pvpStatus.textContent = error.message;
+        pvpServerAddress.focus();
+        return;
+      }
+      try {
+        localStorage.setItem(pvpServerKey, pvpServerAddress.value.trim());
+      } catch (error) {
+        console.error("Could not save the PvP server address.", error);
+      }
+      if (pvp.socket?.readyState === WebSocket.OPEN && pvp.url === url) {
+        pvp.pending = action;
+        pvp.socket.send(JSON.stringify(action));
+        pvpStatus.textContent = "Connecting to your lobby...";
+        return;
+      }
+      if (pvp.socket && pvp.socket.readyState < WebSocket.CLOSING) pvp.socket.close();
+      pvp.pending = action;
+      pvpStatus.textContent = "Connecting to the PvP server...";
+      try {
+        const socket = new WebSocket(url);
+        pvp.socket = socket;
+        pvp.url = url;
+        socket.addEventListener("open", () => {
+          if (pvp.socket !== socket || !pvp.pending) return;
+          socket.send(JSON.stringify(pvp.pending));
+          pvp.pending = null;
+        });
+        socket.addEventListener("message", (event) => {
+          if (pvp.socket !== socket) return;
+          let message;
+          try {
+            message = JSON.parse(event.data);
+          } catch (error) {
+            console.error("The PvP server sent an unreadable message.", error);
+            pvpStatus.textContent = "The PvP server sent an unreadable response.";
+            return;
+          }
+          if (message.type === "hello") {
+            pvp.playerId = message.playerId;
+          } else if (message.type === "room" && message.room) {
+            handlePvpRoom(message.room, message.playerId);
+          } else if (message.type === "error") {
+            pvpStatus.textContent = message.message || "The PvP server rejected that action.";
+          }
+        });
+        socket.addEventListener("close", () => {
+          if (pvp.socket !== socket) return;
+          pvp.socket = null;
+          pvp.url = "";
+          pvp.pending = null;
+          if (pvp.active || pvp.room) {
+            pvp.active = false;
+            pvp.room = null;
+            pvp.playerId = "";
+            pvpBattleHud.hidden = true;
+            playHelp.hidden = true;
+            pvpScreen.hidden = false;
+            pvpStatus.textContent = "The server connection ended. Your lobby is no longer available.";
+            showPvpPanel("home");
+          } else if (!pvp.room) {
+            pvpStatus.textContent = "Could not connect. Check the server address and try again.";
+          }
+        });
+        socket.addEventListener("error", () => {
+          pvpStatus.textContent = "Could not connect to the PvP server.";
+        });
+      } catch (error) {
+        pvp.pending = null;
+        console.error("Could not open the PvP server connection.", error);
+        pvpStatus.textContent = "Could not open the PvP connection. Check the server address.";
+      }
+    }
+
+    function handlePvpRoom(room, playerId) {
+      pvp.room = room;
+      pvp.playerId = playerId || pvp.playerId;
+      const isInMatch = ["playing", "roundOver"].includes(room.status);
+      if (isInMatch) {
+        if (!pvp.active) {
+          pvp.visualTime = 0;
+          heldKeys.clear();
+        }
+        pvp.active = true;
+        pvpScreen.hidden = true;
+        mainMenu.hidden = true;
+        gameHud.hidden = true;
+        pvpBattleHud.hidden = false;
+        playHelp.hidden = false;
+        playHelp.textContent = "PVP controls: move with WASD or arrow keys, press Space or tap to attack, and press Q for a powerful ability. Stay inside the arena.";
+        const me = room.players.find((playerState) => playerState.id === pvp.playerId);
+        pvpBattleInfo.textContent = me
+          ? room.boss
+            ? `ROUND ${room.round} · ${me.name}: ${me.health}/${me.maxHealth} HP · ${me.weapon} · Boss ${Math.ceil(room.boss.health)} HP`
+            : `ROUND ${room.round}/${room.settings.rounds} · ${me.name}: ${me.health}/${me.maxHealth} HP · ${me.weapon} · ${me.score} wins`
+          : `ROUND ${room.round} · reconnecting...`;
+        return;
+      }
+      pvp.active = false;
+      pvpBattleHud.hidden = true;
+      pvpScreen.hidden = false;
+      mainMenu.hidden = true;
+      playHelp.hidden = true;
+      showPvpPanel("lobby");
+      pvpLobbyCode.textContent = room.code;
+      pvpLobbyTitle.textContent = room.status === "finished" ? "Match results" : "Lobby";
+      const modeText = room.mode === "normal"
+        ? `Normal match · 3 rounds · ${room.settings.playerHealth} health · fresh weapon rolls each round`
+        : room.settings.battleType === "boss"
+          ? `Custom co-op vs. ${room.settings.boss} · ${room.settings.playerHealth} health · 20× boss health`
+          : `Custom duel · ${room.settings.playerHealth} health · ${room.settings.weapons.join(", ")}`;
+      pvpLobbySettings.textContent = modeText;
+      pvpPlayerList.replaceChildren();
+      for (const playerState of room.players) {
+        const item = document.createElement("li");
+        const hostLabel = playerState.id === room.hostId ? " · host" : "";
+        const scoreLabel = room.mode === "normal" ? ` · ${playerState.score} round wins` : "";
+        item.textContent = `${playerState.name}${playerState.id === pvp.playerId ? " (you)" : ""}${hostLabel}${scoreLabel}`;
+        pvpPlayerList.append(item);
+      }
+      const isHost = room.hostId === pvp.playerId;
+      const canStart = room.status === "waiting" && isHost &&
+        (room.settings.battleType === "boss" || room.players.length >= 2);
+      startPvpButton.disabled = !canStart;
+      startPvpButton.textContent = room.status === "finished" ? "Match complete" :
+        room.status === "roundOver" ? "Next round soon" : isHost ? "Play" : "Waiting for host";
+      if (room.status === "finished") {
+        pvpLobbyHint.textContent = room.winner?.name
+          ? `${room.winner.name} wins!`
+          : room.settings.battleType === "boss" ? "The boss won this time. Rally your team and try again!" : "It's a draw!";
+        pvpStatus.textContent = "Match finished.";
+      } else if (room.status === "roundOver") {
+        pvpLobbyHint.textContent = room.roundResult?.name
+          ? `${room.roundResult.name} won round ${room.round}. Next round starts shortly.`
+          : `Round ${room.round} ended in a draw. Next round starts shortly.`;
+      } else {
+        pvpLobbyHint.textContent = `${room.players.length}/3 players · ${
+          room.settings.battleType === "boss" ? "the host can start the co-op boss fight" : "at least two players needed to start"
+        }.`;
+      }
+    }
+
+    function leavePvpRoom() {
+      heldKeys.clear();
+      if (pvp.socket?.readyState === WebSocket.OPEN) {
+        pvp.socket.send(JSON.stringify({ type: "leave" }));
+      }
+      pvp.active = false;
+      pvp.room = null;
+      pvpBattleHud.hidden = true;
+      playHelp.hidden = true;
+      pvpScreen.hidden = false;
+      mainMenu.hidden = true;
+      showPvpPanel("home");
+      pvpStatus.textContent = "You left the lobby.";
+    }
+
+    function closePvpScreen() {
+      heldKeys.clear();
+      if (pvp.room) {
+        if (pvp.socket?.readyState === WebSocket.OPEN) {
+          pvp.socket.send(JSON.stringify({ type: "leave" }));
+        }
+        pvp.room = null;
+      }
+      pvp.active = false;
+      pvpScreen.hidden = true;
+      pvpBattleHud.hidden = true;
+      mainMenu.hidden = false;
+      playHelp.hidden = true;
+      pvpStatus.textContent = "";
+    }
+
+    function setPvpInput() {
+      if (!pvp.active || pvp.socket?.readyState !== WebSocket.OPEN) return;
+      let x = 0;
+      let y = 0;
+      if (heldKeys.has("w") || heldKeys.has("arrowup")) y -= 1;
+      if (heldKeys.has("s") || heldKeys.has("arrowdown")) y += 1;
+      if (heldKeys.has("a") || heldKeys.has("arrowleft")) x -= 1;
+      if (heldKeys.has("d") || heldKeys.has("arrowright")) x += 1;
+      pvp.socket.send(JSON.stringify({ type: "move", x, y }));
+    }
+
+    function sendPvpAttack(type) {
+      if (!pvp.active || pvp.socket?.readyState !== WebSocket.OPEN) return;
+      let x = 0;
+      let y = 0;
+      if (heldKeys.has("w") || heldKeys.has("arrowup")) y -= 1;
+      if (heldKeys.has("s") || heldKeys.has("arrowdown")) y += 1;
+      if (heldKeys.has("a") || heldKeys.has("arrowleft")) x -= 1;
+      if (heldKeys.has("d") || heldKeys.has("arrowright")) x += 1;
+      const me = pvp.room?.players.find((playerState) => playerState.id === pvp.playerId);
+      if (!x && !y && me) {
+        x = me.facingX;
+        y = me.facingY;
+      }
+      pvp.socket.send(JSON.stringify({ type, x, y }));
+    }
+
+    function leavePvpBattle() {
+      if (!pvp.active) return;
+      leavePvpRoom();
+    }
+
+    function drawPvpFighter(fighter, index, isLocal) {
+      const colors = ["#55d8bb", "#ffcb68", "#e58aff"];
+      const color = colors[index % colors.length];
+      const swing = Date.now() < fighter.swingUntil;
+      ctx.save();
+      ctx.fillStyle = "#13253a44";
+      ctx.beginPath();
+      ctx.ellipse(fighter.x, fighter.y + 13, 27, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = fighter.alive ? 1 : 0.35;
+      ctx.translate(fighter.x, fighter.y);
+      const facing = fighter.facingX < 0 ? -1 : 1;
+      ctx.scale(facing, 1);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = isLocal ? 18 : 10;
+      ctx.beginPath();
+      ctx.roundRect(-17, -33, 34, 42, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#f4cba3";
+      ctx.beginPath();
+      ctx.arc(0, -43, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#27374f";
+      ctx.beginPath();
+      ctx.arc(4, -45, 2, 0, Math.PI * 2);
+      ctx.fill();
+      const weaponTip = swing ? 48 : 30;
+      ctx.lineWidth = 4;
+      if (fighter.weapon === "Bow and Arrow") {
+        ctx.strokeStyle = "#ffe39b";
+        ctx.beginPath();
+        ctx.arc(31, -24, 19, -1.15, 1.15);
+        ctx.moveTo(24, -42); ctx.lineTo(24, -6);
+        ctx.stroke();
+        ctx.strokeStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(24, -24); ctx.lineTo(weaponTip, -24);
+        ctx.stroke();
+      } else if (fighter.weapon === "Whip") {
+        ctx.strokeStyle = "#ffe8b1";
+        ctx.beginPath();
+        ctx.moveTo(12, -16);
+        ctx.quadraticCurveTo(35, swing ? -56 : -44, weaponTip, swing ? -12 : -34);
+        ctx.stroke();
+      } else if (["Fistes", "Godlike Combat"].includes(fighter.weapon)) {
+        ctx.fillStyle = fighter.weapon === "Fistes" ? "#d99b58" : "#ffe58b";
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(weaponTip - 6, -25, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      } else if (fighter.weapon === "Hellish Trident") {
+        ctx.strokeStyle = "#ff8668";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(14, -15); ctx.lineTo(weaponTip, -44);
+        ctx.moveTo(weaponTip - 7, -42); ctx.lineTo(weaponTip, -52); ctx.lineTo(weaponTip + 2, -40);
+        ctx.moveTo(weaponTip + 2, -40); ctx.lineTo(weaponTip + 10, -48);
+        ctx.stroke();
+      } else if (fighter.weapon === "Kunai") {
+        ctx.fillStyle = "#c8ecff";
+        ctx.strokeStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(14, -17); ctx.lineTo(weaponTip - 4, -40);
+        ctx.lineTo(weaponTip + 1, -24); ctx.lineTo(22, -9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = "#f7f4e8";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(12, -16);
+        ctx.lineTo(weaponTip, swing ? -45 : -31);
+        ctx.moveTo(20, -23); ctx.lineTo(31, -17);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      const barWidth = 88;
+      ctx.fillStyle = "#17233b";
+      ctx.beginPath();
+      ctx.roundRect(fighter.x - barWidth / 2, fighter.y - 72, barWidth, 8, 5);
+      ctx.fill();
+      ctx.fillStyle = fighter.health / fighter.maxHealth > 0.35 ? "#58e19c" : "#ff657d";
+      ctx.beginPath();
+      ctx.roundRect(fighter.x - barWidth / 2, fighter.y - 72,
+        barWidth * Math.max(0, fighter.health / fighter.maxHealth), 8, 5);
+      ctx.fill();
+      ctx.textAlign = "center";
+      ctx.font = "800 12px system-ui";
+      ctx.fillStyle = "#fff";
+      ctx.shadowColor = "#102039";
+      ctx.shadowBlur = 5;
+      ctx.fillText(`${fighter.name}${isLocal ? " · YOU" : ""}`, fighter.x, fighter.y - 83);
+      ctx.font = "700 10px system-ui";
+      ctx.fillText(`${fighter.weapon}  ·  ${fighter.health}/${fighter.maxHealth}`, fighter.x, fighter.y + 34);
+      ctx.restore();
+    }
+
+    function drawPvp() {
+      ctx.save();
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, "#344c78");
+      gradient.addColorStop(0.58, "#a9c5d6");
+      gradient.addColorStop(0.59, "#547863");
+      gradient.addColorStop(1, "#253e39");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const sun = ctx.createRadialGradient(785, 94, 8, 785, 94, 94);
+      sun.addColorStop(0, "#fff6cfcc");
+      sun.addColorStop(1, "#fff6cf00");
+      ctx.fillStyle = sun;
+      ctx.fillRect(685, 0, 200, 190);
+      ctx.fillStyle = "#d2e7e5";
+      ctx.beginPath();
+      ctx.moveTo(0, 315); ctx.lineTo(120, 214); ctx.lineTo(218, 312);
+      ctx.lineTo(358, 194); ctx.lineTo(494, 315); ctx.lineTo(618, 235);
+      ctx.lineTo(760, 319); ctx.lineTo(876, 220); ctx.lineTo(960, 295);
+      ctx.lineTo(960, 380); ctx.lineTo(0, 380); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#4b7561";
+      ctx.fillRect(0, 380, canvas.width, 76);
+      ctx.fillStyle = "#a9d375";
+      ctx.fillRect(0, 380, canvas.width, 8);
+      ctx.fillStyle = "#31444b";
+      ctx.fillRect(0, 456, canvas.width, 84);
+      ctx.fillStyle = "#ffffff35";
+      for (let x = 0; x < canvas.width; x += 64) {
+        ctx.fillRect(x, 459, 2, 81);
+      }
+
+      const room = pvp.room;
+      if (!room) {
+        ctx.restore();
+        return;
+      }
+      ctx.textAlign = "center";
+      ctx.font = "900 17px system-ui";
+      ctx.fillStyle = "#fff";
+      ctx.shadowColor = "#18233c";
+      ctx.shadowBlur = 6;
+      ctx.fillText(room.mode === "normal"
+        ? `ROUND ${room.round} / 3  ·  NORMAL DUEL`
+        : room.settings.battleType === "boss" ? `CUSTOM BOSS RAID  ·  ROUND ${room.round}` : "CUSTOM DUEL",
+      canvas.width / 2, 45);
+
+      if (room.boss) {
+        const boss = room.boss;
+        if (boss.telegraph > 0) {
+          const pulse = 0.35 + Math.sin(pvp.visualTime * 18) * 0.12;
+          const warningColor = boss.attackStyle === "frost" ? `rgba(95, 226, 255, ${pulse})` :
+            boss.attackStyle === "storm" ? `rgba(255, 226, 93, ${pulse})` :
+              boss.attackStyle === "radiant" ? `rgba(255, 245, 160, ${pulse})` :
+                `rgba(255, 54, 72, ${pulse})`;
+          ctx.fillStyle = warningColor;
+          ctx.beginPath();
+          ctx.ellipse(boss.attackX, boss.attackY, boss.attackRadius, 33, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = warningColor;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          if (boss.attackStyle === "storm" || boss.attackStyle === "radiant") {
+            ctx.beginPath();
+            ctx.moveTo(boss.attackX - boss.attackRadius, boss.attackY);
+            ctx.lineTo(boss.attackX + boss.attackRadius, boss.attackY);
+            ctx.moveTo(boss.attackX, boss.attackY - 26);
+            ctx.lineTo(boss.attackX, boss.attackY + 26);
+            ctx.stroke();
+          }
+        }
+        const glow = ctx.createRadialGradient(boss.x, boss.y, 8, boss.x, boss.y, boss.radius * 1.8);
+        const bossColors = {
+          "Bunny Boss": "#d99cf4", "Lightning Queen": "#63dfff", "Gorilla Emperor": "#d5b44e",
+          "Heavenly Hero": "#ffe58b", "Dojo Master": "#ffe58b", "Storm King": "#77eaff",
+          "Ice King": "#71eaff", "Whale Shark": "#89c5d8", "Vampire Squid": "#c568aa",
+          "Black Seadevil": "#aefcff", "Dumbo Octopus": "#d49ad2", "Mariana Snailfish": "#d4e7de",
+          "Ocean King": "#67eaff", "Hollow Swordsman": "#b6fff0", "Forest Warden": "#91bd59",
+          "Prison Guard": "#da7461", "Headmaster Julie": "#ff586c", "Head of Heaven": "#ffe58b",
+          "Head of Hell": "#ff6843"
+        };
+        const bossColor = boss.enraged ? "#ff824c" : bossColors[boss.name] || "#c57aff";
+        glow.addColorStop(0, bossColor);
+        glow.addColorStop(1, "#54375c00");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(boss.x, boss.y, boss.radius * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = boss.enraged ? "#c7473b" : bossColor;
+        ctx.strokeStyle = boss.enraged ? "#ffd099" : "#e5d6ff";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(boss.x - boss.radius, boss.y - boss.radius, boss.radius * 2, boss.radius * 1.65, 20);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(boss.x - 12, boss.y - 12, 4, 0, Math.PI * 2);
+        ctx.arc(boss.x + 12, boss.y - 12, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#2c283b";
+        ctx.beginPath();
+        ctx.moveTo(boss.x - 12, boss.y + 9);
+        ctx.lineTo(boss.x, boss.y + 19);
+        ctx.lineTo(boss.x + 12, boss.y + 9);
+        ctx.fill();
+        ctx.textAlign = "center";
+        ctx.font = "900 13px system-ui";
+        ctx.fillStyle = boss.enraged ? "#ffcc94" : "#f1e7ff";
+        ctx.fillText(`${boss.name}${boss.enraged ? " · ENRAGED" : ""}`, boss.x, boss.y - boss.radius - 17);
+        ctx.fillStyle = "#211b31";
+        ctx.beginPath();
+        ctx.roundRect(300, 75, 360, 15, 8);
+        ctx.fill();
+        ctx.fillStyle = boss.enraged ? "#ff704e" : "#cb6bff";
+        ctx.beginPath();
+        ctx.roundRect(300, 75, 360 * Math.max(0, boss.health / boss.maxHealth), 15, 8);
+        ctx.fill();
+        ctx.font = "800 11px system-ui";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(`${Math.ceil(boss.health)} / ${boss.maxHealth}  ·  20× EMPOWERED`, canvas.width / 2, 108);
+      }
+
+      room.players.forEach((fighter, index) => {
+        drawPvpFighter(fighter, index, fighter.id === pvp.playerId);
+      });
+      if (room.status === "roundOver") {
+        ctx.fillStyle = "#14243bc9";
+        ctx.fillRect(0, 210, canvas.width, 90);
+        ctx.font = "900 28px system-ui";
+        ctx.fillStyle = "#ffe58a";
+        ctx.textAlign = "center";
+        ctx.fillText(room.roundResult?.name ? `${room.roundResult.name} WINS THE ROUND` : "ROUND DRAW", canvas.width / 2, 265);
+      }
+      ctx.restore();
     }
 
     function getCurrentMapStage() {
@@ -3282,6 +4028,9 @@
       if (gameEnded) return;
       gameEnded = true;
       isPlaying = false;
+      isPaused = false;
+      wasPlayingBeforePause = false;
+      pausePopup.hidden = true;
       bossIntroTimer = 0;
       gameEndCutsceneArt.dataset.scene = ending === "lose" ? "defeat" : "victory";
       setMusicScene(ending);
@@ -3297,6 +4046,39 @@
         : "Keep Playing";
       gameEndPopup.hidden = false;
       heldKeys.clear();
+    }
+
+    function pauseGame() {
+      if (!isPlaying || isPaused) return;
+      wasPlayingBeforePause = true;
+      isPlaying = false;
+      isPaused = true;
+      pausePopup.hidden = false;
+      heldKeys.clear();
+      player.velocityX = 0;
+      player.velocityY = 0;
+      player.ultimateCharging = false;
+      player.ultimateHoldDuration = 0;
+      player.ultimateSize = 1;
+      if (document.hasFocus()) resumeGameButton.focus();
+    }
+
+    function resumeGame() {
+      if (!isPaused) return;
+      pausePopup.hidden = true;
+      isPaused = false;
+      isPlaying = wasPlayingBeforePause;
+      wasPlayingBeforePause = false;
+    }
+
+    function returnToMenuFromPause() {
+      if (!isPaused) return;
+      isPlaying = false;
+      isPaused = false;
+      wasPlayingBeforePause = false;
+      gameHud.hidden = true;
+      playHelp.hidden = true;
+      showLoadingMenu();
     }
 
     function defeatEnemy(enemy, damage) {
@@ -3656,6 +4438,10 @@
     }
 
     function attack() {
+      if (pvp.active) {
+        sendPvpAttack("attack");
+        return;
+      }
       if (!isPlaying || player.attackCooldown > 0) return;
       player.attackCooldown = weapon.type === "bow" || weapon.type === "kunai" ? 0.55 : 0.45;
       player.attackAnimation = 0.24;
@@ -3968,6 +4754,10 @@
     }
 
     function useCombatMove() {
+      if (pvp.active) {
+        sendPvpAttack("ability");
+        return;
+      }
       if (weapon.type === "fistes") {
         startFistBarrage();
         return;
@@ -8770,6 +9560,22 @@
     function frame(time) {
       const delta = Math.min((time - lastFrame) / 1000, 0.05);
       lastFrame = time;
+      if (isPaused) {
+        draw(0);
+        requestAnimationFrame(frame);
+        return;
+      }
+      if (pvp.active) {
+        pvp.visualTime += delta;
+        pvp.inputTimer += delta;
+        if (pvp.inputTimer >= 0.05) {
+          pvp.inputTimer %= 0.05;
+          setPvpInput();
+        }
+        drawPvp();
+        requestAnimationFrame(frame);
+        return;
+      }
       sceneTime += delta;
       cameraShake = Math.max(0, cameraShake - delta * 1.7);
       player.attackCooldown = Math.max(0, player.attackCooldown - delta);
@@ -8838,7 +9644,11 @@
         }
       }
       const canMove = isPlaying || bossIntroTimer > 0;
-      if (!canMove || cinematicFreeze > 0) player.moving = false;
+      if (!canMove || cinematicFreeze > 0) {
+        player.moving = false;
+        player.velocityX = 0;
+        player.velocityY = 0;
+      }
       if (canMove && cinematicFreeze <= 0) {
         let dx = 0;
         let dy = 0;
@@ -8867,8 +9677,19 @@
         }
         const inIceZone = sceneTheme === "ice" && iceZones.some((zone) => Math.hypot(player.x - zone.x, player.y - zone.y) < zone.radius);
         const movementSpeed = player.speed * (inIceZone ? 0.8 : 1);
-        player.x = Math.max(24, Math.min(canvas.width - 24, player.x + dx / length * movementSpeed * delta));
-        player.y = Math.max(391, Math.min(canvas.height - 30, player.y + dy / length * movementSpeed * delta));
+        const response = 1 - Math.exp(-14 * delta);
+        player.velocityX += (dx / length * movementSpeed - player.velocityX) * response;
+        player.velocityY += (dy / length * movementSpeed - player.velocityY) * response;
+        if (!player.moving && Math.hypot(player.velocityX, player.velocityY) < 2) {
+          player.velocityX = 0;
+          player.velocityY = 0;
+        }
+        const nextX = player.x + player.velocityX * delta;
+        const nextY = player.y + player.velocityY * delta;
+        player.x = Math.max(24, Math.min(canvas.width - 24, nextX));
+        player.y = Math.max(391, Math.min(canvas.height - 30, nextY));
+        if (player.x !== nextX) player.velocityX = 0;
+        if (player.y !== nextY) player.velocityY = 0;
         if (isPlaying) {
           updateHealthDrop(delta);
           updateFistBarrage(delta);
@@ -8884,6 +9705,9 @@
     }
 
     function startWave(number, refillHealth = false) {
+      isPaused = false;
+      wasPlayingBeforePause = false;
+      pausePopup.hidden = true;
       wave = number;
       sceneTheme = getSceneTheme(chapter);
       enemies = scaleWaveEnemies(wave, createWaveEnemies(wave));
@@ -8906,6 +9730,8 @@
       heavenlyArmsTimer = 0;
       player.x = 480;
       player.y = 391;
+      player.velocityX = 0;
+      player.velocityY = 0;
       if (refillHealth) player.health = player.maxHealth;
       player.hitCooldown = 0;
       gameEnded = false;
@@ -9138,6 +9964,93 @@
       showLoadingMenu();
     });
     musicButton.addEventListener("click", toggleMusic);
+    document.querySelector("#openPvpButton").addEventListener("click", openPvpScreen);
+    document.querySelector("#savePvpServerButton").addEventListener("click", savePvpServerAddress);
+    document.querySelector("#chooseCustomPvpButton").addEventListener("click", () => {
+      showPvpPanel("custom");
+      pvpStatus.textContent = "";
+    });
+    document.querySelector("#createNormalPvpButton").addEventListener("click", () => {
+      connectToPvp({ type: "create", mode: "normal", name: getPvpName() });
+    });
+    document.querySelector("#chooseJoinPvpButton").addEventListener("click", () => {
+      showPvpPanel("join");
+      pvpStatus.textContent = "";
+      pvpJoinCode.focus();
+    });
+    document.querySelector("#pvpCustomForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const selectedWeapons = [...document.querySelectorAll("input[name='pvpWeapon']:checked")]
+        .map((input) => input.value);
+      if (!selectedWeapons.length) {
+        pvpStatus.textContent = "Choose at least one weapon for the lobby's weapon pool.";
+        return;
+      }
+      connectToPvp({
+        type: "create",
+        mode: "custom",
+        name: getPvpName(),
+        config: {
+          battleType: pvpBattleType.value,
+          boss: pvpBossChoice.value,
+          playerHealth: Number(pvpHealthChoice.value),
+          weapons: selectedWeapons
+        }
+      });
+    });
+    pvpBattleType.addEventListener("change", () => {
+      pvpBossField.hidden = pvpBattleType.value !== "boss";
+    });
+    pvpHealthChoice.addEventListener("input", () => {
+      pvpHealthValue.value = pvpHealthChoice.value;
+    });
+    document.querySelector("#joinPvpButton").addEventListener("click", () => {
+      const code = pvpJoinCode.value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(code)) {
+        pvpStatus.textContent = "Enter the six-character code shared by the lobby host.";
+        pvpJoinCode.focus();
+        return;
+      }
+      connectToPvp({ type: "join", code, name: getPvpName() });
+    });
+    pvpJoinCode.addEventListener("input", () => {
+      pvpJoinCode.value = pvpJoinCode.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    });
+    pvpJoinCode.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        document.querySelector("#joinPvpButton").click();
+      }
+    });
+    document.querySelector("#startPvpButton").addEventListener("click", () => {
+      if (pvp.socket?.readyState === WebSocket.OPEN) {
+        pvp.socket.send(JSON.stringify({ type: "start" }));
+      }
+    });
+    document.querySelector("#copyPvpCodeButton").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(pvpLobbyCode.textContent);
+        pvpStatus.textContent = "Lobby code copied.";
+      } catch (error) {
+        console.error("Could not copy the PvP lobby code.", error);
+        pvpStatus.textContent = "Could not copy the code. Select it and copy it manually.";
+      }
+    });
+    document.querySelector("#leavePvpLobbyButton").addEventListener("click", leavePvpRoom);
+    document.querySelector("#pvpBattleLeave").addEventListener("click", leavePvpBattle);
+    document.querySelector("#closePvpButton").addEventListener("click", closePvpScreen);
+    for (const button of document.querySelectorAll("[data-pvp-home]")) {
+      button.addEventListener("click", () => {
+        showPvpPanel("home");
+        pvpStatus.textContent = "";
+      });
+    }
+    pauseGameButton.addEventListener("click", pauseGame);
+    resumeGameButton.addEventListener("click", resumeGame);
+    pausedMenuButton.addEventListener("click", returnToMenuFromPause);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pauseGame();
+    });
     document.addEventListener("pointerdown", () => {
       if (musicEnabled) startMusic();
     }, { capture: true });
@@ -9257,18 +10170,33 @@
     document.addEventListener("keydown", (event) => {
       if (event.target instanceof Element &&
           event.target.closest("input, textarea, select, [contenteditable='true']")) return;
-      if (musicEnabled) startMusic();
       const key = event.key.toLowerCase();
+      if (pvp.active && key === "escape") {
+        event.preventDefault();
+        leavePvpBattle();
+        return;
+      }
+      if (isPaused && key === "escape") {
+        event.preventDefault();
+        resumeGame();
+        return;
+      }
+      if (isPlaying && (key === "escape" || key === "p")) {
+        event.preventDefault();
+        pauseGame();
+        return;
+      }
+      if (musicEnabled) startMusic();
       if (key === "l" && !inventoryPopup.hidden) {
         event.preventDefault();
         closeInventoryButton.click();
         return;
       }
-      if (event.code === "Space" && isPlaying) {
+      if (event.code === "Space" && (isPlaying || pvp.active)) {
         event.preventDefault();
         if (!event.repeat) attack();
       }
-      if (key === "q" && isPlaying) {
+      if (key === "q" && (isPlaying || pvp.active)) {
         event.preventDefault();
         useCombatMove();
       }
@@ -9303,6 +10231,7 @@
       }
     });
     window.addEventListener("blur", () => {
+      pauseGame();
       heldKeys.clear();
       player.ultimateCharging = false;
       player.ultimateHoldDuration = 0;
