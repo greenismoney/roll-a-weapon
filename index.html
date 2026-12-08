@@ -533,8 +533,8 @@
     .world-map {
       position: relative;
       min-width: 0;
-      aspect-ratio: 16 / 9;
-      min-height: 215px;
+      aspect-ratio: 8 / 7;
+      min-height: 360px;
       overflow: hidden;
       border: 2px solid #fff;
       border-radius: 16px;
@@ -593,6 +593,13 @@
     .map-node:active { transform: translate(-50%, -50%) scale(0.98); }
     .map-node-number { font-size: 15px; line-height: 1; }
     .map-node-mark { margin-top: 2px; font-size: 8px; line-height: 1; }
+    .map-node.map-realm-node {
+      width: clamp(20px, 5.5vw, 40px);
+      height: clamp(20px, 5.5vw, 40px);
+      border-width: 2px;
+    }
+    .map-node.map-realm-node .map-node-number { font-size: clamp(8px, 1.6vw, 11px); }
+    .map-node.map-realm-node .map-node-mark { font-size: clamp(4px, 0.8vw, 6px); }
     .map-node.unlocked { background: linear-gradient(145deg, #43c994, #21846c); }
     .map-node.current {
       border-color: #ffe98a;
@@ -600,44 +607,6 @@
       box-shadow: 0 0 0 4px #ffe98a66, 0 4px 14px #633d2c66;
     }
     .map-node.selected { outline: 3px solid #586cf0; outline-offset: 3px; }
-    .realm-route-panel {
-      margin-top: 12px;
-      padding: 12px;
-      border: 1px solid #c9ddeb;
-      border-radius: 14px;
-      background: linear-gradient(145deg, #f8fcff, #eaf3fb);
-    }
-    .realm-route-panel h3 {
-      margin: 0 0 9px;
-      color: #23375f;
-      font-size: 13px;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-    .realm-route-nodes {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
-      gap: 7px;
-    }
-    .realm-route-nodes .map-node {
-      position: relative;
-      left: auto;
-      top: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      width: auto;
-      height: 54px;
-      padding: 5px;
-      transform: none;
-      border-radius: 10px;
-    }
-    .realm-route-nodes .map-node:hover { transform: translateY(-2px); }
-    .realm-route-nodes .map-node:active { transform: translateY(0); }
-    .realm-route-nodes .map-node-number { font-size: 12px; }
-    .realm-route-nodes .map-node-title { font-size: 10px; font-weight: 800; line-height: 1.1; }
-    .realm-route-nodes .map-node-mark { margin: 0; font-size: 7px; }
     .map-destination {
       display: flex;
       flex-direction: column;
@@ -694,7 +663,7 @@
       .map-destination { min-height: 185px; }
       .map-footer { align-items: flex-start; flex-direction: column; }
       .map-footer-actions { justify-content: flex-start; }
-      .map-node[data-map-stage="20"] { top: 84%; }
+      .map-node[data-map-stage="20"] { top: 59.5%; }
     }
     .shop-upgrade { display: block; width: 100%; margin-top: 16px; }
     .inventory-card {
@@ -872,7 +841,7 @@
           </div>
           <div class="world-map-layout">
             <div class="world-map" aria-label="World map. Select a destination to see its rewards and unlock requirements.">
-              <svg class="world-map-art" viewBox="0 0 960 540" preserveAspectRatio="none" role="img" aria-label="Large terrain map with inland kingdoms, a northern ice realm, and ocean depth zones to the southeast">
+              <svg class="world-map-art" viewBox="0 0 960 840" preserveAspectRatio="none" role="img" aria-label="World map showing the original kingdoms, the ocean, Ghost Town, Forbidden Forest, Hell's Prison, Heaven, and Hell">
                 <defs>
                   <linearGradient id="worldWater" x1="0" y1="0" x2="0.8" y2="1">
                     <stop offset="0" stop-color="#a8d7e5"/>
@@ -898,6 +867,11 @@
                     <stop offset="0" stop-color="#f5ffff"/>
                     <stop offset=".48" stop-color="#acd9e4"/>
                     <stop offset="1" stop-color="#6f9eae"/>
+                  </linearGradient>
+                  <linearGradient id="realmLand" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#263b52"/>
+                    <stop offset=".5" stop-color="#4f5361"/>
+                    <stop offset="1" stop-color="#8b5748"/>
                   </linearGradient>
                   <pattern id="topoContours" width="86" height="62" patternUnits="userSpaceOnUse">
                     <path d="M-12 20 C8 2 28 3 43 17 S74 34 98 12 M-18 43 C4 25 25 27 42 40 S72 56 99 35"
@@ -1018,67 +992,115 @@
                 <text x="437" y="349" fill="#f6f0dc" font-size="11" font-weight="800" letter-spacing="1.5">STORM KINGDOM</text>
                 <text x="674" y="18" fill="#31556a" font-size="12" font-weight="900" letter-spacing="2">ICE REGION</text>
                 <text x="818" y="175" fill="#31556a" font-size="9" font-weight="800" letter-spacing="1">ICE KING'S KEEP</text>
+                <path d="M0 540 H960 V840 H0Z" fill="url(#realmLand)"/>
+                <path d="M0 540 C135 574 217 544 321 570 S520 554 627 579 S842 542 960 572 V630 C834 604 735 638 624 611 S410 645 300 614 S112 644 0 610Z"
+                  fill="#3c5961" opacity=".8"/>
+                <path d="M0 626 C122 602 226 647 330 625 S536 652 639 628 S837 650 960 622 V705 C833 683 741 713 632 690 S415 718 307 687 S104 716 0 690Z"
+                  fill="#355b45" opacity=".85"/>
+                <path d="M0 721 C116 696 223 740 329 718 S532 744 640 719 S839 742 960 714 V840 H0Z"
+                  fill="#382f47" opacity=".82"/>
+                <path d="M0 540 C135 574 217 544 321 570 S520 554 627 579 S842 542 960 572 M0 626 C122 602 226 647 330 625 S536 652 639 628 S837 650 960 622 M0 721 C116 696 223 740 329 718 S532 744 640 719 S839 742 960 714"
+                  fill="none" stroke="#f4e3ba" stroke-opacity=".48" stroke-width="3" stroke-dasharray="7 8"/>
+                <path d="M786 520 C780 560 670 590 560 590 S300 570 115 620 C130 650 145 670 163 662 C180 652 195 625 211 620 C228 620 244 650 259 662 C275 675 290 640 307 620 C325 600 340 645 355 662 C380 680 410 620 446 604 C470 610 480 650 499 645 C520 635 535 590 552 604 C565 620 548 645 552 659 C550 685 520 710 499 701 C470 695 455 680 446 659 C500 680 590 670 662 620 C680 640 700 680 715 662 C735 650 750 630 768 620 C790 625 800 625 816 620 C840 610 850 650 864 662 C880 680 895 640 912 620"
+                  fill="none" stroke="#fff4d8" stroke-opacity=".75" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M786 520 C780 560 670 590 560 590 S300 570 115 620 C130 650 145 670 163 662 C180 652 195 625 211 620 C228 620 244 650 259 662 C275 675 290 640 307 620 C325 600 340 645 355 662 C380 680 410 620 446 604 C470 610 480 650 499 645 C520 635 535 590 552 604 C565 620 548 645 552 659 C550 685 520 710 499 701 C470 695 455 680 446 659 C500 680 590 670 662 620 C680 640 700 680 715 662 C735 650 750 630 768 620 C790 625 800 625 816 620 C840 610 850 650 864 662 C880 680 895 640 912 620"
+                  fill="none" stroke="#b99b6a" stroke-opacity=".9" stroke-width="2.5" stroke-dasharray="5 8" stroke-linecap="round"/>
+                <g font-size="11" font-weight="900" letter-spacing="1.5" text-anchor="middle">
+                  <text x="158" y="578" fill="#f3e5e5">GHOST TOWN</text>
+                  <text x="315" y="578" fill="#e1edce">FORBIDDEN FOREST</text>
+                  <text x="553" y="578" fill="#f4d8ca">HELL'S PRISON</text>
+                  <text x="744" y="578" fill="#fff3ba">HEAVEN</text>
+                  <text x="880" y="578" fill="#ffb5a2">HELL</text>
+                </g>
+                <g fill="#e4f2dc" opacity=".65">
+                  <path d="M63 594l16-38 16 38zm34 8 12-29 12 29zm86-9 13-34 13 34z"/>
+                  <path d="M258 604l12-35 12 35zm93 2 15-42 15 42zm-57-14 10-28 10 28z"/>
+                </g>
+                <g fill="#f4c7a6" opacity=".7">
+                  <path d="M470 641h18v-38h-18zm24 0h18v-52h-18zm24 0h18v-30h-18z"/>
+                  <path d="M839 689l18-43 18 43zm44 3 19-51 19 51z"/>
+                </g>
+                <path d="M703 675 Q743 621 783 675 M715 675 Q743 643 771 675" fill="none" stroke="#fff0bc" stroke-width="5" opacity=".75"/>
+                <text x="480" y="818" fill="#f6e5d7" font-size="10" font-weight="800" letter-spacing="1.2">THE REALMS BEYOND THE OCEAN</text>
               </svg>
-              <button type="button" class="map-node" data-map-stage="1" style="--map-x:8.3%;--map-y:55.6%" aria-label="Bunny Meadow, Wave 1">
+              <button type="button" class="map-node" data-map-stage="1" style="--map-x:8.3%;--map-y:35.8%" aria-label="Bunny Meadow, Wave 1">
                 <span class="map-node-number">01</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="2" style="--map-x:19.8%;--map-y:48.1%" aria-label="Bunny Meadow, Wave 2">
+              <button type="button" class="map-node" data-map-stage="2" style="--map-x:19.8%;--map-y:30.9%" aria-label="Bunny Meadow, Wave 2">
                 <span class="map-node-number">02</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="3" style="--map-x:31.3%;--map-y:40.7%" aria-label="Bunny Boss's Meadow">
+              <button type="button" class="map-node" data-map-stage="3" style="--map-x:31.3%;--map-y:26.2%" aria-label="Bunny Boss's Meadow">
                 <span class="map-node-number">03</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="4" style="--map-x:51%;--map-y:40.7%" aria-label="Storm City, Wave 1">
+              <button type="button" class="map-node" data-map-stage="4" style="--map-x:51%;--map-y:26.2%" aria-label="Storm City, Wave 1">
                 <span class="map-node-number">04</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="5" style="--map-x:56.3%;--map-y:33.3%" aria-label="Storm City, Wave 2">
+              <button type="button" class="map-node" data-map-stage="5" style="--map-x:56.3%;--map-y:21.4%" aria-label="Storm City, Wave 2">
                 <span class="map-node-number">05</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="6" style="--map-x:62.5%;--map-y:40.7%" aria-label="Storm City, Lightning Queen">
+              <button type="button" class="map-node" data-map-stage="6" style="--map-x:62.5%;--map-y:26.2%" aria-label="Storm City, Lightning Queen">
                 <span class="map-node-number">06</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="7" style="--map-x:11.5%;--map-y:74%" aria-label="Gorilla Jungle, Wave 1">
+              <button type="button" class="map-node" data-map-stage="7" style="--map-x:11.5%;--map-y:47.6%" aria-label="Gorilla Jungle, Wave 1">
                 <span class="map-node-number">07</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="8" style="--map-x:23%;--map-y:86%" aria-label="Gorilla Jungle, Wave 2">
+              <button type="button" class="map-node" data-map-stage="8" style="--map-x:23%;--map-y:55.3%" aria-label="Gorilla Jungle, Wave 2">
                 <span class="map-node-number">08</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="9" style="--map-x:34.4%;--map-y:77.8%" aria-label="Gorilla Jungle, Gorilla Emperor">
+              <button type="button" class="map-node" data-map-stage="9" style="--map-x:34.4%;--map-y:50.1%" aria-label="Gorilla Jungle, Gorilla Emperor">
                 <span class="map-node-number">09</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="10" style="--map-x:40.6%;--map-y:11.1%" aria-label="Heavenly Gate">
+              <button type="button" class="map-node" data-map-stage="10" style="--map-x:40.6%;--map-y:7.1%" aria-label="Heavenly Gate">
                 <span class="map-node-number">10</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="11" style="--map-x:56.5%;--map-y:49%" aria-label="Storm Kingdom, Storm King">
+              <button type="button" class="map-node" data-map-stage="11" style="--map-x:56.5%;--map-y:31.5%" aria-label="Storm Kingdom, Storm King">
                 <span class="map-node-number">11</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="12" style="--map-x:81.3%;--map-y:21.3%" aria-label="Ice Region, Wave 1">
+              <button type="button" class="map-node" data-map-stage="12" style="--map-x:81.3%;--map-y:13.7%" aria-label="Ice Region, Wave 1">
                 <span class="map-node-number">12</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="13" style="--map-x:87.5%;--map-y:13%" aria-label="Ice Region, Wave 2">
+              <button type="button" class="map-node" data-map-stage="13" style="--map-x:87.5%;--map-y:8.4%" aria-label="Ice Region, Wave 2">
                 <span class="map-node-number">13</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="14" style="--map-x:93.8%;--map-y:24%" aria-label="Ice King's Keep">
+              <button type="button" class="map-node" data-map-stage="14" style="--map-x:93.8%;--map-y:15.4%" aria-label="Ice King's Keep">
                 <span class="map-node-number">14</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="15" style="--map-x:74.5%;--map-y:45.4%" aria-label="Ocean, Sunlight Zone, Whale Shark Head Guard">
+              <button type="button" class="map-node" data-map-stage="15" style="--map-x:74.5%;--map-y:29.2%" aria-label="Ocean, Sunlight Zone, Whale Shark Head Guard">
                 <span class="map-node-number">15</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="16" style="--map-x:84.9%;--map-y:53.7%" aria-label="Ocean, Twilight Zone, Vampire Squid Head Guard">
+              <button type="button" class="map-node" data-map-stage="16" style="--map-x:84.9%;--map-y:34.5%" aria-label="Ocean, Twilight Zone, Vampire Squid Head Guard">
                 <span class="map-node-number">16</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="17" style="--map-x:91.1%;--map-y:64%" aria-label="Ocean, Midnight Zone, Black Seadevil Head Guard">
+              <button type="button" class="map-node" data-map-stage="17" style="--map-x:91.1%;--map-y:41.1%" aria-label="Ocean, Midnight Zone, Black Seadevil Head Guard">
                 <span class="map-node-number">17</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="18" style="--map-x:79.7%;--map-y:75%" aria-label="Ocean, Abyss, Dumbo Octopus Head Guard">
+              <button type="button" class="map-node" data-map-stage="18" style="--map-x:79.7%;--map-y:48.2%" aria-label="Ocean, Abyss, Dumbo Octopus Head Guard">
                 <span class="map-node-number">18</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="19" style="--map-x:91.1%;--map-y:85%" aria-label="Ocean, Hadal Zone, Mariana Snailfish Head Guard">
+              <button type="button" class="map-node" data-map-stage="19" style="--map-x:91.1%;--map-y:54.6%" aria-label="Ocean, Hadal Zone, Mariana Snailfish Head Guard">
                 <span class="map-node-number">19</span><span class="map-node-mark"></span>
               </button>
-              <button type="button" class="map-node" data-map-stage="20" style="--map-x:81.8%;--map-y:92.6%" aria-label="Ocean Floor, Ocean King's Palace">
+              <button type="button" class="map-node" data-map-stage="20" style="--map-x:81.8%;--map-y:59.5%" aria-label="Ocean Floor, Ocean King's Palace">
                 <span class="map-node-number">20</span><span class="map-node-mark"></span>
               </button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="21" style="--map-x:12%;--map-y:73.8%" aria-label="Ghost Town, Wandering Spirits"><span class="map-node-number">21</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="22" style="--map-x:17%;--map-y:78.8%" aria-label="Ghost Town, Giant Wraiths"><span class="map-node-number">22</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="23" style="--map-x:22%;--map-y:73.8%" aria-label="Ghost Town, Hollow Swordsman"><span class="map-node-number">23</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="24" style="--map-x:27%;--map-y:78.8%" aria-label="Forbidden Forest, Skeletons"><span class="map-node-number">24</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="25" style="--map-x:32%;--map-y:75%" aria-label="Forbidden Forest, Three-Headed Hounds"><span class="map-node-number">25</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="26" style="--map-x:37%;--map-y:78.8%" aria-label="Forbidden Forest, Forest Warden"><span class="map-node-number">26</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="27" style="--map-x:46.5%;--map-y:71.8%" aria-label="Hell's Prison, Prisoners Level One"><span class="map-node-number">27</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="28" style="--map-x:52%;--map-y:76.8%" aria-label="Hell's Prison, Prisoners Level Two"><span class="map-node-number">28</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="29" style="--map-x:57.5%;--map-y:71.8%" aria-label="Hell's Prison, Prison Guard"><span class="map-node-number">29</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="30" style="--map-x:57.5%;--map-y:78.5%" aria-label="Hell's Prison, Dangerous Prisoners"><span class="map-node-number">30</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="31" style="--map-x:52%;--map-y:83.5%" aria-label="Hell's Prison, Dangerous Guards"><span class="map-node-number">31</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="32" style="--map-x:46.5%;--map-y:78.5%" aria-label="Hell's Prison, Headmaster Julie"><span class="map-node-number">32</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="33" style="--map-x:69%;--map-y:73.8%" aria-label="Heaven, Heavenly Guards"><span class="map-node-number">33</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="34" style="--map-x:74.5%;--map-y:78.8%" aria-label="Heaven, Strongest Guards"><span class="map-node-number">34</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="35" style="--map-x:80%;--map-y:73.8%" aria-label="Heaven, Head of Heaven"><span class="map-node-number">35</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="36" style="--map-x:85%;--map-y:73.8%" aria-label="Hell, Devil's Goons"><span class="map-node-number">36</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="37" style="--map-x:90%;--map-y:78.8%" aria-label="Hell, Elite Devils"><span class="map-node-number">37</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="38" style="--map-x:95%;--map-y:73.8%" aria-label="Hell, Head of Hell"><span class="map-node-number">38</span><span class="map-node-mark"></span></button>
             </div>
             <aside class="map-destination" aria-live="polite">
               <p class="map-destination-status" id="mapDestinationStatus"></p>
@@ -1088,29 +1110,6 @@
               <p class="map-unlock" id="mapUnlockText"></p>
               <button type="button" id="mapTravelButton">Travel here</button>
             </aside>
-          </div>
-          <div class="realm-route-panel">
-            <h3>Beyond the Ocean · New Realms</h3>
-            <div class="realm-route-nodes">
-              <button type="button" class="map-node" data-map-stage="21" aria-label="Ghost Town, Wandering Spirits"><span class="map-node-number">21</span><span class="map-node-title">Ghosts</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="22" aria-label="Ghost Town, Giant Wraiths"><span class="map-node-number">22</span><span class="map-node-title">Giant Wraiths</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="23" aria-label="Ghost Town, Hollow Swordsman"><span class="map-node-number">23</span><span class="map-node-title">Hollow Swordsman</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="24" aria-label="Forbidden Forest, Skeletons"><span class="map-node-number">24</span><span class="map-node-title">Skeletons</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="25" aria-label="Forbidden Forest, Three-Headed Hounds"><span class="map-node-number">25</span><span class="map-node-title">Three-Headed Hounds</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="26" aria-label="Forbidden Forest, Forest Warden"><span class="map-node-number">26</span><span class="map-node-title">Forest Warden</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="27" aria-label="Hell's Prison, Prisoners Level One"><span class="map-node-number">27</span><span class="map-node-title">Prisoners I</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="28" aria-label="Hell's Prison, Prisoners Level Two"><span class="map-node-number">28</span><span class="map-node-title">Prisoners II</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="29" aria-label="Hell's Prison, Prison Guard"><span class="map-node-number">29</span><span class="map-node-title">Prison Guard</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="30" aria-label="Hell's Prison, Dangerous Prisoners"><span class="map-node-number">30</span><span class="map-node-title">Dangerous Prisoners</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="31" aria-label="Hell's Prison, Dangerous Guards"><span class="map-node-number">31</span><span class="map-node-title">Dangerous Guards</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="32" aria-label="Hell's Prison, Headmaster Julie"><span class="map-node-number">32</span><span class="map-node-title">Headmaster Julie</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="33" aria-label="Heaven, Heavenly Guards"><span class="map-node-number">33</span><span class="map-node-title">Heavenly Guards</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="34" aria-label="Heaven, Strongest Guards"><span class="map-node-number">34</span><span class="map-node-title">Strongest Guards</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="35" aria-label="Heaven, Head of Heaven"><span class="map-node-number">35</span><span class="map-node-title">Head of Heaven</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="36" aria-label="Hell, Devil's Goons"><span class="map-node-number">36</span><span class="map-node-title">Devil's Goons</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="37" aria-label="Hell, Elite Devils"><span class="map-node-number">37</span><span class="map-node-title">Elite Devils</span><span class="map-node-mark"></span></button>
-              <button type="button" class="map-node" data-map-stage="38" aria-label="Hell, Head of Hell"><span class="map-node-number">38</span><span class="map-node-title">Head of Hell</span><span class="map-node-mark"></span></button>
-            </div>
           </div>
           <div class="map-footer">
             <span class="instructions">Choose any unlocked location to fast-travel.</span>
@@ -1146,7 +1145,7 @@
           <p id="shopHealth">Health upgrade: +10 maximum health</p>
           <p>Each upgrade type costs 10 more coins each time you buy it.</p>
           <button type="button" class="shop-upgrade" id="buyHealthButton">Upgrade health (5 coins)</button>
-          <p id="shopLuck">Better weapon chance upgrade: +10% rare/epic chance per purchase</p>
+          <p id="shopLuck">Better weapon chance upgrade: +10% chance of Rare or better per purchase</p>
           <button type="button" class="shop-upgrade" id="buyLuckButton">Better weapon chance (+10%) — 20 coins</button>
           <button type="button" class="secondary-button" id="closeShopButton">Back to menu</button>
         </div>
@@ -1438,6 +1437,7 @@
     ];
     const rarityOrder = ["Common", "Rare", "Epic", "Legendary", "Mythic", "Secret", "Godlike"];
     const rarityWeights = { Rare: 1, Epic: 0.5, Legendary: 0.5, Mythic: 0.375, Secret: 0.0625, Godlike: 0.03125 };
+    const maxBetterWeaponChance = 75;
     const rarityColors = {
       Common: "#70777d",
       Rare: "#2672cf",
@@ -1890,9 +1890,29 @@
       win: { tempo: 290, notes: [0, 4, 7, 12, 11, 7, 4, 12], bass: [0, 5, 7, 5], wave: "triangle" }
     };
 
+    function spaceWheelOptions(options) {
+      const groups = new Map();
+      for (const option of options) {
+        const rarity = weapons.find((item) => item.name === option.name).rarity;
+        if (!groups.has(rarity)) groups.set(rarity, []);
+        groups.get(rarity).push(option);
+      }
+      const rarityGroups = [...groups.values()].sort((first, second) => second.length - first.length);
+      const spaced = new Array(options.length);
+      let position = 0;
+      for (const group of rarityGroups) {
+        for (const option of group) {
+          if (position >= spaced.length) position = 1;
+          spaced[position] = option;
+          position += 2;
+        }
+      }
+      return spaced;
+    }
+
     function getRollTable() {
-      const baseBetterChance = 30 + Number(spearUnlocked) * 10 + Number(monkeyHornUnlocked) * 10;
-      const betterChance = Math.min(80, baseBetterChance + weaponLuckUpgrades * 10);
+      const baseBetterChance = 25 + Number(spearUnlocked) * 10 + Number(monkeyHornUnlocked) * 10;
+      const betterChance = Math.min(maxBetterWeaponChance, baseBetterChance + weaponLuckUpgrades * 10);
       const commonWeapons = weapons.filter((item) =>
         !item.heavenly && (!item.bossDrop || isWeaponUnlocked(item)) && !item.iceUpgradeSource &&
         !item.hollowUpgradeSource && !item.forbiddenUpgradeSource &&
@@ -1907,13 +1927,13 @@
       betterWeapons.push(...weapons.filter((item) =>
         (item.heavenly || item.type === "combat") && isWeaponUnlocked(item)));
       const betterWeightTotal = betterWeapons.reduce((total, item) => total + rarityWeights[item.rarity], 0);
-      return [
+      return spaceWheelOptions([
         ...commonWeapons.map((item) => ({ name: item.name, chance: (100 - betterChance) / commonWeapons.length })),
         ...betterWeapons.map((item) => ({
           name: item.name,
           chance: betterChance * rarityWeights[item.rarity] / betterWeightTotal
         }))
-      ];
+      ]);
     }
 
     function createWaveEnemies(number) {
@@ -2119,31 +2139,37 @@
         oceanKing: 5,
         hollowSwordsman: 7,
         forestWarden: 8,
-        headmasterJulie: 9,
-        headOfHeaven: 10,
-        headOfHell: 11
+        prisonGuard: 9,
+        headmasterJulie: 10,
+        headOfHeaven: 11,
+        headOfHell: 12
       };
-      const regularWaveMultiplier = 3 ** (number - 1);
+      const regularHealthMultiplier = 1.7 ** (number - 1);
+      const regularDamageMultiplier = 1.1 ** (number - 1);
       return spawnedEnemies.map((enemy) => {
         const isBoss = Object.hasOwn(bossRanks, enemy.type);
         const isOceanBoss = ["whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing"].includes(enemy.type);
-        const realmBosses = [        "hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell"];
+        const realmBosses = ["hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell"];
         const multiplier = isBoss
           ? isOceanBoss ? 1.35 ** bossRanks[enemy.type]
-            : realmBosses.includes(enemy.type) ? 2 ** (bossRanks[enemy.type] - 7) : 2 ** bossRanks[enemy.type]
-          : regularWaveMultiplier;
+            : realmBosses.includes(enemy.type) ? 1.5 ** (bossRanks[enemy.type] - 7) : 1.5 ** bossRanks[enemy.type]
+          : regularHealthMultiplier;
+        const damageMultiplier = isBoss
+          ? isOceanBoss ? 1.35 ** bossRanks[enemy.type]
+            : realmBosses.includes(enemy.type) ? 1.12 ** (bossRanks[enemy.type] - 7) : 1.12 ** bossRanks[enemy.type]
+          : regularDamageMultiplier;
         const maxHealth = enemy.maxHealth * multiplier;
         const baseAttackDamage = enemy.attackDamage ?? (isBoss ? 20 : enemy.type === "big" ? 10 : 5);
         const scaledEnemy = {
           ...enemy,
           health: maxHealth,
           maxHealth,
-          attackDamage: baseAttackDamage * multiplier
+          attackDamage: baseAttackDamage * damageMultiplier
         };
         if (enemy.type === "boss") {
           scaledEnemy.ultimateWeapon = "carrotVolley";
           scaledEnemy.ultimateTimer = 5;
-          scaledEnemy.ultimateDamage = 40 * multiplier;
+          scaledEnemy.ultimateDamage = 40 * damageMultiplier;
         } else if (enemy.type === "lightningBoss") {
           scaledEnemy.ultimateWeapon = "lightningSpear";
           scaledEnemy.ultimateTimer = 5;
@@ -2154,15 +2180,15 @@
         } else if (enemy.type === "heavenlyHero") {
           scaledEnemy.ultimateWeapon = "heavenlySword";
           scaledEnemy.ultimateTimer = 5;
-          scaledEnemy.ultimateDamage = 18 * multiplier;
+          scaledEnemy.ultimateDamage = 18 * damageMultiplier;
         } else if (enemy.type === "stormKing") {
           scaledEnemy.ultimateWeapon = "stormPole";
           scaledEnemy.ultimateTimer = 5;
-          scaledEnemy.ultimateDamage = 90 * multiplier;
+          scaledEnemy.ultimateDamage = 90 * damageMultiplier;
         } else if (enemy.type === "iceKing") {
           scaledEnemy.ultimateWeapon = "snowFist";
           scaledEnemy.ultimateTimer = 7;
-          scaledEnemy.ultimateDamage = 100 * multiplier;
+          scaledEnemy.ultimateDamage = 100 * damageMultiplier;
         } else if (enemy.type === "hollowSwordsman") {
           scaledEnemy.ultimateWeapon = "hollowSlash";
           scaledEnemy.ultimateTimer = 5;
@@ -2183,8 +2209,8 @@
           scaledEnemy.ultimateTimer = 6;
         }
         if (enemy.type === "dojoMaster") {
-          scaledEnemy.ultimateDamage = 85 * multiplier;
-          scaledEnemy.projectileDamage = 75 * multiplier;
+          scaledEnemy.ultimateDamage = 85 * damageMultiplier;
+          scaledEnemy.projectileDamage = 75 * damageMultiplier;
           scaledEnemy.ultimateWeapon = "godlikeFist";
           scaledEnemy.ultimateTimer = 7;
         }
@@ -3238,14 +3264,14 @@
       const healthUpgradeCost = 5 + healthUpgradeCount * 10;
       buyHealthButton.textContent = `Upgrade health (+10) — ${healthUpgradeCost} coins`;
       shopHealth.textContent = `Health: ${player.maxHealth} maximum (+10 per upgrade)`;
-      const baseBetterChance = 30 + Number(spearUnlocked) * 10 + Number(monkeyHornUnlocked) * 10;
-      const betterChance = Math.min(80, baseBetterChance + weaponLuckUpgrades * 10);
-      shopLuck.textContent = `Better weapon chance: ${betterChance}% (upgrade limit: 80%)`;
+      const baseBetterChance = 25 + Number(spearUnlocked) * 10 + Number(monkeyHornUnlocked) * 10;
+      const betterChance = Math.min(maxBetterWeaponChance, baseBetterChance + weaponLuckUpgrades * 10);
+      shopLuck.textContent = `Better weapon chance: ${betterChance}% (upgrade limit: ${maxBetterWeaponChance}%)`;
       const dropSeconds = healthDrop ? 0 : Math.max(0, Math.ceil(healthDropTimer));
       healthDropText.textContent = saveWarning || (healthDrop
         ? "Health drop: grab the heart!"
         : `Health drop: ${dropSeconds}s`);
-      const maxLuckUpgrades = Math.floor((80 - baseBetterChance) / 10);
+      const maxLuckUpgrades = Math.floor((maxBetterWeaponChance - baseBetterChance) / 10);
       buyLuckButton.disabled = weaponLuckUpgrades >= maxLuckUpgrades;
       buyLuckButton.textContent = weaponLuckUpgrades >= maxLuckUpgrades
         ? "Better weapon chance (MAX)"
@@ -3288,6 +3314,13 @@
         } else {
           iceRewardNotice += " The trainer had no Frosted Whip this time (10% drop chance).";
         }
+      }
+      if (enemy.type === "headOfHell" && !enemy.enraged &&
+          enemy.health > 0 && enemy.health <= enemy.maxHealth / 2) {
+        enemy.enraged = true;
+        enemy.attackDamage += 100;
+        cameraShake = Math.max(cameraShake, 0.35);
+        impactEffects.push({ x: enemy.x, y: enemy.y - 20, life: 0.85, color: "#ff3d2e" });
       }
       if (enemy.health <= 0 && chapter === 1 && wave === 3 && enemy.type === "boss") {
         enemy.health = 0;
@@ -7111,10 +7144,11 @@
       const hop = enemy.dying ? 0 : Math.abs(Math.sin(animation * 0.55)) * (isBoss ? 3 : 2);
       const sink = enemy.dying ? Math.max(0, Math.min(1, (enemy.deathTimer - 1) / 2.8)) : 0;
       if (isBoss && !enemy.dying) {
-        const auraColor = isIceKing || isOceanBoss ? "#71eaff" : isHeavenlyBoss || enemy.type === "headOfHeaven" ? "#ffe58b" :
+        const auraColor = enemy.enraged ? "#ff3d2e" :
+          isIceKing || isOceanBoss ? "#71eaff" : isHeavenlyBoss || enemy.type === "headOfHeaven" ? "#ffe58b" :
           isLightningBoss || isStormKing ? "#77eaff" : isGorillaBoss ? "#d5b44e" :
             enemy.type === "headOfHell" || enemy.type === "headmasterJulie" ? "#ff586c" : "#b6fff0";
-        const auraRadius = 70 + Math.sin(animation * 0.7) * 7;
+        const auraRadius = enemy.enraged ? 88 + Math.sin(animation * 0.7) * 10 : 70 + Math.sin(animation * 0.7) * 7;
         const aura = ctx.createRadialGradient(enemy.x, enemy.y - 7, 5, enemy.x, enemy.y - 7, auraRadius);
         aura.addColorStop(0, "transparent");
         aura.addColorStop(0.65, `${auraColor}18`);
@@ -7618,6 +7652,14 @@
           isStormKing ? "#47304f" : isLightningBoss ? "#28285c" :
             isGorillaBoss ? "#614614" : "#462e52";
         ctx.fillText(label, enemy.x, barY - 8);
+        if (enemy.type === "headOfHell" && enemy.enraged) {
+          ctx.font = "900 11px system-ui";
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 3;
+          ctx.strokeText("ENRAGED · +100 DAMAGE", enemy.x, barY + 22);
+          ctx.fillStyle = "#c82022";
+          ctx.fillText("ENRAGED · +100 DAMAGE", enemy.x, barY + 22);
+        }
       } else if (isRealmEnemy) {
         const realmLabels = {
           ghost: "Wandering Ghost", giantGhost: "Giant Ghost", skeleton: "Skeleton",
@@ -9150,8 +9192,8 @@
       updateHud();
     });
     buyLuckButton.addEventListener("click", () => {
-      const baseBetterChance = 30 + Number(spearUnlocked) * 10 + Number(monkeyHornUnlocked) * 10;
-      const maxLuckUpgrades = Math.floor((80 - baseBetterChance) / 10);
+      const baseBetterChance = 25 + Number(spearUnlocked) * 10 + Number(monkeyHornUnlocked) * 10;
+      const maxLuckUpgrades = Math.floor((maxBetterWeaponChance - baseBetterChance) / 10);
       if (weaponLuckUpgrades >= maxLuckUpgrades) {
         shopLuck.textContent = "Your better weapon chance is already at its limit.";
         return;
