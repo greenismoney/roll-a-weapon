@@ -850,10 +850,23 @@
       font-size: 12px;
       text-align: center;
     }
-    @media (pointer: coarse), (any-pointer: coarse), (max-width: 1366px) {
+    @media (pointer: coarse), (any-pointer: coarse), (max-width: 600px) {
       .mobile-controls { display: grid; }
       .mobile-control-help { display: block; }
     }
+    /* Keep the Travel button on screen beside the tall map. */
+    @media (min-width: 681px) {
+      .map-destination { align-self: start; position: sticky; top: 0; }
+      .map-destination #mapTravelButton { margin-top: 12px; }
+    }
+    .guest-button { display: block; width: 100%; min-height: 54px; margin-bottom: 14px; font-size: 18px; }
+    .title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .title-row .instructions { margin-bottom: 16px; }
+    #fullscreenButton { flex: none; margin-bottom: 14px; }
+    @media (pointer: coarse) { #fullscreenButton { display: none; } }
+    main:fullscreen { width: 100vw; height: 100vh; display: grid; place-items: center; background: #0b1524; }
+    main:fullscreen > :not(.game) { display: none; }
+    main:fullscreen > .game { width: min(100vw, 177.78vh); border: 0; border-radius: 0; }
     @media (max-width: 520px) {
       body { padding: 12px; }
       .mobile-controls { grid-template-columns: 64px repeat(3, 44px) 64px; grid-template-rows: repeat(3, 44px); }
@@ -864,7 +877,10 @@
 <body>
   <main>
     <h1>Roll a Weapon</h1>
-    <p class="instructions">Make your character, defeat the evil bunnies, and stay in the grass.</p>
+    <div class="title-row">
+      <p class="instructions">Make your character, defeat the evil bunnies, and stay in the grass.</p>
+      <button type="button" class="secondary-button" id="fullscreenButton">Full screen (F)</button>
+    </div>
     <section class="game" aria-label="2D game">
       <canvas id="scene" width="960" height="540" aria-label="Blue sky, clouds, and a grassy field"></canvas>
       <div class="pvp-battle-hud" id="pvpBattleHud" hidden>
@@ -1314,7 +1330,8 @@
       <div class="account-screen" id="accountScreen">
         <form class="name-card" id="accountForm">
           <h2>Welcome to Roll a Weapon!</h2>
-          <p>Sign in to continue your saved game, or create an account to start. Accounts are saved in this browser only.</p>
+          <button type="button" class="guest-button" id="guestButton">Play now</button>
+          <p>No account needed. Or sign in if several people share this device. All progress is saved on this device only.</p>
           <label for="accountUsername">Username</label>
           <input id="accountUsername" maxlength="24" required autocomplete="username" placeholder="Choose a username">
           <label for="accountPassword">Password</label>
@@ -3581,7 +3598,7 @@
       nameScreen.hidden = true;
       accountPasswordInput.value = "";
       accountMessage.textContent = message;
-      accountUsernameInput.focus();
+      document.querySelector("#guestButton").focus();
       setMusicScene("menu");
     }
 
@@ -3764,6 +3781,48 @@
         savedGame.wave <= getChapterWaveCount(chapter) ? savedGame.wave : 1);
     }
 
+    // "#" is not allowed in usernames, so this can never clash with a real account.
+    const guestAccountKey = "#guest";
+
+    function playAsGuest() {
+      const isNewGuest = !accounts[guestAccountKey];
+      if (isNewGuest) accounts[guestAccountKey] = { username: "Guest", save: readSavedGame() };
+      if (!persistAccounts()) {
+        if (isNewGuest) delete accounts[guestAccountKey];
+        accountMessage.textContent = "This browser is blocking saves. Check storage permissions and try again.";
+        return;
+      }
+      openAccount(guestAccountKey);
+    }
+
+    function openAccount(accountKey) {
+      const account = accounts[accountKey];
+      activeUsername = accountKey;
+      savedGame = account.save && account.save.version === 1 ? account.save : null;
+      hasSavedGame = Boolean(savedGame);
+      player.name = typeof savedGame?.name === "string" ? savedGame.name : account.username.slice(0, 16);
+      player.maxHealth = Number.isFinite(savedGame?.maxHealth) ? Math.max(100, savedGame.maxHealth) : 100;
+      player.health = Number.isFinite(savedGame?.health)
+        ? Math.min(player.maxHealth, Math.max(1, savedGame.health))
+        : player.maxHealth;
+      coins = Number.isFinite(savedGame?.coins) ? savedGame.coins : 0;
+      weaponLuckUpgrades = Number.isInteger(savedGame?.weaponLuckUpgrades)
+        ? Math.max(0, Math.min(5, savedGame.weaponLuckUpgrades))
+        : 0;
+      healthUpgradeCount = Number.isInteger(savedGame?.healthUpgradeCount)
+        ? Math.max(0, Math.min(1000000, savedGame.healthUpgradeCount))
+        : Number.isFinite(savedGame?.maxHealth) ? Math.max(0, Math.floor((savedGame.maxHealth - 100) / 10)) : 0;
+      spearUnlocked = savedGame?.spearUnlocked === true;
+      monkeyHornUnlocked = savedGame?.monkeyHornUnlocked === true ||
+        (Array.isArray(savedGame?.unlockedWeaponNames) && savedGame.unlockedWeaponNames.includes("Monkey Horn"));
+      weapon = weapons.find((item) => item.name === savedGame?.weaponName) || weapons[0];
+      chapter = normalizeChapter(savedGame?.chapter);
+      wave = [1, 2, 3].includes(savedGame?.wave) ? savedGame.wave : 1;
+      player.ultimateCharge = 0;
+      if (savedGame) loadSavedGame();
+      else startAccountGame();
+    }
+
     async function authenticateAccount(createAccount) {
       if (!accountForm.reportValidity()) return;
       const username = accountUsernameInput.value.trim();
@@ -3809,31 +3868,7 @@
           }
         }
 
-        const account = accounts[normalizedUsername];
-        activeUsername = normalizedUsername;
-        savedGame = account.save && account.save.version === 1 ? account.save : null;
-        hasSavedGame = Boolean(savedGame);
-        player.name = typeof savedGame?.name === "string" ? savedGame.name : username.slice(0, 16);
-        player.maxHealth = Number.isFinite(savedGame?.maxHealth) ? Math.max(100, savedGame.maxHealth) : 100;
-        player.health = Number.isFinite(savedGame?.health)
-          ? Math.min(player.maxHealth, Math.max(1, savedGame.health))
-          : player.maxHealth;
-        coins = Number.isFinite(savedGame?.coins) ? savedGame.coins : 0;
-        weaponLuckUpgrades = Number.isInteger(savedGame?.weaponLuckUpgrades)
-          ? Math.max(0, Math.min(5, savedGame.weaponLuckUpgrades))
-          : 0;
-        healthUpgradeCount = Number.isInteger(savedGame?.healthUpgradeCount)
-          ? Math.max(0, Math.min(1000000, savedGame.healthUpgradeCount))
-          : Number.isFinite(savedGame?.maxHealth) ? Math.max(0, Math.floor((savedGame.maxHealth - 100) / 10)) : 0;
-        spearUnlocked = savedGame?.spearUnlocked === true;
-        monkeyHornUnlocked = savedGame?.monkeyHornUnlocked === true ||
-          (Array.isArray(savedGame?.unlockedWeaponNames) && savedGame.unlockedWeaponNames.includes("Monkey Horn"));
-        weapon = weapons.find((item) => item.name === savedGame?.weaponName) || weapons[0];
-        chapter = normalizeChapter(savedGame?.chapter);
-        wave = [1, 2, 3].includes(savedGame?.wave) ? savedGame.wave : 1;
-        player.ultimateCharge = 0;
-        if (savedGame) loadSavedGame();
-        else startAccountGame();
+        openAccount(normalizedUsername);
       } catch (error) {
         console.error("Account sign-in failed.", error);
         accountMessage.textContent = error.message || "Could not sign in. Please try again.";
@@ -10145,7 +10180,22 @@
       selectedMapStage = 1;
       setMusicScene("menu");
       updateWorldMap();
+      // First run: go straight into the first fight instead of stopping at the map.
+      travelToSelectedMapStage();
     });
+    document.querySelector("#guestButton").addEventListener("click", playAsGuest);
+    const fullscreenButton = document.querySelector("#fullscreenButton");
+    async function toggleFullscreen() {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.querySelector("main").requestFullscreen();
+      } catch (error) {
+        console.error("Could not change full screen.", error);
+      }
+      fullscreenButton.blur();
+    }
+    fullscreenButton.hidden = !document.fullscreenEnabled;
+    fullscreenButton.addEventListener("click", toggleFullscreen);
     keepWeaponButton.addEventListener("click", continueAfterWave);
     weaponRevealContinue.addEventListener("click", continueAfterWave);
     rollWeaponButton.addEventListener("click", () => {
@@ -10188,6 +10238,11 @@
       if (isPlaying && (key === "escape" || key === "p")) {
         event.preventDefault();
         pauseGame();
+        return;
+      }
+      if (key === "f" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        toggleFullscreen();
         return;
       }
       if (musicEnabled) startMusic();

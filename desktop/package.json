@@ -1,0 +1,16 @@
+{
+  "name": "roll-a-weapon-desktop",
+  "productName": "Roll a Weapon",
+  "private": true,
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "prepare-game": "node -e \"require('fs').copyFileSync('../index.html','game.html')\"",
+    "start": "npm run prepare-game && electron .",
+    "build:win": "npm run prepare-game && electron-packager . \"Roll a Weapon\" --platform=win32 --arch=x64 --out=dist --overwrite"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^33.0.0"
+  }
+}

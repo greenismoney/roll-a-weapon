@@ -1,0 +1,26 @@
+name: Build Windows game
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Linux on purpose: the repo has a file named "index.html " that Windows cannot check out.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roll-a-weapon-windows
+          path: desktop/dist/Roll a Weapon-win32-x64
