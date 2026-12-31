@@ -286,6 +286,7 @@
     .cutscene-art[data-scene="prison"] { --cutscene-accent: #ff8f78; }
     .cutscene-art[data-scene="heaven"] { --cutscene-accent: #fff2aa; }
     .cutscene-art[data-scene="hell"] { --cutscene-accent: #ff624d; }
+    .cutscene-art[data-scene="space"] { --cutscene-accent: #c9a6ff; }
     .cutscene-art[data-scene="victory"] { --cutscene-accent: #fff0a5; }
     .cutscene-art[data-scene="defeat"] { --cutscene-accent: #ff6a83; }
     .cutscene-art[data-scene="jungle"] {
@@ -347,6 +348,14 @@
       background:
         radial-gradient(ellipse at 50% 70%, #ff623d99, transparent 33%),
         linear-gradient(180deg, #251321, #77333a 63%, #47232f 64%, #170f1b);
+    }
+    .cutscene-art[data-scene="space"] {
+      background:
+        radial-gradient(circle at 78% 24%, #58b7ff 0 7%, transparent 8%),
+        radial-gradient(circle at 20% 30%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 42% 16%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 60% 38%, #ffe3a1 0 1px, transparent 2px),
+        linear-gradient(180deg, #050716, #2b1c56 64%, #9a9cb0 65%, #5f6178);
     }
     .cutscene-art[data-scene="victory"] {
       background:
@@ -950,7 +959,7 @@
           </div>
           <div class="world-map-layout">
             <div class="world-map" aria-label="World map. Select a destination to see its rewards and unlock requirements.">
-              <svg class="world-map-art" viewBox="0 0 960 840" preserveAspectRatio="none" role="img" aria-label="World map showing the original kingdoms, the ocean, Ghost Town, Forbidden Forest, Hell's Prison, Heaven, and Hell">
+              <svg class="world-map-art" viewBox="0 0 960 840" preserveAspectRatio="none" role="img" aria-label="World map showing the original kingdoms, the ocean, Ghost Town, Forbidden Forest, Hell's Prison, Heaven, Hell, and Space">
                 <defs>
                   <linearGradient id="worldWater" x1="0" y1="0" x2="0.8" y2="1">
                     <stop offset="0" stop-color="#a8d7e5"/>
@@ -1131,6 +1140,13 @@
                 </g>
                 <path d="M703 675 Q743 621 783 675 M715 675 Q743 643 771 675" fill="none" stroke="#fff0bc" stroke-width="5" opacity=".75"/>
                 <text x="480" y="818" fill="#f6e5d7" font-size="10" font-weight="800" letter-spacing="1.2">THE REALMS BEYOND THE OCEAN</text>
+                <g>
+                  <rect x="14" y="12" width="322" height="104" rx="20" fill="#0a0b24" stroke="#a98bff" stroke-width="2.5"/>
+                  <g fill="#fff"><circle cx="38" cy="34" r="1.6"/><circle cx="104" cy="28" r="1.2"/><circle cx="196" cy="98" r="1.4"/><circle cx="128" cy="100" r="1.6"/><circle cx="316" cy="98" r="1.4"/><circle cx="246" cy="30" r="1.2"/><circle cx="38" cy="98" r="1.2"/></g>
+                  <circle cx="306" cy="38" r="12" fill="#3f91dd"/>
+                  <path d="M76 66 H270" fill="none" stroke="#c9a6ff" stroke-width="3" stroke-dasharray="6 7"/>
+                  <text x="172" y="36" text-anchor="middle" fill="#e9dcff" font-size="13" font-weight="800" letter-spacing="4">SPACE</text>
+                </g>
               </svg>
               <button type="button" class="map-node" data-map-stage="1" style="--map-x:8.3%;--map-y:35.8%" aria-label="Bunny Meadow, Wave 1">
                 <span class="map-node-number">01</span><span class="map-node-mark"></span>
@@ -1210,6 +1226,9 @@
               <button type="button" class="map-node map-realm-node" data-map-stage="36" style="--map-x:85%;--map-y:73.8%" aria-label="Hell, Devil's Goons"><span class="map-node-number">36</span><span class="map-node-mark"></span></button>
               <button type="button" class="map-node map-realm-node" data-map-stage="37" style="--map-x:90%;--map-y:78.8%" aria-label="Hell, Elite Devils"><span class="map-node-number">37</span><span class="map-node-mark"></span></button>
               <button type="button" class="map-node map-realm-node" data-map-stage="38" style="--map-x:95%;--map-y:73.8%" aria-label="Hell, Head of Hell"><span class="map-node-number">38</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="39" style="--map-x:8%;--map-y:8.4%" aria-label="Space, Moon Base"><span class="map-node-number">39</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="40" style="--map-x:18%;--map-y:8.4%" aria-label="Space, Asteroid Belt"><span class="map-node-number">40</span><span class="map-node-mark"></span></button>
+              <button type="button" class="map-node map-realm-node" data-map-stage="41" style="--map-x:28%;--map-y:8.4%" aria-label="Space, Galaxy Emperor"><span class="map-node-number">41</span><span class="map-node-mark"></span></button>
             </div>
             <aside class="map-destination" aria-live="polite">
               <p class="map-destination-status" id="mapDestinationStatus"></p>
@@ -1668,6 +1687,10 @@
       {
         name: "Hellish Trident", rarity: "Secret", damage: 85, range: 170,
         abilityDamage: 120, ultimateDamage: 175, type: "hellishTrident", bossDrop: "Head of Hell"
+      },
+      {
+        name: "Nova Pole", rarity: "Godlike", damage: 75, range: 460,
+        poisonDamage: 15, abilityDamage: 115, ultimateDamage: 170, type: "stormPole", bossDrop: "Galaxy Emperor"
       }
     ];
     const heavenlyWeaponRecipes = [
@@ -1719,7 +1742,7 @@
     for (const item of weapons) {
       const multiplier = rarityDamageMultipliers[item.rarity];
       for (const stat of damageStats) {
-        if (Number.isFinite(item[stat])) item[stat] *= multiplier;
+        if (Number.isFinite(item[stat])) item[stat] = Math.round(item[stat] * multiplier);
       }
     }
     const gameObjects = [
@@ -1955,11 +1978,36 @@
         description: "Face the Head of Hell and his Hellish Trident.",
         reward: "BOSS DROP · HELLISH TRIDENT (5%)",
         requirement: "Clear Hell — Elite Devils."
+      },
+      {
+        stage: 39, chapter: 14, wave: 1, name: "Space · Moon Base",
+        description: "Land on the Moon and clear out the alien scouts who took over the base.",
+        reward: "CLEAR REWARD · 5 COINS + WEAPON ROLL",
+        requirement: "Defeat the Head of Hell."
+      },
+      {
+        stage: 40, chapter: 14, wave: 2, name: "Space · Asteroid Belt",
+        description: "Fight star troopers while meteors rain down. Move out of the red circles!",
+        reward: "CLEAR REWARD · 5 COINS + WEAPON ROLL",
+        requirement: "Clear Space — Moon Base."
+      },
+      {
+        stage: 41, chapter: 14, wave: 3, name: "Space · Galaxy Emperor",
+        description: "Face the Galaxy Emperor, ruler of every world you have crossed.",
+        reward: "BOSS DROP · NOVA POLE (10%)",
+        requirement: "Clear Space — Asteroid Belt."
       }
     ];
+    // Later worlds pay more, so upgrades keep up with tougher enemies.
+    function waveCoinReward(chapterNumber = chapter) {
+      return chapterNumber * 5;
+    }
+    for (const destination of mapDestinations) {
+      destination.reward = destination.reward.replace(/\b5 COINS/, `${waveCoinReward(destination.chapter)} COINS`);
+    }
     const maxMapStage = mapDestinations.length;
     function normalizeChapter(value) {
-      return Number.isInteger(value) ? Math.min(13, Math.max(1, value)) : 1;
+      return Number.isInteger(value) ? Math.min(14, Math.max(1, value)) : 1;
     }
 
     function getChapterWaveCount(chapterNumber) {
@@ -1970,7 +2018,7 @@
       return ({
         2: "storm", 3: "jungle", 4: "heavenly", 5: "heavenly",
         6: "stormKingdom", 7: "ice", 8: "ocean", 9: "ghostTown",
-        10: "forbiddenForest", 11: "prison", 12: "heaven", 13: "hell"
+        10: "forbiddenForest", 11: "prison", 12: "heaven", 13: "hell", 14: "space"
       })[chapterNumber] || "meadow";
     }
 
@@ -1979,7 +2027,7 @@
         1: "story", 2: "lightning", 3: "gorilla", 4: "heavenly",
         5: "heavenly", 6: "storm-kingdom", 7: "ice", 8: "ocean",
         9: "ghost-town", 10: "forbidden-forest", 11: "hell-prison",
-        12: "heaven", 13: "hell"
+        12: "heaven", 13: "hell", 14: "space"
       })[chapterNumber] || "story";
     }
 
@@ -2317,6 +2365,16 @@
           realmBase("eliteDevil", 780, 440, 500, 62)
         ];
       }
+      if (chapter === 14) {
+        if (number === 1) return spawns.map((spawn) => realmBase("alienScout", spawn.x, spawn.y, 320, 60));
+        if (number === 2) return [140, 320, 680, 840].map((x, index) =>
+          realmBase("starTrooper", x, 430 + index % 2 * 40, 520, 70));
+        return [
+          realmBase("galaxyEmperor", 720, 430, 3600, 70),
+          realmBase("starTrooper", 200, 440, 450, 60),
+          realmBase("starTrooper", 860, 480, 450, 60)
+        ];
+      }
       if (chapter === 7) {
         if (number === 1) {
           return [
@@ -2390,14 +2448,15 @@
         prisonGuard: 9,
         headmasterJulie: 10,
         headOfHeaven: 11,
-        headOfHell: 12
+        headOfHell: 12,
+        galaxyEmperor: 13
       };
       const regularHealthMultiplier = 1.7 ** (number - 1);
       const regularDamageMultiplier = 1.1 ** (number - 1);
       return spawnedEnemies.map((enemy) => {
         const isBoss = Object.hasOwn(bossRanks, enemy.type);
         const isOceanBoss = ["whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing"].includes(enemy.type);
-        const realmBosses = ["hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell"];
+        const realmBosses = ["hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell", "galaxyEmperor"];
         const multiplier = isBoss
           ? isOceanBoss ? 1.35 ** bossRanks[enemy.type]
             : realmBosses.includes(enemy.type) ? 1.5 ** (bossRanks[enemy.type] - 7) : 1.5 ** bossRanks[enemy.type]
@@ -2452,6 +2511,9 @@
         } else if (enemy.type === "headOfHell") {
           scaledEnemy.ultimateWeapon = "hellFlame";
           scaledEnemy.ultimateTimer = 5;
+        } else if (enemy.type === "galaxyEmperor") {
+          scaledEnemy.ultimateWeapon = "hellFlame";
+          scaledEnemy.ultimateTimer = 6;
         } else if (enemy.type === "prisonGuard") {
           scaledEnemy.ultimateWeapon = "cursedWhip";
           scaledEnemy.ultimateTimer = 6;
@@ -3947,7 +4009,8 @@
         10: ["The Forbidden Forest!", "The Hollow Swordsman falls. A spectral gale tears open the forest gate, revealing a maze of bones and ancient hounds."],
         11: ["Hell's Prison!", "The Forest Warden is defeated. A cursed rift drags you into the prison beneath the world."],
         12: ["Heaven!", "Headmaster Julie is defeated. A blinding light pulls you out of Hell's Prison and into Heaven."],
-        13: ["Hell!", "The Head of Heaven falls. The sky fractures—and you are pulled back into Hell for one final reckoning."]
+        13: ["Hell!", "The Head of Heaven falls. The sky fractures—and you are pulled back into Hell for one final reckoning."],
+        14: ["Space!", "The Head of Hell explodes with power and blasts you through the sky, past the clouds, and all the way to the Moon."]
       };
       [stormPopupTitle.textContent, stormPopupMessage.textContent] = arrivals[destinationChapter];
       gameHud.hidden = true;
@@ -3972,7 +4035,7 @@
         1: "Bunny Meadow", 2: "Storm City", 3: "Gorilla Jungle",
         4: "Heavenly Arena", 5: "Heavenly Dojo", 6: "Storm Kingdom",
         7: "Ice Region", 8: "Ocean Depths", 9: "Ghost Town",
-        10: "Forbidden Forest", 11: "Hell's Prison", 12: "Heaven", 13: "Hell"
+        10: "Forbidden Forest", 11: "Hell's Prison", 12: "Heaven", 13: "Hell", 14: "Space"
       })[chapter] || "Story";
       const waveCount = getChapterWaveCount(chapter);
       waveText.textContent = chapter === 5 ? `${chapterName} — Dojo Master` :
@@ -4223,7 +4286,8 @@
       if (wave < 3 && chapter <= 3) unlockMapStage((chapter - 1) * 3 + wave + 1);
       if (chapter === 7 && wave < 3) unlockMapStage(12 + wave);
       if (chapter === 8 && wave < 6) unlockMapStage(15 + wave);
-      coins += 5;
+      const earnedCoins = waveCoinReward();
+      coins += earnedCoins;
       if (chapter === 3 && wave === 3) {
         unlockMapStage(9);
         const foundMonkeyHorn = Math.random() < 0.1;
@@ -4231,7 +4295,7 @@
           monkeyHornUnlocked = true;
           unlockedWeaponNames.add("Monkey Horn");
         } else {
-          coins += 95;
+          coins += 100 - earnedCoins;
         }
         saveProgress("gorilla", 1);
         updateHud();
@@ -4269,7 +4333,7 @@
       if (chapter === 6) {
         const foundPole = Math.random() < 0.1;
         if (foundPole) unlockedWeaponNames.add("Lightning Pole");
-        else coins += 95;
+        else coins += 100 - earnedCoins;
         unlockMapStage(12);
         chapter = 7;
         wave = 1;
@@ -4351,11 +4415,16 @@
             unlockedWeaponNames.add("Hellish Trident");
             rewardText = " Hellish Trident dropped!";
           } else rewardText = " Hellish Trident did not drop this time (5% chance).";
+        } else if (chapter === 14) {
+          if (Math.random() < 0.1) {
+            unlockedWeaponNames.add("Nova Pole");
+            rewardText = " The Nova Pole dropped!";
+          } else rewardText = " The Nova Pole did not drop this time (10% chance).";
         }
-        if (chapter === 13) {
-          saveProgress("hell", wave);
+        if (chapter === 14) {
+          saveProgress("space", wave);
           updateHud();
-          finishGame(`The Head of Hell is defeated. You have conquered the five post-ocean realms.${rewardText}`);
+          finishGame(`The Galaxy Emperor is defeated. You have conquered every world, from Bunny Meadow to the stars!${rewardText}`);
           return;
         }
         chapter += 1;
@@ -4389,7 +4458,7 @@
       if (chapter >= 9) unlockMapStage(getMapStageForProgress(chapter, wave) + 1);
       saveProgress(checkpoint, nextWave);
       waveMessage.textContent = chapter === 8 ? `Ocean zone ${wave} cleared!` : `Wave ${wave} cleared!`;
-      waveReward.textContent = `You earned 5 coins. ${chapter === 8
+      waveReward.textContent = `You earned ${earnedCoins} coins. ${chapter === 8
         ? wave === 5 ? "The Hadal floor opens beneath you. Descend to the Ocean King's Palace."
           : "The descent continues toward the next depth zone."
         : chapter === 2 ? "Storm City wave cleared!" :
@@ -4449,7 +4518,8 @@
         prisonGuard: "PRISON GUARD",
         headmasterJulie: "HEADMASTER JULIE",
         headOfHeaven: "HEAD OF HEAVEN",
-        headOfHell: "HEAD OF HELL"
+        headOfHell: "HEAD OF HELL",
+        galaxyEmperor: "GALAXY EMPEROR"
       };
       return titles[enemy.type] || "CHAMPION";
     }
@@ -4934,6 +5004,65 @@
       ctx.restore();
     }
 
+    function drawSpaceBackdrop() {
+      const nebula = ctx.createRadialGradient(300, 190, 10, 300, 190, 330);
+      nebula.addColorStop(0, "#c65bff44");
+      nebula.addColorStop(0.5, "#4f7bff22");
+      nebula.addColorStop(1, "#00000000");
+      ctx.fillStyle = nebula;
+      ctx.fillRect(0, 0, canvas.width, 430);
+      for (let star = 0; star < 90; star++) {
+        ctx.globalAlpha = 0.45 + Math.sin(sceneTime * 2 + star * 1.7) * 0.4;
+        ctx.fillStyle = star % 7 === 0 ? "#ffe3a1" : star % 5 === 0 ? "#a9d8ff" : "#fff";
+        ctx.beginPath();
+        ctx.arc(star * 197 % 960, star * 83 % 375, 0.8 + star % 3 * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // Home, far away.
+      const earth = ctx.createRadialGradient(772, 92, 6, 790, 110, 62);
+      earth.addColorStop(0, "#a6ecff");
+      earth.addColorStop(0.55, "#2f83d8");
+      earth.addColorStop(1, "#0b2a63");
+      ctx.save();
+      ctx.shadowColor = "#6fc8ff";
+      ctx.shadowBlur = 26;
+      ctx.fillStyle = earth;
+      ctx.beginPath(); ctx.arc(790, 110, 58, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.clip();
+      ctx.fillStyle = "#59b46bcc";
+      ctx.beginPath();
+      ctx.ellipse(770, 92, 24, 14, 0.5, 0, Math.PI * 2);
+      ctx.ellipse(812, 124, 20, 26, 0.3, 0, Math.PI * 2);
+      ctx.ellipse(766, 142, 14, 9, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // Ringed planet.
+      ctx.save();
+      ctx.translate(480, 105);
+      ctx.rotate(-0.3);
+      ctx.fillStyle = "#e2a06b";
+      ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#ffdca8cc";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(0, 0, 45, 11, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      // Moon hills and the base.
+      ctx.fillStyle = "#5d6078";
+      ctx.beginPath();
+      ctx.moveTo(0, 430); ctx.lineTo(0, 365);
+      ctx.quadraticCurveTo(150, 318, 310, 372); ctx.quadraticCurveTo(480, 330, 650, 374);
+      ctx.quadraticCurveTo(820, 325, 960, 362); ctx.lineTo(960, 430); ctx.closePath(); ctx.fill();
+      for (const dome of [{ x: 620, r: 40 }, { x: 695, r: 26 }]) {
+        ctx.fillStyle = "#9fd9f2aa";
+        ctx.beginPath(); ctx.arc(dome.x, 382, dome.r, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#e6f8ff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
     function drawBackdrop(stormy, delta) {
       if (sceneTheme === "ocean") {
         const depth = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -5234,13 +5363,14 @@
           ctx.arc(x, y, 2 + sparkle % 3, 0, Math.PI * 2);
           ctx.fill();
         }
-      } else if (["ghostTown", "forbiddenForest", "prison", "heaven", "hell"].includes(sceneTheme)) {
+      } else if (["ghostTown", "forbiddenForest", "prison", "heaven", "hell", "space"].includes(sceneTheme)) {
         const realmPalettes = {
           ghostTown: ["#141c39", "#526077"],
           forbiddenForest: ["#10271e", "#6a583b"],
           prison: ["#211a2d", "#55404a"],
           heaven: ["#79c9ed", "#fff2ba"],
-          hell: ["#260f1b", "#9d302e"]
+          hell: ["#260f1b", "#9d302e"],
+          space: ["#050716", "#2b1c56"]
         };
         const palette = realmPalettes[sceneTheme];
         const sky = ctx.createLinearGradient(0, 0, 0, 430);
@@ -5248,7 +5378,9 @@
         sky.addColorStop(1, palette[1]);
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, canvas.width, 430);
-        if (sceneTheme === "ghostTown" || sceneTheme === "prison") {
+        if (sceneTheme === "space") {
+          drawSpaceBackdrop();
+        } else if (sceneTheme === "ghostTown" || sceneTheme === "prison") {
           ctx.fillStyle = sceneTheme === "prison" ? "#332a39" : "#20283c";
           for (let building = 0; building < 8; building++) {
             const x = building * 132 - 15;
@@ -7860,12 +7992,14 @@
         dangerousGuard: ["#d17d70", "#382633"], headmasterJulie: ["#ffb0ba", "#64233d"],
         heavenGuard: ["#fff1af", "#887448"], strongHeavenGuard: ["#ffe38b", "#765325"],
         headOfHeaven: ["#fff8cd", "#b28529"], devilGoon: ["#ff8264", "#571e2b"],
-        eliteDevil: ["#ff5e43", "#401321"], headOfHell: ["#ff654c", "#38121e"]
+        eliteDevil: ["#ff5e43", "#401321"], headOfHell: ["#ff654c", "#38121e"],
+        alienScout: ["#a6f36b", "#2f7a4c"], starTrooper: ["#dfe8ff", "#4a5688"],
+        galaxyEmperor: ["#c79bff", "#2a1760"]
       };
       const [light, dark] = palette[enemy.type] || ["#d7e5ef", "#343b49"];
       ctx.save();
       ctx.shadowColor = light;
-      ctx.shadowBlur = ["ghost", "giantGhost", "headOfHeaven", "headOfHell"].includes(enemy.type) ? 18 : 8;
+      ctx.shadowBlur = ["ghost", "giantGhost", "headOfHeaven", "headOfHell", "galaxyEmperor"].includes(enemy.type) ? 18 : 8;
       if (["ghost", "giantGhost"].includes(enemy.type)) {
         ctx.fillStyle = dark;
         ctx.beginPath();
@@ -7880,6 +8014,35 @@
         ctx.arc(5, -12, 2.2, 0, Math.PI * 2);
         ctx.arc(-5, -12, 2.2, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
+        return;
+      }
+      if (enemy.type === "alienScout") {
+        const bob = Math.sin(animation) * 2;
+        ctx.strokeStyle = dark;
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        for (const side of [-1, 1]) {
+          ctx.beginPath(); ctx.moveTo(side * 5, 10); ctx.lineTo(side * 8 + Math.sin(animation + side) * 3, 22); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(side * 8, 0); ctx.lineTo(side * 19, 4 - bob * side); ctx.stroke();
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(side * 6, -30); ctx.lineTo(side * 12, -43 + bob); ctx.stroke();
+          ctx.fillStyle = "#ffe66b";
+          ctx.beginPath(); ctx.arc(side * 12, -44 + bob, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.lineWidth = 5;
+        }
+        ctx.fillStyle = dark;
+        ctx.beginPath(); ctx.ellipse(0, 3, 10, 13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = light;
+        ctx.beginPath(); ctx.ellipse(0, -19, 19, 15, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#101426";
+        ctx.beginPath();
+        ctx.ellipse(-7, -18, 5, 7, 0.4, 0, Math.PI * 2);
+        ctx.ellipse(7, -18, 5, 7, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(-5, -21, 1.6, 0, Math.PI * 2); ctx.arc(9, -21, 1.6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
         return;
       }
@@ -7944,6 +8107,25 @@
         ctx.beginPath();
         ctx.arc(0, -35, 18, Math.PI, Math.PI * 2);
         ctx.stroke();
+      } else if (enemy.type === "starTrooper") {
+        ctx.fillStyle = "#1b2750";
+        ctx.beginPath(); ctx.roundRect(-9, -26, 18, 10, 5); ctx.fill();
+        ctx.fillStyle = "#65e8ff";
+        ctx.beginPath(); ctx.roundRect(-7, -24, 14, 5, 3); ctx.fill();
+        ctx.fillStyle = "#ffcf57";
+        ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+      } else if (enemy.type === "galaxyEmperor") {
+        ctx.fillStyle = "#ffd75e";
+        ctx.beginPath();
+        ctx.moveTo(-13, -28); ctx.lineTo(-15, -46); ctx.lineTo(-6, -36); ctx.lineTo(0, -50);
+        ctx.lineTo(6, -36); ctx.lineTo(15, -46); ctx.lineTo(13, -28); ctx.closePath(); ctx.fill();
+        for (let orbit = 0; orbit < 3; orbit++) {
+          const angle = animation * 0.35 + orbit * Math.PI * 2 / 3;
+          ctx.fillStyle = ["#ff8f6b", "#6be0ff", "#ffe08a"][orbit];
+          ctx.beginPath();
+          ctx.arc(Math.cos(angle) * 36, -8 + Math.sin(angle) * 11, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else if (enemy.type === "skeleton") {
         ctx.strokeStyle = light;
         ctx.lineWidth = 3;
@@ -7966,10 +8148,10 @@
         "ghost", "giantGhost", "hollowSwordsman", "skeleton", "threeHeadedDog", "forestWarden",
         "prisonerOne", "prisonerTwo", "prisonGuard", "dangerousPrisoner", "dangerousGuard",
         "headmasterJulie", "heavenGuard", "strongHeavenGuard", "headOfHeaven", "devilGoon",
-        "eliteDevil", "headOfHell"
+        "eliteDevil", "headOfHell", "alienScout", "starTrooper", "galaxyEmperor"
       ];
       const isRealmEnemy = realmEnemies.includes(enemy.type);
-      const isRealmBoss = ["hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell"].includes(enemy.type);
+      const isRealmBoss = ["hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell", "galaxyEmperor"].includes(enemy.type);
       const isHeavenlyEnemy = ["heavenlyBow", "heavenlyScythe", "heavenlyHero", "dojoMaster"].includes(enemy.type);
       const isHeavenlyBoss = enemy.type === "heavenlyHero" || enemy.type === "dojoMaster";
       const isBoss = isBunnyBoss || isLightningBoss || isGorillaBoss || isHeavenlyBoss || isStormKing || isIceKing || isOceanBoss || isRealmBoss;
@@ -7988,7 +8170,7 @@
         const auraColor = enemy.enraged ? "#ff3d2e" :
           isIceKing || isOceanBoss ? "#71eaff" : isHeavenlyBoss || enemy.type === "headOfHeaven" ? "#ffe58b" :
           isLightningBoss || isStormKing ? "#77eaff" : isGorillaBoss ? "#d5b44e" :
-            enemy.type === "headOfHell" || enemy.type === "headmasterJulie" ? "#ff586c" : "#b6fff0";
+            enemy.type === "headOfHell" || enemy.type === "headmasterJulie" ? "#ff586c" : enemy.type === "galaxyEmperor" ? "#b98cff" : "#b6fff0";
         const auraRadius = enemy.enraged ? 88 + Math.sin(animation * 0.7) * 10 : 70 + Math.sin(animation * 0.7) * 7;
         const aura = ctx.createRadialGradient(enemy.x, enemy.y - 7, 5, enemy.x, enemy.y - 7, auraRadius);
         aura.addColorStop(0, "transparent");
@@ -8480,7 +8662,8 @@
               prisonGuard: "Prison Guard",
               headmasterJulie: "Headmaster Julie",
               headOfHeaven: "Head of Heaven",
-              headOfHell: "Head of Hell"
+              headOfHell: "Head of Hell",
+              galaxyEmperor: "Galaxy Emperor"
             })[enemy.type] :
             isIceKing ? "Ice King" : isStormKing ? "Storm King" : isLightningBoss ? "Lightning Queen" :
             isGorillaBoss ? "Gorilla Emperor" : "Bunny Boss";
@@ -8497,9 +8680,9 @@
           ctx.font = "900 11px system-ui";
           ctx.strokeStyle = "#fff";
           ctx.lineWidth = 3;
-          ctx.strokeText("ENRAGED · +100 DAMAGE", enemy.x, barY + 22);
+          ctx.strokeText("ENRAGED · STRONGER HITS", enemy.x, barY + 22);
           ctx.fillStyle = "#c82022";
-          ctx.fillText("ENRAGED · +100 DAMAGE", enemy.x, barY + 22);
+          ctx.fillText("ENRAGED · STRONGER HITS", enemy.x, barY + 22);
         }
       } else if (isRealmEnemy) {
         const realmLabels = {
@@ -8508,7 +8691,8 @@
           prisonerTwo: "Prisoner · Level Two", prisonGuard: "Prison Guard",
           dangerousPrisoner: "Dangerous Prisoner", dangerousGuard: "Dangerous Guard",
           heavenGuard: "Heavenly Guard", strongHeavenGuard: "Heaven's Strongest Guard",
-          devilGoon: "Devil's Goon", eliteDevil: "Elite Devil"
+          devilGoon: "Devil's Goon", eliteDevil: "Elite Devil",
+          alienScout: "Alien Scout", starTrooper: "Star Trooper"
         };
         ctx.textAlign = "center";
         ctx.font = "bold 12px system-ui";
@@ -8623,7 +8807,7 @@
       const stormy = sceneTheme === "storm" || sceneTheme === "stormKingdom";
       const icy = sceneTheme === "ice";
       const oceanic = sceneTheme === "ocean";
-      const realmTheme = ["ghostTown", "forbiddenForest", "prison", "heaven", "hell"].includes(sceneTheme);
+      const realmTheme = ["ghostTown", "forbiddenForest", "prison", "heaven", "hell", "space"].includes(sceneTheme);
       ctx.save();
       if (cameraShake > 0) {
         const shake = cameraShake * 14;
@@ -8699,7 +8883,8 @@
           forbiddenForest: ["#3c4b35", "#263326"],
           prison: ["#49404a", "#302832"],
           heaven: ["#fff0bd", "#e7c86d"],
-          hell: ["#542931", "#351b29"]
+          hell: ["#542931", "#351b29"],
+          space: ["#9a9cb0", "#5f6178"]
         }[sceneTheme];
         const ground = ctx.createLinearGradient(0, 390, 0, canvas.height);
         ground.addColorStop(0, realmTheme ? realmGround[0] : stormy ? "#405a48" : heavenly ? "#e5c15d" : "#6dbd50");
@@ -8709,7 +8894,7 @@
         if (realmTheme) {
           const accent = {
             ghostTown: "#9bd5dd", forbiddenForest: "#91bd59", prison: "#da7461",
-            heaven: "#fff3c4", hell: "#ff6843"
+            heaven: "#fff3c4", hell: "#ff6843", space: "#d9c8ff"
           }[sceneTheme];
           ctx.globalAlpha = 0.75;
           ctx.fillStyle = accent;
@@ -8878,6 +9063,31 @@
               ctx.fillRect(10, -3, 14, 6);
             }
           }
+          ctx.restore();
+          continue;
+        }
+        if (projectile.type === "meteor") {
+          const closeness = Math.max(0, Math.min(1, projectile.y / projectile.targetY));
+          ctx.strokeStyle = "#ff4d4d";
+          ctx.fillStyle = `rgba(255, 60, 60, ${0.12 + closeness * 0.25})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(projectile.targetX, projectile.targetY + 14, 46, 17, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.translate(projectile.x, projectile.y);
+          ctx.rotate(Math.atan2(projectile.vy, projectile.vx));
+          const trail = ctx.createLinearGradient(-90, 0, 10, 0);
+          trail.addColorStop(0, "#ff7a3300");
+          trail.addColorStop(1, "#ffc36b");
+          ctx.fillStyle = trail;
+          ctx.beginPath(); ctx.moveTo(-90, 0); ctx.lineTo(0, -15); ctx.lineTo(0, 15); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#6b4a45";
+          ctx.shadowColor = "#ff8a3d";
+          ctx.shadowBlur = 16;
+          ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#4a3230";
+          ctx.beginPath(); ctx.arc(-4, -5, 4, 0, Math.PI * 2); ctx.arc(5, 4, 3, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
           continue;
         }
@@ -9106,7 +9316,9 @@
 
     function takeHit(damage) {
       if (player.hitCooldown > 0) return;
-      player.health = Math.max(0, player.health - damage);
+      // Big hits still hurt, but a new player at full health always survives one.
+      const fairDamage = Math.round(Math.min(95, damage <= 50 ? damage : 50 + (damage - 50) * 0.25));
+      player.health = Math.max(0, Math.round(player.health - fairDamage));
       player.hitCooldown = 0.65;
       cameraShake = Math.max(cameraShake, 0.18);
       updateHud();
@@ -9116,7 +9328,8 @@
           10: "The Forbidden Forest's spirits defeated you!",
           11: "The prisoners and guards of Hell's Prison defeated you!",
           12: "Heaven's strongest guards defeated you!",
-          13: "The devils of Hell defeated you!"
+          13: "The devils of Hell defeated you!",
+          14: "The Galaxy Emperor's army defeated you!"
         };
         finishGame(chapter === 8 ? "The Ocean King and the depth-zone head guards defeated you!" :
           chapter === 7 ? "The Ice King and his frozen army defeated you!" :
@@ -9259,13 +9472,32 @@
       }
     }
 
+    let meteorTimer = 2;
+
+    function updateMeteors(delta) {
+      if (chapter !== 14 || wave < 2) return;
+      meteorTimer -= delta;
+      if (meteorTimer > 0) return;
+      meteorTimer = wave === 2 ? 1.5 : 2.4;
+      const nearPlayer = Math.random() < 0.6;
+      const targetX = Math.max(40, Math.min(920, nearPlayer ? player.x + (Math.random() - 0.5) * 120 : 40 + Math.random() * 880));
+      const targetY = Math.max(400, Math.min(515, nearPlayer ? player.y + (Math.random() - 0.5) * 50 : 400 + Math.random() * 110));
+      const fallTime = 1.25;
+      projectiles.push({
+        x: targetX + 190, y: -30, targetX, targetY,
+        vx: -190 / fallTime, vy: (targetY + 30) / fallTime,
+        damage: 35, type: "meteor", life: 5
+      });
+    }
+
     function updateEnemies(delta) {
+      updateMeteors(delta);
       for (const enemy of enemies) {
         updateEnemyEffects(enemy, delta);
         if (enemy.health <= 0 || enemy.dying) continue;
         enemy.animationTime = (enemy.animationTime || 0) +
           delta * (["boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing", "iceKing",
-            "hollowSwordsman", "forestWarden", "headmasterJulie", "headOfHeaven", "headOfHell"].includes(enemy.type) ? 7 : 10);
+            "hollowSwordsman", "forestWarden", "headmasterJulie", "headOfHeaven", "headOfHell", "galaxyEmperor"].includes(enemy.type) ? 7 : 10);
         enemy.hitFlash = Math.max(0, (enemy.hitFlash || 0) - delta);
         enemy.attackPose = Math.max(0, (enemy.attackPose || 0) - delta * 3.2);
         const stunned = enemy.stunTimer > 0;
@@ -9282,7 +9514,7 @@
               Math.hypot(first.x - enemy.x, first.y - enemy.y) -
               Math.hypot(second.x - enemy.x, second.y - enemy.y))[0];
           if (!target) {
-            if (["hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell"].includes(enemy.type)) {
+            if (["hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell", "galaxyEmperor"].includes(enemy.type)) {
               enemy.charmed = false;
             }
             continue;
@@ -9324,7 +9556,7 @@
         }
         const oceanEnemies = ["whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing"];
         const isOceanEnemy = oceanEnemies.includes(enemy.type);
-        const realmRangedEnemies = ["hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell"];
+        const realmRangedEnemies = ["hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell", "galaxyEmperor"];
         const isRanged = ["boss", "fighter", "lightningBoss", "heavenlyBow", "dojoMaster", "stormElite", "stormKing", "iceKing", "polarBearTrainer", ...oceanEnemies, ...realmRangedEnemies].includes(enemy.type);
         const speed = enemy.type === "dojoMaster" ? 42 : isRanged ? 32 : enemy.type === "big" ? 38 :
           enemy.type === "armoredGorilla" || enemy.type === "gorillaEmperor" ? 30 :
@@ -9508,6 +9740,17 @@
             impactEffects.push({ x: projectile.x, y: projectile.y + 8, life: 0.6, color: "#baf6ff" });
             cameraShake = Math.max(cameraShake, 0.2);
             if (Math.hypot(player.x - projectile.x, player.y - projectile.y) < 54) takeHit(projectile.damage);
+            return false;
+          }
+          return true;
+        }
+        if (projectile.type === "meteor") {
+          projectile.x += projectile.vx * delta;
+          projectile.y += projectile.vy * delta;
+          if (projectile.y >= projectile.targetY) {
+            impactEffects.push({ x: projectile.targetX, y: projectile.targetY, life: 0.6, color: "#ff9a4d" });
+            cameraShake = Math.max(cameraShake, 0.22);
+            if (Math.hypot(player.x - projectile.targetX, player.y - projectile.targetY) < 46) takeHit(projectile.damage);
             return false;
           }
           return true;
@@ -9789,7 +10032,7 @@
       const boss = enemies.find((enemy) => [
         "boss", "lightningBoss", "gorillaEmperor", "heavenlyHero", "dojoMaster", "stormKing", "iceKing",
         "whaleShark", "vampireSquid", "anglerfish", "dumboOctopus", "marianaSnailfish", "oceanKing",
-        "hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell"
+        "hollowSwordsman", "forestWarden", "prisonGuard", "headmasterJulie", "headOfHeaven", "headOfHell", "galaxyEmperor"
       ].includes(enemy.type));
       bossIntroName = boss ? bossIntroTitle(boss) : "";
       bossIntroTimer = boss && !(chapter === 3 && wave === 3) ? 2.4 : 0;
@@ -9888,6 +10131,7 @@
         "Lightning Queen's Spear": `A spear hit deals ${item.damage} damage plus a ${item.lightningDamage}-damage lightning bolt. Its ultimate rains lightning bolts.`,
         "Monkey Horn": "Blow the horn to call monkey allies. Its ultimate summons three monkeys to fight beside you.",
         "Lightning Pole": `M1 fires a ${item.damage}-damage lightning bolt with ${item.poisonDamage} poison damage. Q calls ${item.abilityDamage}-damage lightning beams. R fires a ${item.ultimateDamage}-damage sky beam with stun and poison.`,
+        "Nova Pole": `M1 fires a ${item.damage}-damage star bolt. Q calls ${item.abilityDamage}-damage beams. R fires a ${item.ultimateDamage}-damage nova.`,
         "Godlike Combat": `M1 strikes for ${item.damage} damage. Q unleashes a barrage of golden punches for ${item.abilityDamage} damage. R delivers the Godlike Finisher for ${item.ultimateDamage} damage.`,
         "Poseidon's Trident": `M1 strikes for ${item.damage} damage. Q summons two tidal waves for ${item.abilityDamage} damage each. R unleashes a screen-wide tsunami for ${item.ultimateDamage} damage.`,
         Fistes: `M1 punches for ${item.damage} damage. Hold R to charge a heavenly punch up to ${item.damage * 6} damage; T unleashes a five-hit barrage.`
